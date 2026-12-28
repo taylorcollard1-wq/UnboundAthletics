@@ -358,3 +358,68 @@ Migration: `add_private_resource_video_library`.
 ### Private media path field correction
 
 Migration `separate_private_resource_media_paths` was applied after the audit. `public.member_resources.media_storage_path` is now the durable object-path field for private uploaded videos. Keep `video_url` for external HTTPS video links; do not put temporary signed URLs in either database field. The UI should generate short-lived signed URLs from media_storage_path after entitlement is established.
+
+## Trainer dashboard first-pass UI contract — 2026-12-28
+
+Status: implementation contract documented; Floot UI edits are blocked by the daily build-action allowance until 2026-12-29 10:00 America/Chicago. No trainer dashboard screen is claimed as implemented.
+
+### Scope selected
+
+The first trainer dashboard pass includes the shared prospect list, contact logging, and follow-up tracking. Assignment requests and master-trainer review remain visible as a later dashboard phase; the existing backend functions are already present.
+
+### Staff entry and authorization
+
+- On app startup or navigation, load the authenticated session and resolve the caller's staff role through the existing role-gated access contract.
+- Only users with trainer or master_trainer roles may enter the trainer dashboard. Members should see the member experience, not a hidden-but-accessible staff screen.
+- UI gating is for navigation only. Database RLS and the existing invoker RPCs remain the security boundary.
+- Do not hard-code trainer user IDs or infer staff status from email addresses.
+
+### Prospect list
+
+- Load the shared pool with `get_trainer_prospects()`.
+- Show prospect name, goal preview, membership status, messaging-consent state, last-contact timestamp, and next follow-up when present.
+- Search by display name and filter by never-contacted/contacted, consent, follow-up due, and assignment state where assignment data is available.
+- Summary counts (eligible prospects, never contacted, follow-ups due) must be derived from the currently authorized result set; do not use seeded or hard-coded numbers.
+- Never display raw UUIDs. Keep age, gender, weight and height out of the default list; show only the minimum intake detail needed in the selected prospect view.
+- Empty, loading, error, and no-results states must be distinct.
+
+### Prospect detail and contact history
+
+- On selection, call `get_prospect_activity(p_prospect_id uuid)` and render a newest-first timeline.
+- Each timeline entry displays activity type, channel, summary, author identity, created timestamp, and follow-up state/date when present. Resolve author names from authorized profile data; never show raw author UUIDs.
+- Contact form fields: activity type (call, email, in_person, note, follow_up, message), channel (phone, email, in_person, in_app, other), required summary, optional follow-up date/time, and follow-up status (open, completed, canceled).
+- Submit through `log_prospect_activity(p_prospect_id, p_activity_type, p_contact_channel, p_summary, p_follow_up_at, p_follow_up_status)` and refresh the timeline after success.
+- A message activity is not a message-delivery feature. Hide/disable message activity when messaging consent is false, and retain the backend consent rejection as the authoritative check.
+- Do not silently mark a prospect as contacted merely because the detail panel was opened. Contact status derives from persisted activity.
+
+### Follow-up workflow
+
+- A follow-up is an activity with `follow_up_at` and `follow_up_status`; the canonical states are open, completed, and canceled.
+- The dashboard's due queue includes open follow-ups at or before the current time. Upcoming follow-ups remain separate from overdue items.
+- Completing or canceling a follow-up updates only an activity the current trainer is authorized to update. The UI must not offer edits to another trainer's follow-up if the database policy disallows them.
+- Keep the original contact event in the timeline; completion changes the follow-up state, not the historical fact that contact occurred.
+- Use the user's local timezone for display and convert to an ISO timestamp for the RPC. Make timezone explicit in the date/time control.
+
+### Assignment preview
+
+- Show current primary/secondary trainer assignment when authorized assignment data is available.
+- A trainer may request an assignment with `request_prospect_assignment(p_prospect_id, p_requested_role, p_reason)`; do not present the request as an immediate assignment.
+- Master-trainer approvals use `review_prospect_assignment(p_request_id, p_approve, p_review_note)`. Keep this approval queue for the next dashboard phase unless the role-gated assignment data is already available in the existing app API.
+- Do not replace an existing primary trainer outside the handoff workflow.
+
+### Acceptance checks for this UI pass
+
+1. A member cannot enter the trainer dashboard or retrieve the shared prospect feed.
+2. Both authorized trainers see the same eligible free-member prospect pool.
+3. A prospect with no persisted activity is labeled never contacted; opening the prospect does not change that status.
+4. A trainer can log a call, email, in-person contact, or note and see it in the refreshed timeline.
+5. Message activity is unavailable without messaging consent and is rejected by the backend if called directly.
+6. A trainer can create a follow-up with a date/time and open status.
+7. Due and upcoming follow-ups are separated correctly using the current local time and timezone.
+8. A trainer can complete or cancel only follow-ups permitted by the existing RLS policy.
+9. A paid, inactive, or otherwise ineligible account no longer appears in the active prospect pool, while historical activity remains retained.
+10. Loading, error, empty, and filtered-empty states are usable on mobile.
+
+### Current backend warning
+
+Supabase's current performance checks report eight multiple-permissive-policy warnings. These are performance warnings, not a finding that access is open. Do not consolidate policies blindly: verify the union of intended access for each table/action before changing them. Re-run the advisor after any policy migration.
