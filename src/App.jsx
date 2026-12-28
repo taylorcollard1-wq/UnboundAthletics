@@ -58,7 +58,7 @@ export default function App() {
   const [modal, setModal] = useState("");
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("signup");
-  const [auth, setAuth] = useState({ display_name: "", email: "", password: "" });
+  const [auth, setAuth] = useState({ display_name: "", email: "", phone: "", password: "" });
   const [intake, setIntake] = useState(emptyIntake);
   const [membership, setMembership] = useState(null);
   const [messagingConsent, setMessagingConsent] = useState(false);
@@ -144,7 +144,7 @@ export default function App() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: auth.email.trim(),
           password: auth.password,
-          options: { data: { display_name: auth.display_name.trim() } }
+          options: { data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null } }
         });
         if (signUpError) throw signUpError;
         if (data.session) {
@@ -276,7 +276,7 @@ export default function App() {
         <h2>{authMode === "signup" ? "MAKE YOUR ACCOUNT." : "WELCOME BACK."}</h2>
         <p>{authMode === "signup" ? "Create an account to access member resources and your starting profile." : "Sign in to continue your work."}</p>
         <form className="auth-form" onSubmit={submitAuth}>
-          {authMode === "signup" && <label>Display name<input required autoComplete="name" value={auth.display_name} onChange={e => setAuth({...auth,display_name:e.target.value})} placeholder="How should we address you?"/></label>}
+          {authMode === "signup" && <><label>Display name<input required autoComplete="name" value={auth.display_name} onChange={e => setAuth({...auth,display_name:e.target.value})} placeholder="How should we address you?"/></label><label>Phone number <span className="field-optional">(optional)</span><input type="tel" autoComplete="tel" inputMode="tel" value={auth.phone} onChange={e => setAuth({...auth,phone:e.target.value})} placeholder="Your phone number"/></label></>}
           <label>Email<input required type="email" autoComplete="email" value={auth.email} onChange={e => setAuth({...auth,email:e.target.value})} placeholder="you@example.com"/></label>
           <label>Password<input required type="password" minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={auth.password} onChange={e => setAuth({...auth,password:e.target.value})} placeholder="At least 8 characters"/></label>
           {error && <p className="form-error">{error}</p>}
