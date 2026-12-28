@@ -354,3 +354,7 @@ Migration: `add_private_resource_video_library`.
 - Signed media URLs are short-lived and are generated only after the same entitlement check.
 - Resource listing supports category, tags, title search and display_order.
 - Recipe detail pages present written ingredients and steps even when video playback is unavailable.
+
+### Private media path field correction
+
+Migration `separate_private_resource_media_paths` was applied after the audit. `public.member_resources.media_storage_path` is now the durable object-path field for private uploaded videos. Keep `video_url` for external HTTPS video links; do not put temporary signed URLs in either database field. The UI should generate short-lived signed URLs from media_storage_path after entitlement is established.
