@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight,
-  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Facebook, Instagram, Music2
+  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
@@ -62,8 +62,8 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
     <footer className="member-social-footer">
       <span>FIND YOUR PEOPLE / UNBOUND ATHLETICS</span>
       <nav aria-label="Unbound Athletics social media">
-        <a href="#" aria-label="Facebook link coming soon" title="Facebook link coming soon" onClick={e=>e.preventDefault()}><Facebook size={19}/></a>
-        <a href="#" aria-label="Instagram link coming soon" title="Instagram link coming soon" onClick={e=>e.preventDefault()}><Instagram size={19}/></a>
+        <a href="#" aria-label="Facebook link coming soon" title="Facebook link coming soon" onClick={e=>e.preventDefault()}><Users size={19}/></a>
+        <a href="#" aria-label="Instagram link coming soon" title="Instagram link coming soon" onClick={e=>e.preventDefault()}><Camera size={19}/></a>
         <a href="#" aria-label="TikTok link coming soon" title="TikTok link coming soon" onClick={e=>e.preventDefault()}><Music2 size={19}/></a>
       </nav>
     </footer>
