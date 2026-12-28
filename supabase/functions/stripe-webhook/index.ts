@@ -32,6 +32,7 @@ Deno.serve(async(req)=>{
    const {data:plan}=await admin.schema("private").from("membership_plans").select("plan_code").eq("stripe_price_id",priceId).maybeSingle();
    const planCode=String(sub.metadata?.plan_code||plan?.plan_code||"paid"),status=sub.status;
    const paid=status==="active"||status==="trialing";
+   const memberStatus=status==="active"||status==="trialing"?"active":status==="past_due"||status==="unpaid"?"past_due":status==="canceled"?"canceled":status==="incomplete_expired"?"expired":"inactive";
    const item=sub.items.data[0];
    const patch:Record<string,unknown>={
     user_id:userId,stripe_customer_id:customerId,stripe_subscription_id:sub.id,stripe_price_id:priceId,plan_code:planCode,status,
@@ -43,7 +44,7 @@ Deno.serve(async(req)=>{
    if(event.type==="invoice.paid")patch.last_payment_failed_at=null;
    const {error:saveError}=await admin.schema("private").from("member_subscriptions").upsert(patch,{onConflict:"user_id"});
    if(saveError)throw saveError;
-   const {error:accessError}=await admin.schema("private").from("member_access").update({plan_code:paid?planCode:"free",is_paid:paid,membership_status:status,updated_at:new Date().toISOString()}).eq("user_id",userId);
+   const {error:accessError}=await admin.schema("private").from("member_access").update({plan_code:paid?planCode:"free",is_paid:paid,membership_status:memberStatus,updated_at:new Date().toISOString()}).eq("user_id",userId);
    if(accessError)throw accessError;
   }catch(error){console.error("Subscription sync failed:",error);return new Response("Subscription sync failed; Stripe should retry.",{status:500});}
  }
