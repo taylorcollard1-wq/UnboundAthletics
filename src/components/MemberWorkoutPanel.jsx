@@ -167,7 +167,7 @@ export default function MemberWorkoutPanel() {
       <div className="member-workouts-heading">
         <div>
           <p className="eyebrow">YOUR TRAINING</p>
-          <h3>THE WORK, <em>YOUR WAY.</em></h3>
+          <h3>MOVE WITH<br/><em>INTENTION.</em></h3>
           <p>Your published sessions and the history you build as you go.</p>
         </div>
         <button className="member-refresh" onClick={load} disabled={loading}>Refresh</button>
