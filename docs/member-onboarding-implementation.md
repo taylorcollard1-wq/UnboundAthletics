@@ -125,3 +125,80 @@ Observed frontend gaps to address in Floot:
 3. Run typecheck and tests.
 4. Test signup, confirmation, login, intake save, refresh and logout with a test account.
 5. Build the shared trainer prospect list and contact-history UI after onboarding passes.
+
+## Trainer prospect dashboard specification
+
+Status: backend contract audited on 2026-12-28; dashboard UI is not yet implemented.
+
+### Shared prospect feed
+
+Call `get_trainer_prospects()` after verifying the signed-in account has the trainer or master-trainer app role. The function returns completed, active, unpaid/free members only, ordered newest intake first:
+
+- user_id (stable prospect identifier; do not display as a raw UUID)
+- display_name
+- age_years, gender
+- current_weight, weight_unit, height_inches, goals
+- plan_code, membership_status
+- messaging_consent
+- completed_at
+
+The database RLS policies currently allow trainer/master-trainer staff to read active free-member intake and access records. This implements the shared prospect pool rather than splitting prospects between trainers.
+
+### Contact history
+
+- Load a selected prospect's timeline with `get_prospect_activity(p_prospect_id uuid)`.
+- Record an interaction with `log_prospect_activity(p_prospect_id uuid, p_activity_type text, p_contact_channel text, p_summary text, p_follow_up_at timestamptz, p_follow_up_status text)`.
+- Store the interaction summary, channel, author, creation time, and follow-up fields; show the staff member who made contact and the timestamp in the UI.
+- Keep contact history append-oriented. Trainers may update only their own follow-up activity; master trainers have broader administrative update access.
+- Do not expose a message action when messaging_consent is false. The database insert policy also rejects activity_type='message' without consent. Logging a message is not itself a messaging delivery integration.
+
+### Assignment and ownership
+
+- A trainer can request primary or secondary assignment using `request_prospect_assignment(p_prospect_id uuid, p_requested_role text, p_reason text)`.
+- A master trainer reviews requests with `review_prospect_assignment(p_request_id uuid, p_approve boolean, p_review_note text)`.
+- Primary assignment conflicts must use the trainer handoff workflow; do not silently replace the existing primary trainer.
+- The database currently limits a client to one active primary and one active secondary trainer.
+- The two trainers should see the same prospect pool, with assignment shown as a separate status rather than hiding unassigned prospects.
+
+### Dashboard layout
+
+1. Header and role-gated navigation.
+2. Summary counts: total eligible prospects, never contacted, follow-ups due, and assigned clients. Counts must be calculated from returned authorized data, not hard-coded.
+3. Search and filters: name, contacted/uncontacted, messaging consent, assignment status, and follow-up due.
+4. Prospect list: name, goals preview, membership state, consent state, last contact, assigned trainer(s), and next follow-up.
+5. Prospect detail: intake summary and chronological contact history.
+6. Contact form: interaction type, channel, concise summary, optional follow-up date/status. Message action disabled without consent.
+7. Assignment request and master-trainer review queue.
+
+### Security and behavior checks before UI release
+
+- Role-gate dashboard routes in the UI for usability, but rely on database RLS/RPC authorization as the actual security boundary.
+- Confirm all prospect and activity RPCs are executable by authenticated users only and that their invoker queries remain subject to RLS.
+- Verify a normal member cannot read the prospect feed, other members' intake, prospect activity, assignment requests, or handoff records.
+- Verify both trainer accounts see the same eligible prospect pool and can read the same activity timeline.
+- Verify an unauthorized member cannot create activity or assignment requests.
+- Verify message activity is rejected when consent is false, including direct RPC calls.
+- Verify trainers can update only their own follow-up entries and master-trainer-only assignment approvals remain restricted.
+- Verify a paid or inactive member disappears from the prospect pool without deleting their historical activity.
+- Avoid bulk exporting sensitive intake fields; list views should show only the fields needed for triage.
+
+### Audited backend functions
+
+- `get_trainer_prospects()` returns the active free-member prospect set; it is SECURITY INVOKER.
+- `get_prospect_activity(p_prospect_id uuid)` returns activity newest-first; it is SECURITY INVOKER.
+- `log_prospect_activity(...)` inserts activity using `auth.uid()` as created_by; its RLS policy requires trainer/master-trainer role and eligible prospect membership, and checks consent for message activity.
+- `request_prospect_assignment(...)` inserts a pending request with `auth.uid()` as requester; the insert policy requires staff role and an eligible free prospect.
+- `review_prospect_assignment(...)` checks the master-trainer role, locks a pending request, validates trainer role and assignment limits, then records approval/decline.
+- These five functions were confirmed SECURITY INVOKER. Their full definitions and RLS policy predicates were inspected directly in Supabase.
+
+### Known UI gap
+
+The current React `src/App.jsx` is a public landing page plus member signup/login/intake modal. It does not yet contain a trainer dashboard, staff role check, prospect list, activity timeline, assignment request flow, or handoff review UI.
+
+## Tomorrow's build order
+
+1. Read the current Floot signup, auth callback, intake and dashboard files before editing.
+2. Connect the UI to the existing RPCs using their exact signatures.
+3. Run typecheck and tests.
+4. Test signup, confirmation, login, intake save, refresh and logout with a test account.
+5. Build the shared trainer prospect list and contact-history UI after onboarding passes.
