@@ -52,3 +52,28 @@ body{font-family:Barlow,sans-serif}
  .trainer-demo-wrap .trainer-small-button{font-size:8px;padding:7px 8px}
  .trainer-back{font-size:9px;gap:5px;white-space:nowrap}
 }
+
+
+/* Brand voice is carried by the original copy; give display captions the Unbound graffiti lettering. */
+.hero h1,
+.manifesto h2,
+.training h2,
+.resource-panel h2,
+.closing h2,
+.member-sidebar > h1,
+.member-page-heading h2,
+.member-welcome h3,
+.member-profile-intro h3,
+.member-workouts-heading h3,
+.member-progress > h3,
+.member-messages > h3,
+.member-resources > h3,
+.member-trainer-request h3,
+.trainer-workspace-title,
+.trainer-heading h1,
+.trainer-panel > h2 {
+  font-family: 'Sedgwick Ave Display', cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.08;
+}
