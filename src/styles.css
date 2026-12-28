@@ -77,3 +77,11 @@ body{font-family:Barlow,sans-serif}
   letter-spacing: 0;
   line-height: 1.08;
 }
+
+
+/* Social links stay at the bottom of every member-side page. */
+.member-social-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px clamp(18px,4vw,55px);border-top:1px solid #34362f;background:#101014;color:#85877e;font:8px 'DM Mono';letter-spacing:1.1px}
+.member-social-footer nav{display:flex;align-items:center;gap:12px}
+.member-social-footer a{display:grid;place-items:center;width:38px;height:38px;border:1px solid #45413f;color:#e8e8df;transition:border-color .2s,color .2s}
+.member-social-footer a:hover{border-color:#c75b72;color:#c75b72}
+@media(max-width:520px){.member-social-footer{padding:18px;gap:12px}.member-social-footer>span{max-width:150px;line-height:1.6}.member-social-footer nav{gap:8px}.member-social-footer a{width:35px;height:35px}}
