@@ -142,22 +142,63 @@ function ExerciseCard({ exercise, onSaved }) {
   );
 }
 
+function SelfWorkoutLogger({ history, onSaved }) {
+  const [title,setTitle]=useState("");
+  const [notes,setNotes]=useState("");
+  const [exercises,setExercises]=useState([{exercise_name:"",sets:[blankSet(1),blankSet(2),blankSet(3)]}]);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  function updateExercise(index,field,value){setExercises(rows=>rows.map((row,i)=>i===index?{...row,[field]:value}:row));}
+  function updateSet(exIndex,setIndex,field,value){setExercises(rows=>rows.map((row,i)=>i===exIndex?{...row,sets:row.sets.map((s,j)=>j===setIndex?{...s,[field]:value}:s)}:row));}
+  function addExercise(){if(exercises.length<40)setExercises(rows=>[...rows,{exercise_name:"",sets:[blankSet(1),blankSet(2),blankSet(3)]}]);}
+  function addSet(exIndex){setExercises(rows=>rows.map((row,i)=>i===exIndex&&row.sets.length<50?{...row,sets:[...row.sets,blankSet(row.sets.length+1)]}:row));}
+  async function save(event){
+    event.preventDefault();setBusy(true);setError("");
+    try{
+      const payload=exercises.map(ex=>({exercise_name:ex.exercise_name.trim(),sets:ex.sets.map(s=>({reps_completed:Number(s.reps_completed),actual_weight:Number(s.actual_weight),weight_unit:s.weight_unit,notes:s.notes.trim()||null}))}));
+      if(!title.trim()||payload.some(ex=>!ex.exercise_name||!ex.sets.length||ex.sets.some(s=>!Number.isInteger(s.reps_completed)||s.reps_completed<0||!Number.isFinite(s.actual_weight)||s.actual_weight<0)))throw new Error("Add a workout name, exercise names, and valid reps and weights for each set.");
+      const {error:saveError}=await supabase.rpc("save_self_workout_session_v1",{p_title:title.trim(),p_notes:notes.trim()||null,p_performed_at:new Date().toISOString(),p_exercises:payload});
+      if(saveError)throw saveError;
+      setTitle("");setNotes("");setExercises([{exercise_name:"",sets:[blankSet(1),blankSet(2),blankSet(3)]}]);
+      await onSaved();
+    }catch(e){setError(e.message||"Workout could not be saved.");}finally{setBusy(false);}
+  }
+  return <section className="self-workout-log">
+    <div className="member-workouts-heading"><div><p className="eyebrow">YOUR OWN TRAINING / OPEN TO EVERY MEMBER</p><h3>LOG YOUR <em>OWN WORK.</em></h3><p>Record workouts you do on your own. Your entries stay in your private history and can be reviewed by your assigned coaching team.</p></div></div>
+    <form className="member-log-form self-log-form" onSubmit={save}>
+      <label>Workout name<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Lower body / home workout"/></label>
+      {exercises.map((ex,i)=><section className="self-log-exercise" key={i}>
+        <div className="self-log-exercise-head"><b>EXERCISE {String(i+1).padStart(2,"0")}</b>{exercises.length>1&&<button type="button" className="member-remove-set" onClick={()=>setExercises(rows=>rows.filter((_,j)=>j!==i))}>Remove</button>}</div>
+        <label>Exercise<input required value={ex.exercise_name} onChange={e=>updateExercise(i,"exercise_name",e.target.value)} placeholder="Exercise name"/></label>
+        {ex.sets.map((s,j)=><div className="member-set-row" key={j}><strong>Set {j+1}</strong><label>Reps<input required type="number" min="0" max="1000" value={s.reps_completed} onChange={e=>updateSet(i,j,"reps_completed",e.target.value)}/></label><label>Weight<input required type="number" min="0" step="0.1" value={s.actual_weight} onChange={e=>updateSet(i,j,"actual_weight",e.target.value)}/></label><label>Unit<select value={s.weight_unit} onChange={e=>updateSet(i,j,"weight_unit",e.target.value)}><option value="lb">lb</option><option value="kg">kg</option></select></label><label className="member-set-note">Set note<input value={s.notes} onChange={e=>updateSet(i,j,"notes",e.target.value)} placeholder="Optional"/></label></div>)}
+        <button type="button" className="member-add-set" onClick={()=>addSet(i)} disabled={ex.sets.length>=50}>+ Add set</button>
+      </section>)}
+      <button type="button" className="member-add-set" onClick={addExercise} disabled={exercises.length>=40}>+ Add another exercise</button>
+      <label className="member-session-note">Workout notes<textarea rows="2" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="How did the workout feel?"/></label>
+      {error&&<p className="form-error">{error}</p>}
+      <button className="button-primary" type="submit" disabled={busy}>{busy?"Saving…":"Save to my workout history"}</button>
+    </form>
+    <div className="self-workout-history"><p className="eyebrow">YOUR LOG / HISTORY</p><h3>THE WORK <em>YOU PUT IN.</em></h3>
+      {!history.length?<p>Your saved independent workouts will appear here.</p>:history.map(session=><article className="self-history-card" key={session.session_id}><div className="member-history-meta"><strong>{session.title}</strong><span>{formatDate(session.performed_at)}</span></div>{session.notes&&<p>{session.notes}</p>}{(session.exercises||[]).map((ex,i)=><div className="self-history-exercise" key={i}><b>{ex.exercise_name}</b><div className="member-set-history">{(ex.sets||[]).map(s=><span key={s.set_number}>Set {s.set_number}: {s.reps_completed} reps × {s.actual_weight} {s.weight_unit}</span>)}</div></div>)}</article>)}
+    </div>
+  </section>;
+}
+
 export default function MemberWorkoutPanel({ isPaid = false }) {
-  const [plans, setPlans] = useState([]);
+  const [plans, setPlans] = useState([]);\n  const [selfHistory,setSelfHistory]=useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!isPaid) { setPlans([]); setError(""); setLoading(false); return; }
-    setLoading(true);
-    setError("");
-    const { data, error: loadError } = await supabase.rpc("get_workout_history_v1", { p_client_id: null });
-    if (loadError) {
-      setError(loadError.message || "Your workouts could not be loaded.");
-      setPlans([]);
-    } else {
-      setPlans(Array.isArray(data) ? data : []);
-    }
+    setLoading(true); setError("");
+    const [selfResult,planResult]=await Promise.all([
+      supabase.rpc("get_my_self_workout_history_v1"),
+      isPaid ? supabase.rpc("get_workout_history_v1",{p_client_id:null}) : Promise.resolve({data:[],error:null})
+    ]);
+    if(selfResult.error){setError(selfResult.error.message||"Your workout history could not be loaded.");setSelfHistory([]);}
+    else setSelfHistory(Array.isArray(selfResult.data)?selfResult.data:[]);
+    if(planResult.error){setError(planResult.error.message||"Your trainer program could not be loaded.");setPlans([]);}
+    else setPlans(Array.isArray(planResult.data)?planResult.data:[]);
     setLoading(false);
   }, [isPaid]);
 
@@ -173,7 +214,7 @@ export default function MemberWorkoutPanel({ isPaid = false }) {
         </div>
         <button className="member-refresh" onClick={load} disabled={loading}>Refresh</button>
       </div>
-      {loading && <p className="member-workout-state">Loading your workouts...</p>}
+      {loading && <p className="member-workout-state">Loading your workouts...</p>}\n      {!loading&&<SelfWorkoutLogger history={selfHistory} onSaved={load}/>} 
       {error && <p className="form-error">{error}</p>}
       {!loading && !error && plans.length === 0 && isPaid && (
         <div className="member-workout-empty">
