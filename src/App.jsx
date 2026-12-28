@@ -5,12 +5,14 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
+import TrainerPreview from "./components/TrainerPreview.jsx";
 
 const nav = ["The approach", "Training", "Resources"];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showTrainer, setShowTrainer] = useState(false);
   const [modal, setModal] = useState("");
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("signup");
@@ -152,6 +154,7 @@ export default function App() {
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
           {nav.map(item => <a key={item} href={`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
+          <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer preview <ArrowUpRight size={15}/></button>
           {user
             ? <button className="nav-login" onClick={() => { setModal("account"); setMenuOpen(false); }}>My account <UserRound size={15}/></button>
             : <button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button>}
@@ -159,6 +162,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
+      {showTrainer ? <TrainerPreview onBack={() => setShowTrainer(false)} /> : <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
@@ -238,6 +242,7 @@ export default function App() {
         {hasIntake && <MemberWorkoutPanel />}
         <button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button>
       </section></div>}
+      </>}
     </main>
   );
 }
