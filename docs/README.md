@@ -41,3 +41,5 @@ No production deployment is authorized by this documentation.
 
 - [Automated Supabase integration test setup](../tests/README.md)
 - [Workout validation helpers and tests](../src/lib/workout-validation.js) and [validation test suite](../tests/workout-validation.test.js)
+
+- [Workout history integration tests](../tests/workout-history.test.js) — repeated-session preservation and unpublished-plan write denial.
