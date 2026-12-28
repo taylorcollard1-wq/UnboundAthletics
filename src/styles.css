@@ -85,3 +85,33 @@ body{font-family:Barlow,sans-serif}
 .member-social-footer a{display:grid;place-items:center;width:38px;height:38px;border:1px solid #45413f;color:#e8e8df;transition:border-color .2s,color .2s}
 .member-social-footer a:hover{border-color:#c75b72;color:#c75b72}
 @media(max-width:520px){.member-social-footer{padding:18px;gap:12px}.member-social-footer>span{max-width:150px;line-height:1.6}.member-social-footer nav{gap:8px}.member-social-footer a{width:35px;height:35px}}
+
+
+/* Locked membership previews: show the value without exposing paid content. */
+.member-sidebar-account small{white-space:normal;line-height:1.45}
+.member-sidebar nav button.locked{color:#d49aa6}
+.member-sidebar nav button.locked svg:last-child{margin-left:auto;color:#c75b72}
+.member-locked-feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr);gap:0;margin-top:26px;border:1px solid #59404a;background:#17151a;overflow:hidden}
+.member-locked-preview{position:relative;min-height:245px;padding:24px;background:radial-gradient(ellipse at 85% 10%,#3a2630,#19171b 65%)}
+.member-lock-mark{position:absolute;right:20px;top:20px;display:grid;place-items:center;width:38px;height:38px;border:1px solid #75505c;color:#e7a0ad;background:#21191f}
+.member-locked-preview h3{max-width:600px;margin:18px 0 10px;font:400 clamp(27px,4vw,43px)/1.08 'Sedgwick Ave Display',cursive;color:#f1e9e7}
+.member-locked-preview>p:not(.eyebrow){max-width:530px;color:#b9b9af;font-size:12px;line-height:1.7}
+.member-preview-lines{display:grid;gap:8px;max-width:380px;margin-top:22px}
+.member-preview-lines i,.member-program-mock i,.member-recipe-mock-details i{display:block;height:7px;background:#5b4650;border:1px solid #76505b}
+.member-preview-lines i:nth-child(2){width:78%}.member-preview-lines i:nth-child(3){width:55%}
+.member-locked-copy{padding:25px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #49343d}
+.member-locked-copy>span{font:8px 'DM Mono';letter-spacing:1.2px;color:#c75b72}
+.member-locked-copy h4{margin:12px 0 8px;font:700 25px 'Barlow Condensed';color:#f0e9e6}
+.member-locked-copy p{margin:0;color:#a5a79c;font-size:11px;line-height:1.8}
+.member-program-mock{display:grid;gap:9px;max-width:420px;margin-top:20px;padding:14px;background:#111115;border:1px solid #59404a;transform:rotate(-1deg)}
+.member-program-mock>span,.member-program-mock small{font:8px 'DM Mono';letter-spacing:.8px;color:#c77b8b}
+.member-program-mock b{font:700 16px 'Barlow Condensed';color:#eee}
+.member-program-mock i:nth-of-type(2){width:74%}.member-program-mock i:nth-of-type(3){width:48%}
+.member-recipe-mock{display:flex;align-items:stretch;gap:0;max-width:430px;margin-top:20px;background:#111115;border:1px solid #59404a;transform:rotate(1deg)}
+.member-recipe-mock-photo{width:42%;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#51323d,#21191f);color:#f0dce1}
+.member-recipe-mock-photo span{font:7px 'DM Mono';letter-spacing:.7px;text-align:center}
+.member-recipe-mock-details{flex:1;display:grid;align-content:center;gap:8px;padding:13px}
+.member-recipe-mock-details b{font:700 15px 'Barlow Condensed';color:#eee}
+.member-recipe-mock-details span{font:8px 'DM Mono';color:#b9b9af}
+.member-recipe-mock-details i:nth-of-type(1){width:90%}.member-recipe-mock-details i:nth-of-type(2){width:62%}
+@media(max-width:680px){.member-locked-feature{grid-template-columns:1fr}.member-locked-copy{border-left:0;border-top:1px solid #49343d;padding:20px}.member-locked-preview{padding:20px}.member-recipe-mock{max-width:100%}}
