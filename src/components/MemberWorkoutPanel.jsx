@@ -185,7 +185,8 @@ function SelfWorkoutLogger({ history, onSaved }) {
 }
 
 export default function MemberWorkoutPanel({ isPaid = false }) {
-  const [plans, setPlans] = useState([]);\n  const [selfHistory,setSelfHistory]=useState([]);
+  const [plans, setPlans] = useState([]);
+  const [selfHistory,setSelfHistory]=useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
