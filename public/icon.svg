@@ -2,7 +2,7 @@
 <defs>
  <filter id="grit" x="-8%" y="-8%" width="116%" height="116%">
   <feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="19" result="noise"/>
-  <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+  <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.8" xChannelSelector="R" yChannelSelector="G"/>
  </filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="#101014"/>
@@ -11,12 +11,16 @@
  <circle cx="87" cy="119" r="6"/><circle cx="125" cy="82" r="4"/><circle cx="412" cy="95" r="6"/><circle cx="448" cy="142" r="4"/><circle cx="76" cy="390" r="5"/><circle cx="426" cy="418" r="6"/>
  <path d="M62 238l22-29-5 44zM451 252l-20 30 3-43z"/>
 </g>
-<g filter="url(#grit)" stroke="#09090b" stroke-width="8" stroke-linejoin="round">
- <path fill="#e9e6df" d="M104 143L176 143L176 279Q176 333 218 333Q260 333 260 279L260 143L332 143L332 286Q332 414 218 414Q104 414 104 286Z"/>
- <path fill="#bd3d68" d="M225 401L307 119L374 119L456 401L382 401L366 341L312 341L296 401Z"/>
- <path fill="#101014" stroke="none" d="M329 276L340 233L351 276Z"/>
+<g filter="url(#grit)" stroke="#09090b" stroke-width="9" stroke-linejoin="round" stroke-linecap="square">
+ <!-- U -->
+ <path fill="#e9e6df" d="M65 153L130 143L130 285Q130 337 161 337Q193 337 193 285L193 143L258 153L258 291Q258 411 161 411Q64 411 64 291Z"/>
+ <!-- B -->
+ <path fill="#bd3d68" d="M211 132L282 120L282 224L316 214Q394 207 395 277Q396 315 369 335Q410 356 399 400Q388 448 322 448L211 432Z M282 282L282 365L316 370Q344 370 344 343Q344 318 316 318L282 318Z" fill-rule="evenodd"/>
+ <!-- A -->
+ <path fill="#e9e6df" d="M351 414L401 128L458 119L505 414L442 414L434 365L405 365L396 414Z"/>
+ <path fill="#101014" stroke="none" d="M414 305L423 247L432 305Z"/>
 </g>
-<path d="M88 183L122 150M262 375L299 345M365 150L398 181M411 354L440 380" stroke="#bd3d68" stroke-width="8" stroke-linecap="round"/>
+<path d="M88 183L122 150M181 375L205 345M365 150L398 181M411 354L440 380" stroke="#bd3d68" stroke-width="8" stroke-linecap="round"/>
 <path d="M139 164l12-8M192 384l12-8M388 300l11-9" stroke="#101014" stroke-width="8" stroke-linecap="round"/>
 <path d="M106 430l28-11M382 91l27-12M57 310l18-13M439 307l20 12" stroke="#bd3d68" stroke-width="5" stroke-linecap="round"/>
 </svg>
