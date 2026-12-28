@@ -43,3 +43,5 @@ No production deployment is authorized by this documentation.
 - [Workout validation helpers and tests](../src/lib/workout-validation.js) and [validation test suite](../tests/workout-validation.test.js)
 
 - [Workout history integration tests](../tests/workout-history.test.js) — repeated-session preservation and unpublished-plan write denial.
+
+- [Member workout interface](../src/components/MemberWorkoutPanel.jsx) — published-plan viewing and set-by-set session logging.
