@@ -36,3 +36,5 @@ The GitHub frontend is not yet a complete mirror of the separate Floot project. 
 7. Complete accessibility, mobile layout, and end-to-end smoke tests before production deployment.
 
 No production deployment is authorized by this documentation.
+
+- [Automated Supabase integration test setup](../tests/README.md)
