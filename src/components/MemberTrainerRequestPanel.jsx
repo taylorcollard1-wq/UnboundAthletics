@@ -1,0 +1,20 @@
+import {useEffect,useState} from "react";
+import {ArrowUpRight,LoaderCircle,Users,Clock3} from "lucide-react";
+import {supabase} from "../lib/supabase.js";
+export default function MemberTrainerRequestPanel(){
+ const [preferred,setPreferred]=useState(""),[notes,setNotes]=useState(""),[requests,setRequests]=useState([]),[busy,setBusy]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ async function load(){setBusy(true);setError("");const r=await supabase.from("member_coaching_requests").select("id,preferred_trainer,request_notes,status,created_at").order("created_at",{ascending:false}).limit(10);if(r.error)setError(r.error.message);else setRequests(r.data||[]);setBusy(false)}
+ useEffect(()=>{load()},[]);
+ async function submit(e){e.preventDefault();setSaving(true);setError("");setNotice("");const {data:{user}}=await supabase.auth.getUser();if(!user){setError("Please sign in again to submit your request.");setSaving(false);return}const r=await supabase.from("member_coaching_requests").insert({member_id:user.id,preferred_trainer:preferred.trim()||null,request_notes:notes.trim()||null}).select("id,preferred_trainer,request_notes,status,created_at").single();if(r.error)setError(r.error.message);else{setRequests(current=>[r.data,...current]);setPreferred("");setNotes("");setNotice("Your coaching request has been sent. Our team will review it and follow up.")}setSaving(false)}
+ const statusLabel={pending:"REQUEST RECEIVED",reviewing:"UNDER REVIEW",accepted:"ACCEPTED",waitlisted:"WAITLISTED",declined:"CLOSED"};
+ return <section className="member-trainer-request">
+ <div className="member-profile-intro"><p className="eyebrow">MEET / CONNECT / GET STARTED</p><h3>GOOD COACHING<br/><em>STARTS WITH A CONVERSATION.</em></h3><p>Tell us what you're looking for and, if you have someone in mind, who you'd like to work with. Our team reviews every request and decides trainer assignments together.</p></div>
+ <div className="member-notice"><Users size={20}/><b>HOW TRAINER MATCHING WORKS</b><p>We'll do our best to match you with your requested trainer. Trainer assignments are subject to each trainer's availability and current trainer-to-client ratios. If your first choice isn't available, we'll talk with you about the best next step.</p></div>
+ <form className="auth-form intake-form" onSubmit={submit}>
+ <label>Preferred trainer <span className="field-hint">Optional — leave blank if you don't have a preference.</span><input value={preferred} onChange={e=>setPreferred(e.target.value)} maxLength={120} placeholder="Trainer name, if you have one in mind"/></label>
+ <label>What are you looking for in coaching? <span className="field-hint">Optional</span><textarea rows="4" maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Tell us a little about what you'd like help with, your goals, or what matters in a coach."/></label>
+ {error&&<p className="form-error">{error}</p>}{notice&&<p className="form-success">{notice}</p>}
+ <button className="button-primary" type="submit" disabled={saving}>{saving?<LoaderCircle className="spin" size={16}/>:null}Send coaching request <ArrowUpRight size={16}/></button></form>
+ <div className="member-request-history"><p className="eyebrow">YOUR REQUESTS</p><h3>WHERE THINGS STAND.</h3>{busy?<p><LoaderCircle className="spin" size={16}/> Loading requests…</p>:!requests.length?<p>You haven't submitted a coaching request yet.</p>:requests.map(r=><article className="member-request-item" key={r.id}><div><b>{r.preferred_trainer?("Requested: "+r.preferred_trainer):"Trainer preference: open"}</b><small>{new Date(r.created_at).toLocaleDateString()}</small></div><span><Clock3 size={14}/>{statusLabel[r.status]||r.status.toUpperCase()}</span>{r.request_notes&&<p>{r.request_notes}</p>}</article>)}</div>
+ </section>;
+}
