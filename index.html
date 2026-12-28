@@ -5,11 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101014" />
     <meta name="description" content="Unbound Athletics — discover what your body is capable of." />
-    <style>html,body{margin:0;min-height:100%;background:#101014;color:#e8e8df}#root{min-height:100vh}.boot-message{padding:48px 7vw;font:14px Arial,sans-serif;color:#c75b72;letter-spacing:1px}</style>
+    <style>
+      html,body{margin:0;min-height:100%;background:#101014;color:#e8e8df}
+      #root{min-height:100vh}
+      .boot-message{padding:48px 7vw;font:14px Arial,sans-serif;color:#c75b72;letter-spacing:1px}
+      .boot-error{margin:24px 7vw;padding:18px;border:1px solid #70404d;background:#1b171d;color:#ffb8ad;font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    </style>
     <title>Unbound Athletics</title>
   </head>
   <body>
-    <div id="root"><div class="boot-message">UNBOUND ATHLETICS / LOADING</div></div>
-    <script type="module" src="./src/main.jsx"></script>
+    <div id="root"><div class="boot-message">UNBOUND ATHLETICS / STARTING</div></div>
+    <script type="module">
+      import("./src/main.jsx").catch((error) => {
+        const root = document.getElementById("root");
+        const panel = document.createElement("pre");
+        panel.className = "boot-error";
+        panel.textContent = "THE APP COULD NOT START\\n\\n" + (error?.stack || error?.message || String(error));
+        root.replaceChildren(
+          Object.assign(document.createElement("div"), {className:"boot-message",textContent:"UNBOUND ATHLETICS / STARTUP ERROR"}),
+          panel
+        );
+      });
+      window.addEventListener("error", (event) => {
+        const root = document.getElementById("root");
+        if (root && root.querySelector(".boot-message")) {
+          const panel = document.createElement("pre");
+          panel.className = "boot-error";
+          panel.textContent = "BROWSER ERROR\\n\\n" + (event.message || "The app asset failed to load.");
+          root.append(panel);
+        }
+      });
+    </script>
   </body>
 </html>
