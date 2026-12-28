@@ -310,3 +310,47 @@ Each time a client performs an exercise, the app creates a new `workout_logs` ro
 ### Follow-up integrity hardening
 
 Migration `tighten_workout_log_integrity_and_timestamps` was also applied. Client log updates now verify that the referenced exercise belongs to a workout plan assigned to that same client, preventing an owned log row from being repointed to another client's exercise. A before-update trigger now refreshes workout_log_sets.updated_at automatically.
+
+## Resource and recipe library — database audit and media foundation
+
+Status: audited and resource-media migration applied on 2026-12-28. The `public.member_resources` table contained zero rows when audited.
+
+### Existing resource record
+
+`public.member_resources` already stores title, category, summary, written_content, video_url, access_tier (`free` or `paid`), is_published, created_by and timestamps. Categories are constrained to training, nutrition, recipe, recovery and education. Existing read RLS exposes only published free resources or published paid resources to active paid members. Staff can manage resource records subject to the existing policy and creator check.
+
+### Resource library additions now live
+
+Migration: `add_private_resource_video_library`.
+
+- Added `content_tags` (text array), `thumbnail_path`, `duration_seconds` and `display_order` to member_resources.
+- Created private Storage bucket `resource-library`, with a 100 MiB per-file limit and allowed MP4, WebM, QuickTime, JPEG, PNG and WebP MIME types.
+- Added Storage RLS: trainers/master trainers can upload media into a resource's UUID folder when they created that resource; staff can update/delete their own resource media; resource media can be read by staff or by members entitled to the corresponding published resource (free member access for free resources, active paid membership for paid resources).
+- Bucket is private; client UI must use authenticated access or short-lived signed URLs. Do not create public URLs or expose paid media through public hosting.
+
+### Recommended resource authoring workflow
+
+1. Trainer creates a resource record with title, category, summary, tags and access tier.
+2. Trainer adds written_content for recipes and educational material. Recipe entries should have ingredients, quantities, preparation steps and optional nutrition information in the written content.
+3. Trainer uploads the video to `resource-library/<resource_uuid>/<filename>` and stores the resulting object path in `video_url` (or a future dedicated storage_path field). Store an optional thumbnail object path in thumbnail_path and duration in seconds.
+4. Trainer previews the resource, then publishes it. Draft/unpublished resources must not be visible to members.
+5. Free members see published free resources. Active paid members see published free and paid resources. Staff can preview both tiers.
+
+### Important implementation notes
+
+- `video_url` currently has an HTTPS-only check. For private Storage objects, store a durable object path such as `<resource_uuid>/video.mp4` in this field, not a temporary signed URL. The UI should request a fresh signed URL at playback time. The existing HTTPS check therefore needs to be relaxed or a dedicated `media_storage_path` column added before using this convention; the safer UI implementation is to add a dedicated path column rather than storing signed URLs.
+- Resource video playback and upload UI are not yet implemented.
+- The 100 MiB limit is a bucket configuration, not a guarantee that every large video upload will be accepted by the project's current plan or client upload mode. Large videos may need resumable uploads or external video hosting/transcoding.
+- Recipe-specific structured ingredient/step tables have not been added. The current written_content field can support formatted recipe text for the first release; structured ingredients and nutrition panels can be introduced later if needed.
+
+### Acceptance tests
+
+- Unpublished resources are not visible to members.
+- Free members can access published free resources but cannot access paid resources.
+- Active paid members can access published free and paid resources.
+- Unauthenticated users cannot read private resource media.
+- Trainers/master trainers can upload media only within the resource folder they are authorized to manage.
+- A member cannot guess another resource's object path and retrieve paid media without passing resource entitlement checks.
+- Signed media URLs are short-lived and are generated only after the same entitlement check.
+- Resource listing supports category, tags, title search and display_order.
+- Recipe detail pages present written ingredients and steps even when video playback is unavailable.
