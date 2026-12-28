@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 
-const blankSet = (number) => ({
+const blankSet = (number, unit = "lb") => ({
   set_number: number,
   reps_completed: "",
   actual_weight: "",
-  weight_unit: "lb",
+  weight_unit: unit,
   notes: ""
 });
 
@@ -27,7 +27,7 @@ function ExerciseCard({ exercise, onSaved }) {
 
   function startLogging() {
     const count = Math.max(1, Math.min(10, Number(exercise.sets_prescribed) || 3));
-    setSets(Array.from({ length: count }, (_, index) => blankSet(index + 1)));
+    setSets(Array.from({ length: count }, (_, index) => blankSet(index + 1, exercise.weight_unit || "lb")));
     setNotes("");
     setError("");
     setMessage("");
