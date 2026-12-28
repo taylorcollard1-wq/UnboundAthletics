@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight,
-  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen
+  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
