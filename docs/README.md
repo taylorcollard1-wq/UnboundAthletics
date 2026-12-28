@@ -16,6 +16,7 @@ This folder records product requirements, backend decisions, and frontend integr
 ## Frontend integration
 
 - [Frontend workout integration readiness](frontend-workout-integration-readiness.md)
+- [Frontend integration contracts v1](frontend-integration-contracts-v1.md)
 - [Release verification plan](release-verification-plan.md)
 
 ## Current implementation boundary
