@@ -153,7 +153,7 @@ export default function App() {
     <main>
       <header className="topbar">
         <a className="wordmark" href="#home" aria-label="Unbound Athletics home">
-          <span className="mark">U<span>/</span>A</span><span className="brand-name">UNBOUND<br/>ATHLETICS</span>
+          <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
           {nav.map(item => <a key={item} href={`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
