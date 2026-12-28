@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
  <filter id="grit" x="-8%" y="-8%" width="116%" height="116%">
-  <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="12" result="n"/>
-  <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".065" numOctaves="2" seed="19" result="noise"/>
+  <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
  </filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="#101014"/>
-<path d="M84 160L112 105M405 130L438 181M79 351L106 398M406 389L437 339" stroke="#bd3d68" stroke-width="12" stroke-linecap="round"/>
-<path d="M99 127L124 103M390 405L414 385M416 105L434 126M78 385L97 406" stroke="#e9e6df" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-<g filter="url(#grit)" stroke="#0b0b0d" stroke-width="9" stroke-linejoin="round">
- <path fill="#e9e6df" d="M102 142L176 142L176 286Q176 335 216 335Q256 335 256 286L256 142L330 142L330 291Q330 414 216 414Q102 414 102 291Z"/>
- <path fill="#bd3d68" d="M222 395L304 121L372 121L454 395L378 395L363 337L309 337L292 395Z"/>
- <path fill="#101014" d="M326 274L337 229L348 274Z" stroke="none"/>
+<path d="M72 172C116 72 365 58 438 161M66 344C129 448 372 463 447 347" fill="none" stroke="#bd3d68" stroke-width="11" stroke-linecap="round" stroke-dasharray="55 20 14 26" opacity=".9"/>
+<g fill="#bd3d68" opacity=".9">
+ <circle cx="87" cy="119" r="6"/><circle cx="125" cy="82" r="4"/><circle cx="412" cy="95" r="6"/><circle cx="448" cy="142" r="4"/><circle cx="76" cy="390" r="5"/><circle cx="426" cy="418" r="6"/>
+ <path d="M62 238l22-29-5 44zM451 252l-20 30 3-43z"/>
 </g>
-<path d="M91 190L127 154M264 373L303 342M363 152L396 183M411 353L438 377" stroke="#bd3d68" stroke-width="8" stroke-linecap="round"/>
-<path d="M143 167L151 159M198 385L207 378M387 298L396 290" stroke="#101014" stroke-width="8" stroke-linecap="round"/>
+<g filter="url(#grit)" stroke="#09090b" stroke-width="8" stroke-linejoin="round">
+ <path fill="#e9e6df" d="M104 143L176 143L176 279Q176 333 218 333Q260 333 260 279L260 143L332 143L332 286Q332 414 218 414Q104 414 104 286Z"/>
+ <path fill="#bd3d68" d="M225 401L307 119L374 119L456 401L382 401L366 341L312 341L296 401Z"/>
+ <path fill="#101014" stroke="none" d="M329 276L340 233L351 276Z"/>
+</g>
+<path d="M88 183L122 150M262 375L299 345M365 150L398 181M411 354L440 380" stroke="#bd3d68" stroke-width="8" stroke-linecap="round"/>
+<path d="M139 164l12-8M192 384l12-8M388 300l11-9" stroke="#101014" stroke-width="8" stroke-linecap="round"/>
+<path d="M106 430l28-11M382 91l27-12M57 310l18-13M439 307l20 12" stroke="#bd3d68" stroke-width="5" stroke-linecap="round"/>
 </svg>
