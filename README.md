@@ -1,42 +1,59 @@
 # Unbound Athletics
 
-React + Vite prototype for Unbound Athletics, connected to the existing Supabase project.
+A capability-led coaching platform for members and trainers. The product should help people discover what their bodies can do—not tell them what their bodies should look like.
 
 ## Product direction
 
-Built around capability, not appearance. Professional and athletic with a restrained early-2000s alternative-rock influence: dark surfaces, industrial typography, muted neutrals, and a sharp acid accent. Avoid cheesy fitness slogans and body-shaming transformation language.
+Professional and athletic, with a restrained early-2000s alternative-rock influence: dark surfaces, industrial typography, muted neutrals, and a sharp acid accent. Keep the tone direct and human. Avoid cheesy fitness slogans and body-shaming transformation language.
 
-## Connected now
+## What is in this repository today
 
-- Supabase Auth email/password signup, login, session persistence/refresh, and sign-out
-- Signup trigger creates a profile and active free membership
-- Member dashboard reads the signed-in user's membership status
-- Required free-member intake: age, gender, current weight/unit, height, and goals
-- Intake writes/read go through authenticated Postgres RPC functions with RLS-backed ownership
-- Supabase project: `aenakosqvfpkuqsuetab` (US East)
+The GitHub Vite application currently includes:
+
+- Public-facing brand landing page and responsive styling
+- Supabase email/password signup, sign-in, session persistence/refresh, and sign-out
+- Free-member starting profile intake (age, gender, weight/unit, height, and goals)
+- Authenticated reads/writes through Supabase RPCs for member access and intake
+
+The connected Supabase project has a broader backend foundation for trainer/prospect workflows, paid coaching intake, workout programming and per-set history, progress entries, private member uploads, and member resources. Those backend capabilities are not all wired into this GitHub frontend yet.
+
+**Important:** this repository is not currently a complete mirror of the separate Floot project. Reconcile the complete source before migrating screens; do not assume the two codebases are synchronized.
 
 ## Run locally
+
+1. Copy `.env.example` to `.env` and add the Supabase project URL and browser-safe publishable key.
+2. Install dependencies and start the development server:
 
 ```bash
 npm install
 npm run dev
 ```
 
-The Supabase URL and publishable key are configured in `src/lib/supabase.js` with optional Vite environment-variable overrides. The publishable key is intended for browser use. Never add a Supabase service-role/secret key to frontend code.
+Build the production bundle locally:
 
-## Existing backend foundation
+```bash
+npm run build
+```
 
-The connected Supabase database already contains profiles, free-member access/intake, paid coaching intake, trainer roles, trainer/client assignments, prospect activity history, prospect assignment requests, and trainer handoffs. These tables use row-level security. Trainer/prospect workflows still need their dashboard UI and complete data operations.
+The Supabase publishable key is intended for browser use. Never place a service-role key or secret key in frontend code or any variable prefixed with `VITE_`.
 
-## Still to build
+## Project documentation
 
-- Trainer dashboards and prospect list UI, with shared trainer visibility and contact history
-- Paid subscription checkout and trusted billing webhook; do not grant paid status from client code
-- Individual workout plans, exercise completion/notes, progress logs and secure file uploads
-- Recipe video library and written recipes
-- Production hosting and domain configuration
-- Automated tests and a committed dependency lockfile
+Start with the [documentation index](docs/README.md). It links the onboarding requirements, trainer dashboard checklist, backend audits, workout RPC contract, and frontend integration readiness notes.
 
-## Security notes
+## Implementation priorities
 
-The browser uses only the Supabase publishable key. Passwords are handled by Supabase Auth, and the client SDK manages session persistence and token refresh. Authorization belongs in database RLS policies; no service-role key is used in the browser. Do not treat user-editable metadata as a source of trainer roles.
+1. Reconcile the complete frontend source and establish a stable application structure.
+2. Build role-aware trainer workspace, shared prospect list, contact history, and assignment workflows.
+3. Build the multi-day workout builder and member workout logging/history against the versioned RPC contract.
+4. Wire progress tracking and private photo/DEXA uploads with entitlement-checked access.
+5. Build the resource and recipe library, including written recipes and video access.
+6. Integrate paid subscriptions only after selecting a provider and implementing verified webhooks.
+7. Add automated authorization, integration, accessibility, and end-to-end tests.
+8. Complete production hosting, domain, monitoring, and operational readiness.
+
+See [Security Policy](SECURITY.md) for security requirements and responsible reporting. GitHub Actions runs a frontend production build on pushes and pull requests to `main`.
+
+## Release status
+
+This is an active prototype, not a production-ready coaching platform. Database foundations and implementation specifications exist, but role-isolation tests, full trainer/member frontend workflows, billing, and end-to-end release checks remain outstanding. No production deployment is implied.
