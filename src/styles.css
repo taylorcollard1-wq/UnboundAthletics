@@ -135,3 +135,18 @@ body{font-family:Barlow,sans-serif}
 .membership-level{margin-top:auto;padding-top:16px;border-top:1px solid #3d363b}
 .membership-footnote{margin:22px 0 0;text-align:center;color:#85877e;font:9px 'DM Mono';line-height:1.7}
 @media(max-width:760px){.membership-grid{grid-template-columns:1fr}.membership-card{min-height:0;padding:21px}.membership-head{text-align:left}.membership-head>p:last-child{margin:0}}
+
+
+/* Independent member workout journal. */
+.self-workout-log{margin:24px 0 32px;padding:20px;border:1px solid #39363a;background:#17151a}
+.self-log-form>label{display:block;margin:12px 0}
+.self-log-form label,.self-log-exercise label{display:grid;gap:6px;color:#b9b9af;font-size:10px}
+.self-log-form input,.self-log-form select,.self-log-form textarea{width:100%;min-width:0;background:#111014;border:1px solid #484047;color:#eee;padding:10px;font:12px 'DM Mono'}
+.self-log-exercise{margin:18px 0;padding:14px;border:1px solid #39363a;background:#121115}
+.self-log-exercise-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#c77b8b;font:9px 'DM Mono';letter-spacing:1px}
+.self-log-exercise>label{margin-bottom:12px}
+.self-workout-history{margin-top:28px}
+.self-history-card{margin:12px 0;padding:15px;border:1px solid #39363a;background:#121115}
+.self-history-exercise{padding-top:12px;margin-top:12px;border-top:1px solid #39363a}
+.self-history-exercise>b{font:700 13px 'Barlow Condensed';color:#eee}
+@media(max-width:620px){.self-workout-log{padding:14px}.self-log-exercise{padding:10px}.self-log-form .member-set-row{grid-template-columns:1fr 1fr}.self-log-form .member-set-row>strong{grid-column:1/-1}}
