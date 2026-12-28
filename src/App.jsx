@@ -1,11 +1,147 @@
-import { useState } from "react";
-import { ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight, Instagram, ChevronRight, LockKeyhole } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight,
+  Instagram, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle
+} from "lucide-react";
+import { supabase } from "./lib/supabase.js";
 
 const nav = ["The approach", "Training", "Resources"];
+const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState("");
+  const [user, setUser] = useState(null);
+  const [authMode, setAuthMode] = useState("signup");
+  const [auth, setAuth] = useState({ display_name: "", email: "", password: "" });
+  const [intake, setIntake] = useState(emptyIntake);
+  const [membership, setMembership] = useState(null);
+  const [hasIntake, setHasIntake] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (!alive) return;
+      if (sessionError) setError(sessionError.message);
+      setUser(data.session?.user ?? null);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      if (!session?.user) {
+        setMembership(null);
+        setHasIntake(false);
+        setIntake(emptyIntake);
+      }
+    });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    (async () => {
+      const [accessResult, intakeResult] = await Promise.all([
+        supabase.rpc("get_my_member_access"),
+        supabase.rpc("get_my_member_intake")
+      ]);
+      if (!alive) return;
+      if (accessResult.error) setError(accessResult.error.message);
+      else setMembership(accessResult.data?.[0] ?? null);
+      if (intakeResult.error) setError(intakeResult.error.message);
+      else if (intakeResult.data?.[0]) {
+        setIntake({ ...emptyIntake, ...intakeResult.data[0] });
+        setHasIntake(true);
+      } else {
+        setHasIntake(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [user]);
+
+  const openJoin = () => {
+    setError("");
+    setMessage("");
+    if (user) setModal("account");
+    else { setAuthMode("signup"); setModal("auth"); }
+  };
+
+  const openLogin = () => {
+    setError("");
+    setMessage("");
+    setAuthMode("login");
+    setModal("auth");
+  };
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    setBusy(true); setError(""); setMessage("");
+    try {
+      if (authMode === "signup") {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: auth.email.trim(),
+          password: auth.password,
+          options: { data: { display_name: auth.display_name.trim() } }
+        });
+        if (signUpError) throw signUpError;
+        if (data.session) {
+          setUser(data.user);
+          setModal("account");
+          setMessage("Your free account is ready. Complete your starting profile below.");
+        } else {
+          setMessage("Check your email for the confirmation link. After confirming, come back and sign in to finish your member profile.");
+        }
+      } else {
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+          email: auth.email.trim(),
+          password: auth.password
+        });
+        if (signInError) throw signInError;
+        setUser(data.user);
+        setModal("account");
+        setMessage("You're signed in.");
+      }
+    } catch (e) {
+      setError(e.message || "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveIntake(event) {
+    event.preventDefault();
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { error: saveError } = await supabase.rpc("save_my_member_intake", {
+        p_age_years: Number(intake.age_years),
+        p_gender: intake.gender,
+        p_current_weight: Number(intake.current_weight),
+        p_weight_unit: intake.weight_unit,
+        p_height_inches: Number(intake.height_inches),
+        p_goals: intake.goals.trim()
+      });
+      if (saveError) throw saveError;
+      setHasIntake(true);
+      setMessage("Your starting profile has been saved.");
+    } catch (e) {
+      setError(e.message || "We couldn't save your profile. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true); setError("");
+    const { error: signOutError } = await supabase.auth.signOut();
+    setBusy(false);
+    if (signOutError) setError(signOutError.message);
+    else { setModal(""); setMessage("You have signed out."); }
+  }
 
   return (
     <main>
@@ -15,7 +151,9 @@ export default function App() {
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
           {nav.map(item => <a key={item} href={`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
-          <button className="nav-login" onClick={() => { setModal("login"); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button>
+          {user
+            ? <button className="nav-login" onClick={() => { setModal("account"); setMenuOpen(false); }}>My account <UserRound size={15}/></button>
+            : <button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button>}
         </nav>
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
@@ -27,7 +165,7 @@ export default function App() {
           <h1>BUILT BY<br/><em>WHAT'S</em><br/>POSSIBLE.</h1>
           <p className="hero-sub">Your body isn't a before picture.<br/>It's a capability you haven't finished discovering.</p>
           <div className="hero-actions">
-            <button className="button-primary" onClick={() => setModal("join")}>Find your starting point <ArrowUpRight size={17}/></button>
+            <button className="button-primary" onClick={openJoin}>{user ? "Open your member space" : "Find your starting point"} <ArrowUpRight size={17}/></button>
             <a className="text-link" href="#the-approach">Our approach <span>↓</span></a>
           </div>
         </div>
@@ -54,13 +192,50 @@ export default function App() {
 
       <section className="resources section" id="resources">
         <div className="section-tag">[ 03 — RESOURCES ]</div>
-        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Explore training and nutrition resources as you build your next step.</p><button className="button-outline" onClick={() => setModal("join")}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
+        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={openJoin}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
-      <section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={() => setModal("join")}>Start here <ArrowUpRight size={17}/></button></section>
+      <section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home"><span className="mark">U<span>/</span>A</span><span className="brand-name">UNBOUND<br/>ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Instagram size={18}/></a></footer>
 
-      {modal && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setModal("")}><X/></button><p className="eyebrow">{modal === "login" ? "MEMBER ACCESS" : "YOUR STARTING POINT"}</p><h2>{modal === "login" ? "WELCOME BACK." : "LET'S BEGIN."}</h2><p>{modal === "login" ? "Member sign-in will be connected in the next build phase." : "Membership signup and the intake questionnaire are coming in the next build phase."}</p><div className="modal-note"><LockKeyhole size={16}/> Secure member accounts are not connected yet.</div><button className="button-outline" onClick={() => setModal("")}>Close <ChevronRight size={16}/></button></section></div>}
+      {modal === "auth" && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" onClick={() => setModal("")}><X/></button>
+        <p className="eyebrow">{authMode === "signup" ? "FREE MEMBER ACCESS" : "MEMBER ACCESS"}</p>
+        <h2>{authMode === "signup" ? "MAKE YOUR ACCOUNT." : "WELCOME BACK."}</h2>
+        <p>{authMode === "signup" ? "Create an account to access member resources and your starting profile." : "Sign in to continue your work."}</p>
+        <form className="auth-form" onSubmit={submitAuth}>
+          {authMode === "signup" && <label>Display name<input required autoComplete="name" value={auth.display_name} onChange={e => setAuth({...auth,display_name:e.target.value})} placeholder="How should we address you?"/></label>}
+          <label>Email<input required type="email" autoComplete="email" value={auth.email} onChange={e => setAuth({...auth,email:e.target.value})} placeholder="you@example.com"/></label>
+          <label>Password<input required type="password" minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={auth.password} onChange={e => setAuth({...auth,password:e.target.value})} placeholder="At least 8 characters"/></label>
+          {error && <p className="form-error">{error}</p>}
+          {message && <p className="form-success">{message}</p>}
+          <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{authMode === "signup" ? "Create free account" : "Sign in"} <ArrowUpRight size={16}/></button>
+        </form>
+        <p className="auth-switch">{authMode === "signup" ? "Already a member?" : "New here?"} <button onClick={() => {setAuthMode(authMode === "signup" ? "login" : "signup");setError("");setMessage("");}}> {authMode === "signup" ? "Sign in" : "Create a free account"}</button></p>
+        <div className="modal-note"><LockKeyhole size={16}/> Account credentials are handled by Supabase Auth.</div>
+      </section></div>}
+
+      {modal === "account" && user && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal account-modal" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" onClick={() => setModal("")}><X/></button>
+        <p className="eyebrow">YOUR MEMBER SPACE</p><h2>YOU'RE IN.</h2>
+        <p className="account-email">{user.email}</p>
+        <div className="membership-strip"><span>MEMBERSHIP</span><strong>{membership?.plan_code ?? "Free"} · {membership?.membership_status ?? "Checking"}</strong></div>
+        <p className="intake-intro">{hasIntake ? "Your starting profile is saved. You can update it any time." : "A few details help us make your starting point yours."}</p>
+        <form className="auth-form intake-form" onSubmit={saveIntake}>
+          <div className="form-grid">
+            <label>Age<input type="number" required min="13" max="110" value={intake.age_years} onChange={e => setIntake({...intake,age_years:e.target.value})}/></label>
+            <label>Gender<select required value={intake.gender} onChange={e => setIntake({...intake,gender:e.target.value})}><option value="">Select</option><option>Female</option><option>Male</option><option>Transgender / transitioning</option><option>Nonbinary</option><option>Self-describe</option></select></label>
+            <label>Current weight<input type="number" required min="1" step="0.1" value={intake.current_weight} onChange={e => setIntake({...intake,current_weight:e.target.value})}/></label>
+            <label>Unit<select value={intake.weight_unit} onChange={e => setIntake({...intake,weight_unit:e.target.value})}><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
+            <label>Height (inches)<input type="number" required min="1" max="100" step="0.1" value={intake.height_inches} onChange={e => setIntake({...intake,height_inches:e.target.value})}/></label>
+          </div>
+          <label>What are you working toward?<textarea required rows="3" value={intake.goals} onChange={e => setIntake({...intake,goals:e.target.value})} placeholder="Your goals don't have to be about weight or appearance."/></label>
+          {error && <p className="form-error">{error}</p>}
+          {message && <p className="form-success">{message}</p>}
+          <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{hasIntake ? "Update starting profile" : "Save starting profile"} <ArrowUpRight size={16}/></button>
+        </form>
+        <button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button>
+      </section></div>}
     </main>
   );
 }
