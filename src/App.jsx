@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
-import TrainerPreview from "./components/TrainerPreview.jsx";
+import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
 const nav = ["The approach", "Training", "Resources"];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
@@ -162,7 +162,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {showTrainer ? <TrainerPreview onBack={() => setShowTrainer(false)} /> : <>
+      {showTrainer ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
