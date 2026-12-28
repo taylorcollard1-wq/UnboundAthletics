@@ -142,7 +142,7 @@ function ExerciseCard({ exercise, onSaved }) {
   );
 }
 
-export default function MemberWorkoutPanel() {
+export default function MemberWorkoutPanel({ isPaid = false }) {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -174,7 +174,7 @@ export default function MemberWorkoutPanel() {
       </div>
       {loading && <p className="member-workout-state">Loading your workouts...</p>}
       {error && <p className="form-error">{error}</p>}
-      {!loading && !error && plans.length === 0 && (
+      {!loading && !error && plans.length === 0 && isPaid && (
         <div className="member-workout-empty">
           <span>01 / YOUR NEXT STEP</span>
           <h4>Nothing assigned yet.</h4>
