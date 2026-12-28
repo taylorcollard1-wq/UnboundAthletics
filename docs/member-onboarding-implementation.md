@@ -94,9 +94,29 @@ Primary action: Save & Continue
 
 - Live signup and email delivery end-to-end.
 - Actual production redirect configuration.
-- Exact frontend RPC names and payloads (must be confirmed from source before implementation).
+- End-to-end behavior still needs testing with real confirmation email and test accounts.
 - End-to-end RLS behavior with separate member, trainer and master-trainer test accounts.
 - Payment provider and webhook verification.
+
+## Source and RPC audit (2026-12-28)
+
+The GitHub source currently contains the landing page and account modal in src/App.jsx. It calls these existing authenticated RPCs:
+
+- get_my_member_access(): returns plan_code, is_paid and membership_status.
+- get_my_member_intake(): returns age_years, gender, current_weight, weight_unit, height_inches and goals.
+- save_my_member_intake(p_age_years integer, p_gender text, p_current_weight numeric, p_weight_unit text, p_height_inches numeric, p_goals text): returns void.
+
+Database inspection confirmed all three functions are SECURITY INVOKER (not SECURITY DEFINER), have an empty search_path, reject anonymous execution, and allow authenticated execution. The save function checks auth.uid(), validates required fields and upserts only the caller's intake row using auth.uid(). The client calls the same save RPC and reads the two corresponding getter RPCs.
+
+Observed frontend gaps to address in Floot:
+
+- Signup currently asks for display name, email and password, but has no confirm-password field.
+- No password-recovery flow is present in the inspected App.jsx.
+- The intake gender selector currently contains Female, Male, Transgender / transitioning, Nonbinary and Self-describe. Align it with the previously approved shorter set before release; do not add options beyond that decision.
+- The intake save handler marks hasIntake true immediately after the RPC succeeds instead of re-fetching the saved row and membership before showing completion.
+- The signup confirmation state tells the user to return and sign in; the actual confirmation redirect/callback path still needs end-to-end verification.
+- The current account modal is a combined account/intake screen, not a separate onboarding route. This is acceptable for the prototype if incomplete intake is reliably gated after login.
+- Current code passes the password directly to Supabase Auth and does not write it into application tables, which is the intended pattern.
 
 ## Tomorrow's build order
 
