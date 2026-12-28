@@ -7,6 +7,7 @@ import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
 import MemberResourcePanel from "./components/MemberResourcePanel.jsx";
 import MemberProgressPanel from "./components/MemberProgressPanel.jsx";
+import MemberMessagingPanel from "./components/MemberMessagingPanel.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
 const nav = ["The approach", "Training", "Resources"];
@@ -241,7 +242,7 @@ export default function App() {
           {message && <p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{hasIntake ? "Update starting profile" : "Save starting profile"} <ArrowUpRight size={16}/></button>
         </form>
-        {hasIntake && <><MemberWorkoutPanel /><MemberProgressPanel /><MemberResourcePanel /></>}
+        {hasIntake && <><MemberWorkoutPanel /><MemberProgressPanel /><MemberMessagingPanel /><MemberResourcePanel /></>}
         <button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button>
       </section></div>}
       </>}
