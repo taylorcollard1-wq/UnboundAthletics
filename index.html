@@ -4,15 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101014" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta name="description" content="Unbound Athletics — discover what your body is capable of." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <title>Unbound Athletics</title>
     <style>
       html,body{margin:0;min-height:100%;background:#101014;color:#e8e8df}
       #root{min-height:100vh}
       .boot-message{padding:48px 7vw;font:14px Arial,sans-serif;color:#c75b72;letter-spacing:1px}
       .boot-error{margin:24px 7vw;padding:18px;border:1px solid #70404d;background:#1b171d;color:#ffb8ad;font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
     </style>
-    <title>Unbound Athletics</title>
   </head>
   <body>
     <div id="root"><div class="boot-message">UNBOUND ATHLETICS / STARTING</div></div>
@@ -36,6 +38,13 @@
           root.append(panel);
         }
       });
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((error) => {
+            console.error("Unbound install support could not register:", error);
+          });
+        });
+      }
     </script>
   </body>
 </html>
