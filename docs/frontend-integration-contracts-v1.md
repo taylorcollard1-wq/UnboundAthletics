@@ -127,3 +127,6 @@ Each exercise object contains exercise_name, sets, reps, prescribed_weight, weig
 ## Known implementation boundary
 
 The current GitHub frontend is an early landing-page and member-onboarding shell. It does not yet contain the trainer workspace or workout screens. The GitHub repository is not confirmed to mirror the separate Floot project. Reconcile the complete Floot source before replacing or merging UI code. The RPC definitions and detailed payload examples are in workout-rpc-contract-v1.md; verify runtime behavior with distinct role accounts before release.
+## Current member UI implementation
+
+`src/components/MemberWorkoutPanel.jsx` is now connected to the member account space after the starting profile is saved. It loads published plans through `get_workout_history_v1`, shows prescribed session details and returned exercise history, and records actual set reps, weight, unit, and notes through `save_workout_session_v1`. After a successful save it refreshes history. The trainer workspace and weekly plan builder are not implemented yet. Runtime verification still requires dedicated Supabase test accounts and published/draft exercise fixtures.
