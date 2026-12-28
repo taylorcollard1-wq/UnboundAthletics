@@ -120,7 +120,15 @@ export default function App() {
     }
   }
 
-  async function updateMessagingConsent(nextValue) {\n    setBusy(true); setError("");\n    const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: nextValue });\n    if (consentError) setError(consentError.message);\n    else { setMessagingConsent(nextValue); setMembership(current => current ? { ...current, messaging_consent: nextValue } : current); }\n    setBusy(false);\n  }\n\n  async function saveIntake(event) {
+  async function updateMessagingConsent(nextValue) {
+    setBusy(true); setError("");
+    const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: nextValue });
+    if (consentError) setError(consentError.message);
+    else { setMessagingConsent(nextValue); setMembership(current => current ? { ...current, messaging_consent: nextValue } : current); }
+    setBusy(false);
+  }
+
+  async function saveIntake(event) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
@@ -229,7 +237,8 @@ export default function App() {
         <p className="eyebrow">YOUR MEMBER SPACE</p><h2>YOU'RE IN.</h2>
         <p className="account-email">{user.email}</p>
         <div className="membership-strip"><span>MEMBERSHIP</span><strong>{membership?.plan_code ?? "Free"} · {membership?.membership_status ?? "Checking"}</strong></div>
-        {!membership?.is_paid && <label className="messaging-consent"><input type="checkbox" checked={messagingConsent} onChange={e => updateMessagingConsent(e.target.checked)} disabled={busy}/> I’m okay with Unbound Athletics trainers contacting me about coaching and membership options.</label>}\n        <p className="intake-intro">{hasIntake ? "Your starting profile is saved. You can update it any time." : "A few details help us make your starting point yours."}</p>
+        {!membership?.is_paid && <label className="messaging-consent"><input type="checkbox" checked={messagingConsent} onChange={e => updateMessagingConsent(e.target.checked)} disabled={busy}/> I’m okay with Unbound Athletics trainers contacting me about coaching and membership options.</label>}
+        <p className="intake-intro">{hasIntake ? "Your starting profile is saved. You can update it any time." : "A few details help us make your starting point yours."}</p>
         <form className="auth-form intake-form" onSubmit={saveIntake}>
           <div className="form-grid">
             <label>Age<input type="number" required min="13" max="110" value={intake.age_years} onChange={e => setIntake({...intake,age_years:e.target.value})}/></label>
