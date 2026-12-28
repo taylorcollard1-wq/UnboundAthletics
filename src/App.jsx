@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight,
-  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users
+  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
@@ -16,9 +16,9 @@ const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit
 
 
 function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onBack }) {
-  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
-  const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
+  const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
   return <main className="member-shell">
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><button className="member-back" onClick={onBack}><ChevronRight size={15}/> BACK TO SITE</button></header>
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
@@ -29,7 +29,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
         {memberTab==="training"&&(hasIntake?<MemberWorkoutPanel/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="progress"&&(hasIntake?<MemberProgressPanel/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="messages"&&(hasIntake?<MemberMessagingPanel canSend={Boolean(membership?.is_paid&&membership?.membership_status==="active")}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
-        {memberTab==="resources"&&<MemberResourcePanel/>}
+        {memberTab==="recipes"&&<MemberResourcePanel category="recipe"/>}{memberTab==="resources"&&<MemberResourcePanel/>}
         {memberTab==="trainers"&&<MemberTrainerRequestPanel/>}
         {memberTab==="profile"&&<div className="member-profile-page"><div className="member-profile-intro"><p className="eyebrow">YOUR STARTING POINT</p><h3>THE DETAILS THAT<br/><em>HELP US BUILD AROUND YOU.</em></h3><p>{hasIntake?"Your starting profile is saved. Update it whenever something changes.":"A few details help us make your starting point yours. Your goals don't have to be about weight or appearance."}</p></div>
           <div className="membership-strip"><span>MEMBERSHIP</span><strong>{membership?.plan_code??"Free"} · {membership?.membership_status??"Checking"}</strong></div>
