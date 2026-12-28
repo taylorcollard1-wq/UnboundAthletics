@@ -22,6 +22,7 @@ export default function App() {
   const [auth, setAuth] = useState({ display_name: "", email: "", password: "" });
   const [intake, setIntake] = useState(emptyIntake);
   const [membership, setMembership] = useState(null);
+  const [messagingConsent, setMessagingConsent] = useState(false);
   const [hasIntake, setHasIntake] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -53,12 +54,12 @@ export default function App() {
     let alive = true;
     (async () => {
       const [accessResult, intakeResult] = await Promise.all([
-        supabase.rpc("get_my_member_access"),
+        supabase.rpc("get_my_member_access_details"),
         supabase.rpc("get_my_member_intake")
       ]);
       if (!alive) return;
       if (accessResult.error) setError(accessResult.error.message);
-      else setMembership(accessResult.data?.[0] ?? null);
+      else { setMembership(accessResult.data?.[0] ?? null); setMessagingConsent(Boolean(accessResult.data?.[0]?.messaging_consent)); }
       if (intakeResult.error) setError(intakeResult.error.message);
       else if (intakeResult.data?.[0]) {
         setIntake({ ...emptyIntake, ...intakeResult.data[0] });
@@ -119,7 +120,7 @@ export default function App() {
     }
   }
 
-  async function saveIntake(event) {
+  async function updateMessagingConsent(nextValue) {\n    setBusy(true); setError("");\n    const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: nextValue });\n    if (consentError) setError(consentError.message);\n    else { setMessagingConsent(nextValue); setMembership(current => current ? { ...current, messaging_consent: nextValue } : current); }\n    setBusy(false);\n  }\n\n  async function saveIntake(event) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
@@ -228,7 +229,7 @@ export default function App() {
         <p className="eyebrow">YOUR MEMBER SPACE</p><h2>YOU'RE IN.</h2>
         <p className="account-email">{user.email}</p>
         <div className="membership-strip"><span>MEMBERSHIP</span><strong>{membership?.plan_code ?? "Free"} · {membership?.membership_status ?? "Checking"}</strong></div>
-        <p className="intake-intro">{hasIntake ? "Your starting profile is saved. You can update it any time." : "A few details help us make your starting point yours."}</p>
+        {!membership?.is_paid && <label className="messaging-consent"><input type="checkbox" checked={messagingConsent} onChange={e => updateMessagingConsent(e.target.checked)} disabled={busy}/> I’m okay with Unbound Athletics trainers contacting me about coaching and membership options.</label>}\n        <p className="intake-intro">{hasIntake ? "Your starting profile is saved. You can update it any time." : "A few details help us make your starting point yours."}</p>
         <form className="auth-form intake-form" onSubmit={saveIntake}>
           <div className="form-grid">
             <label>Age<input type="number" required min="13" max="110" value={intake.age_years} onChange={e => setIntake({...intake,age_years:e.target.value})}/></label>
@@ -242,7 +243,7 @@ export default function App() {
           {message && <p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{hasIntake ? "Update starting profile" : "Save starting profile"} <ArrowUpRight size={16}/></button>
         </form>
-        {hasIntake && <><MemberWorkoutPanel /><MemberProgressPanel /><MemberMessagingPanel /><MemberResourcePanel /></>}
+        {hasIntake && <><MemberWorkoutPanel /><MemberProgressPanel /><MemberMessagingPanel canSend={Boolean(membership?.is_paid && membership?.membership_status === "active")} /><MemberResourcePanel /></>}
         <button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button>
       </section></div>}
       </>}
