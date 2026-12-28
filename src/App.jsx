@@ -52,6 +52,7 @@ function MemberProfilePrompt({onClick}) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTrainer, setShowTrainer] = useState(false);
+  const [canAccessTrainer, setCanAccessTrainer] = useState(false);
   const [showMember, setShowMember] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
   const [modal, setModal] = useState("");
@@ -86,6 +87,18 @@ export default function App() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    setCanAccessTrainer(false);
+    if (!user) return () => { alive = false; };
+    supabase.rpc("get_my_app_roles").then(({data,error:roleError}) => {
+      if (!alive) return;
+      if (roleError) { setCanAccessTrainer(false); return; }
+      setCanAccessTrainer((data || []).some(row => ["trainer","master_trainer"].includes(row.role)));
+    });
+    return () => { alive = false; };
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -208,7 +221,7 @@ export default function App() {
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
           {nav.map(item => <a key={item} href={`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
-          <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer preview <ArrowUpRight size={15}/></button>
+          {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer workspace <ArrowUpRight size={15}/></button>}
           {user
             ? <button className="nav-login" onClick={() => { setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>My account <UserRound size={15}/></button>
             : <button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button>}
