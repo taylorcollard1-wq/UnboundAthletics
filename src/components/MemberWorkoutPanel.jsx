@@ -148,6 +148,7 @@ export default function MemberWorkoutPanel({ isPaid = false }) {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
+    if (!isPaid) { setPlans([]); setError(""); setLoading(false); return; }
     setLoading(true);
     setError("");
     const { data, error: loadError } = await supabase.rpc("get_workout_history_v1", { p_client_id: null });
@@ -158,7 +159,7 @@ export default function MemberWorkoutPanel({ isPaid = false }) {
       setPlans(Array.isArray(data) ? data : []);
     }
     setLoading(false);
-  }, []);
+  }, [isPaid]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -195,6 +196,7 @@ export default function MemberWorkoutPanel({ isPaid = false }) {
           ))}
         </section>
       ))}
+      {!loading && !error && !isPaid && <section className="member-locked-feature member-training-lock"><div className="member-locked-preview"><span className="member-lock-mark">🔒</span><p className="eyebrow">TRAINER PROGRAM / LOCKED</p><h3>UNLOCK YOUR POTENTIAL.</h3><p>Personalized programming built around your goals, your abilities, and your progress.</p><div className="member-program-mock"><span>WEEKLY TRAINING / PREVIEW</span><b>01 / STRENGTH + CONTROL</b><i/><i/><i/><small>PERSONALIZED PLAN · COACH NOTES</small></div></div><div className="member-locked-copy"><span>COACHING ACCESS</span><h4>Unlock your potential.</h4><p>Individualized workout plans, professional exercise guidance, and trainer feedback become available with a coaching membership.</p></div></section>}
     </section>
   );
 }
