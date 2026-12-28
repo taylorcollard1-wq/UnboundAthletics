@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight,
-  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat
+  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Facebook, Instagram, Music2
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
@@ -45,7 +45,16 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
           {error&&<p className="form-error">{error}</p>}{message&&<p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:null}{hasIntake?"Update starting profile":"Save starting profile"} <ArrowUpRight size={16}/></button></form>
           <button className="signout-button" onClick={onSignOut} disabled={busy}><LogOut size={15}/> Sign out</button></div>}
-      </section></div></main>;
+      </section></div>
+    <footer className="member-social-footer">
+      <span>FIND YOUR PEOPLE / UNBOUND ATHLETICS</span>
+      <nav aria-label="Unbound Athletics social media">
+        <a href="#" aria-label="Facebook link coming soon" title="Facebook link coming soon" onClick={e=>e.preventDefault()}><Facebook size={19}/></a>
+        <a href="#" aria-label="Instagram link coming soon" title="Instagram link coming soon" onClick={e=>e.preventDefault()}><Instagram size={19}/></a>
+        <a href="#" aria-label="TikTok link coming soon" title="TikTok link coming soon" onClick={e=>e.preventDefault()}><Music2 size={19}/></a>
+      </nav>
+    </footer>
+    </main>;
 }
 function MemberProfilePrompt({onClick}) {
   return <div className="member-notice"><b>YOUR STARTING PROFILE</b><p>Complete your profile before using this part of your member space.</p><button className="button-outline" onClick={onClick}>Open profile <ArrowUpRight size={15}/></button></div>;
