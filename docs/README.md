@@ -38,3 +38,6 @@ The GitHub frontend is not yet a complete mirror of the separate Floot project. 
 No production deployment is authorized by this documentation.
 
 - [Automated Supabase integration test setup](../tests/README.md)
+
+- [Automated Supabase integration test setup](../tests/README.md)
+- [Workout validation helpers and tests](../src/lib/workout-validation.js) and [validation test suite](../tests/workout-validation.test.js)
