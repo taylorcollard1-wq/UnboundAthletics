@@ -4,6 +4,7 @@ import {
   Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
+import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
 
 const nav = ["The approach", "Training", "Resources"];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
@@ -234,6 +235,7 @@ export default function App() {
           {message && <p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{hasIntake ? "Update starting profile" : "Save starting profile"} <ArrowUpRight size={16}/></button>
         </form>
+        {hasIntake && <MemberWorkoutPanel />}
         <button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button>
       </section></div>}
     </main>
