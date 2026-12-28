@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight,
-  Instagram, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle
+  Camera, ChevronRight, LockKeyhole, LogOut, UserRound, LoaderCircle
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 
