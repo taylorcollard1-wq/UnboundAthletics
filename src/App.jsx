@@ -204,7 +204,7 @@ export default function App() {
       </section>
 
       <section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
-      <footer><a className="wordmark" href="#home"><span className="mark">U<span>/</span>A</span><span className="brand-name">UNBOUND<br/>ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer>
+      <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer>
 
       {modal === "auth" && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setModal("")}><X/></button>
