@@ -306,3 +306,7 @@ Each time a client performs an exercise, the app creates a new `workout_logs` ro
 - Confirmed workout_log_sets has SELECT, INSERT and UPDATE RLS policies.
 - No production workout or progress rows existed at migration time, so no historic rows needed conversion.
 - The React app still needs UI work to create multiple daily plans, capture each set, and render chronological progress/performance history. Database foundation is now in place; end-to-end client/trainer UI tests remain outstanding.
+
+### Follow-up integrity hardening
+
+Migration `tighten_workout_log_integrity_and_timestamps` was also applied. Client log updates now verify that the referenced exercise belongs to a workout plan assigned to that same client, preventing an owned log row from being repointed to another client's exercise. A before-update trigger now refreshes workout_log_sets.updated_at automatically.
