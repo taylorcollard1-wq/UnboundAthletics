@@ -202,3 +202,76 @@ The current React `src/App.jsx` is a public landing page plus member signup/logi
 3. Run typecheck and tests.
 4. Test signup, confirmation, login, intake save, refresh and logout with a test account.
 5. Build the shared trainer prospect list and contact-history UI after onboarding passes.
+
+## Individual workout programming: database audit
+
+Status: existing workout and progress schema audited on 2026-12-28. Dashboard/client UI is not yet implemented.
+
+### Existing schema
+
+`private.workout_plans` currently stores client_id, created_by, title, week_start, notes and status (draft, published, archived).
+
+`private.workout_exercises` stores plan_id, exercise_order, exercise_name, sets, reps, prescribed_weight, weight_unit, rest_seconds and coach_notes.
+
+`private.workout_logs` stores exercise_id, client_id, completed, actual_weight, weight_unit, reps_completed, notes, completed_at and timestamps.
+
+`private.progress_entries` stores client_id, logged_at, weight/unit, body_fat_percent, measurements JSON, performance_notes and personal_notes.
+
+### Important design gap discovered
+
+The current `workout_logs` table has a UNIQUE constraint on `(exercise_id, client_id)`. That means a client can only have one log row for a given exercise across all time. There is also no dedicated workout-session/performed-at timestamp. This is insufficient for tracking repeated weekly sessions and historical performance. Do not build the final workout history UI on the assumption that multiple sessions can already be stored.
+
+`workout_exercises` also has no day-of-week or session grouping field. A plan has a week_start date, but exercises cannot currently be grouped explicitly into Monday/Tuesday/etc. or named sessions such as Upper A / Lower A.
+
+### Recommended schema evolution before workout UI
+
+1. Add a `day_of_week` smallint to workout_exercises (1–7, with a documented Monday=1 convention) and optionally a `session_label` text field for labels such as Upper A or Conditioning. Existing rows can remain null until assigned.
+2. Add a `performed_at` timestamptz to workout_logs, backfilled for existing rows from completed_at or created_at, then set a safe default for new logs.
+3. Remove the unique constraint on `(exercise_id, client_id)` so each prescribed exercise can have multiple dated performance logs. Add an index on `(client_id, performed_at desc)` and a supporting index on `(exercise_id, client_id, performed_at desc)`.
+4. Keep each log tied to its client and prescribed exercise. Ensure insert/update checks prove that the exercise belongs to a plan for that same client and that clients can log only published plans.
+5. Preserve historical logs when a trainer edits or archives a plan. Prefer archiving/versioning over destructive edits to published prescriptions.
+6. Decide whether each exercise log represents a whole exercise session (with actual total sets/reps/weight) or whether the product needs per-set logging. The current fields support a simple exercise-level log; per-set history would need a child `workout_log_sets` table.
+
+### Current RLS findings
+
+- Workout plan reads are limited to the client, master trainer, or currently assigned trainer.
+- Workout plan writes are limited to master trainers and currently assigned trainers; inserted plans must set created_by to auth.uid().
+- Exercise writes are limited to master trainers and trainers assigned to the plan's client. Exercise reads are reached through a plan row subject to plan RLS.
+- Workout log reads are limited to the client, master trainer, or currently assigned trainer.
+- Clients can insert logs only for themselves and only against exercises in their own published plans; clients can update their own logs.
+- Progress entries are readable by the client, master trainer, or currently assigned trainer; clients can insert their own progress entries.
+- These policies are a useful foundation, but the proposed repeated-session model needs explicit cross-client integrity tests and review of the final migration before release.
+
+### Workout product flow
+
+Trainer:
+- Open assigned client.
+- Create a weekly plan with week start, title and coaching notes.
+- Add training days/sessions.
+- Add exercises in order with sets, reps, prescribed load and unit, rest and coaching cues.
+- Save as draft, preview as the client, then publish.
+- Review completion, actual load, reps completed and client notes; use historical logs to adjust the next week.
+
+Client:
+- Open current published week.
+- See sessions grouped by day and exercise order.
+- Open an exercise to view prescribed sets/reps/load/rest and coach notes.
+- Mark the exercise complete and record actual load, reps and notes.
+- Review previous performance without overwriting earlier sessions.
+
+### Required acceptance tests
+
+- Trainer A can create/edit a plan for an actively assigned client; unrelated Trainer B cannot.
+- Master trainer can manage plans across clients.
+- Client can read published plans for themselves but cannot read draft plans or another client's plan.
+- Client cannot create logs for another client or for an exercise from an unpublished plan.
+- A client can log the same prescribed exercise on multiple dates and all historical logs remain available.
+- Editing a plan does not rewrite or erase past performance logs.
+- Plan exercises render in configured day/session and exercise order.
+- Load units remain explicit (lb or kg); reps can support ranges or formats such as `8–10`.
+- A client can add notes and actual performance without changing the trainer's prescribed values.
+- Progress measurements, body weight and body-fat percentage remain separate fields and can be absent independently.
+
+### Build decision
+
+Before implementing workout screens, prepare and review a database migration for repeated logs and weekly session grouping. Do not silently change the live database until the migration has been checked against existing rows and the current client app's expected log behavior.
