@@ -275,3 +275,34 @@ Client:
 ### Build decision
 
 Before implementing workout screens, prepare and review a database migration for repeated logs and weekly session grouping. Do not silently change the live database until the migration has been checked against existing rows and the current client app's expected log behavior.
+
+## Workout history and multi-day weekly plans — migration applied
+
+Status: applied to the Supabase project on 2026-12-28 and verified by reading back the schema and RLS policies. Existing workout and progress tables contained zero rows at migration time.
+
+Migration: `expand_weekly_workouts_and_per_set_history`.
+
+### Changes now live
+
+- `private.workout_plans` now has `day_of_week` (1 = Monday through 7 = Sunday) and `session_label`. Each plan is a distinct daily workout; a client can therefore have several different plans in the same week, one for each assigned training day. Existing `week_start`, `title`, `notes`, and draft/published/archived status remain.
+- `private.workout_logs` now has required `performed_at`, defaulting to the current timestamp. Existing rows, if any, are backfilled from `completed_at` or `created_at`.
+- Removed the former unique constraint on `(exercise_id, client_id)`, allowing the same prescribed exercise to be logged repeatedly on different workout dates.
+- Added indexes for client workout history and exercise-specific performance history.
+- Added `private.workout_log_sets`, with one row per performed set: set_number, reps_completed, actual_weight, weight_unit and notes. Set numbers are unique within a workout log.
+- Enabled RLS on workout_log_sets. Clients can read set details through their permitted workout logs and insert/update set details only on their own logs. Trainer/master access to read is inherited through the parent workout-log RLS visibility.
+
+### How the tracking model works
+
+Trainer prescriptions remain on `workout_exercises`: sets, reps (text supports ranges such as `8–10`), prescribed_weight, weight_unit, rest_seconds and coach_notes.
+
+Each time a client performs an exercise, the app creates a new `workout_logs` row with client_id, exercise_id, performed_at and completion state. It then records each actual set in `workout_log_sets`, including the actual reps and weight for that set. This preserves progression over multiple dates and allows comparisons such as set one at 65 lb for 10 reps, then later 70 lb for 10 reps.
+
+`private.progress_entries` remains the separate longitudinal record for body weight, body-fat percentage, measurements and performance/personal notes. The existing RLS read policy allows the client, master trainer and currently assigned trainer to see the client's entries. Workout performance history is held in workout_logs plus workout_log_sets.
+
+### Verification and remaining work
+
+- Confirmed new columns and set table exist after migration.
+- Confirmed the unique exercise/client log restriction is removed by successful migration.
+- Confirmed workout_log_sets has SELECT, INSERT and UPDATE RLS policies.
+- No production workout or progress rows existed at migration time, so no historic rows needed conversion.
+- The React app still needs UI work to create multiple daily plans, capture each set, and render chronological progress/performance history. Database foundation is now in place; end-to-end client/trainer UI tests remain outstanding.
