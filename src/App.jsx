@@ -82,7 +82,8 @@ function MembershipOptions({membership,onRequestUpgrade}) {
   ];
   return <section className="membership-page"><div className="membership-head"><p className="eyebrow">CHOOSE YOUR LEVEL / KEEP MOVING</p><h3>FIND YOUR <em>PACE.</em></h3><p>Every level gives you room to build. Choose the amount of structure and coaching that supports the work you want to do.</p></div><div className="membership-current">CURRENT MEMBERSHIP <strong>{tierDisplay(membership)}</strong></div><div className="membership-table-wrap"><table className="membership-table"><thead><tr><th>WHAT'S INCLUDED</th>{tiers.map(t=><th key={t.name}>{t.name}<strong>{t.price}</strong></th>)}</tr></thead><tbody>{[["Training", "program"],["Recipe Locker","recipes"],["Progress tracking","progress"],["Trainer messaging","messages"],["One-on-one check-ins","checkins"],["Trainer response target","response"]].map(([label,key])=><tr key={key}><th>{label}</th>{tiers.map(t=><td key={t.name}>{t[key]}</td>)}</tr>)}</tbody></table></div><button className="button-primary membership-request-button" onClick={onRequestUpgrade}>Request a membership upgrade <ArrowUpRight size={15}/></button><p className="membership-footnote">* Paid tier prices are provisional. Checkout is not active yet; paid memberships will be available after billing is connected and each package is finalized. To ask about upgrading, use Meet / Request Trainers in your member space.</p></section>;
 }
-\nfunction LockedFeatureCard({kind,onUpgrade}) {
+
+function LockedFeatureCard({kind,onUpgrade}) {
   const content = {
     messages: {eyebrow:"COACHING / PRIVATE MESSAGES",title:"YOUR COACH. IN REACH.",copy:"A direct line to your coaching team for questions, updates, and support as you work toward your goals.",items:["Weekly message access based on your membership","Trainer replies within your tier's response window","A private conversation history"]}
   }[kind];
