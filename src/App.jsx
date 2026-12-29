@@ -352,7 +352,7 @@ export default function App() {
         <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={()=>{setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});}}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
-      </>}
+      </> : null}
 
       {showMembership && <section className="membership section" id="membership">
         <div className="section-tag">[ 04 — FIND YOUR LEVEL ]</div>
