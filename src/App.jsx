@@ -10,6 +10,7 @@ import MemberProgressPanel from "./components/MemberProgressPanel.jsx";
 import MemberMessagingPanel from "./components/MemberMessagingPanel.jsx";
 import MemberTrainerRequestPanel from "./components/MemberTrainerRequestPanel.jsx";
 import MemberCheckinsPanel from "./components/MemberCheckinsPanel.jsx";
+import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
 const nav = ["The approach", "Training", "Resources"];
@@ -41,7 +42,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
       <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
         {memberTab==="home"&&<div className="member-home-page"><div className="member-welcome"><p className="eyebrow">THIS IS YOUR SPACE</p><h3>GOOD TO HAVE<br/><em>YOU HERE, {firstName.toUpperCase()}.</em></h3><p>Your training, progress, coaching conversations, and resources each have their own space. Start wherever you need today.</p></div><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
-        {memberTab==="training"&&(hasIntake?<MemberWorkoutPanel isPaid={isPaidMember}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
+        {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel/><MemberCheckinsPanel/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages"/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={isPaidMember}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
