@@ -33,6 +33,8 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
+  const planCode = String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  const canAccessRecipeLocker = isPaidMember && ["plus","rebellion","elite","unleashed"].includes(planCode);
   const tierLabel = tierDisplay(membership);
   const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
   return <main className="member-shell">
@@ -46,7 +48,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
         {memberTab==="membership"&&<MembershipOptions membership={membership} onRequestUpgrade={()=>setMemberTab("trainers")}/>}
         {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel/><MemberCheckinsPanel/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages" onUpgrade={()=>setMemberTab("membership")}/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
-        {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
+        {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={canAccessRecipeLocker} onUpgrade={()=>setMemberTab("membership")}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
         {memberTab==="trainers"&&<MemberTrainerRequestPanel/>}
         {memberTab==="profile"&&<div className="member-profile-page"><div className="member-profile-intro"><p className="eyebrow">YOUR STARTING POINT</p><h3>THE DETAILS THAT<br/><em>HELP US BUILD AROUND YOU.</em></h3><p>{hasIntake?"Your starting profile is saved. Update it whenever something changes.":"A few details help us make your starting point yours. Your goals don't have to be about weight or appearance."}</p></div>
           <div className="membership-strip"><span>MEMBERSHIP</span><strong>{tierLabel} · {membership?.membership_status??"Checking"}</strong></div>
