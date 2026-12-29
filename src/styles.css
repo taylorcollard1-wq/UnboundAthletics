@@ -269,3 +269,10 @@ body{font-family:Barlow,sans-serif}
     letter-spacing:.55px;
   }
 }
+
+/* Replace the placeholder rectangle with the full graffiti-wall frame artwork. */
+.trainer-shell,.member-shell{position:relative;isolation:isolate;padding:88px 82px 82px}
+.trainer-shell::before,.member-shell::before{content:"";position:absolute;inset:0;z-index:10;pointer-events:none;border:0;border-radius:0;opacity:1;box-shadow:none;background-image:url("/UnboundAthletics/unbound-graffiti-frame.svg");background-repeat:no-repeat;background-position:center;background-size:100% 100%}
+.trainer-shell::after,.member-shell::after{content:none}
+@media(max-width:900px){.trainer-shell,.member-shell{padding:66px 58px 62px}}
+@media(max-width:600px){.trainer-shell,.member-shell{padding:52px 42px 48px}}
