@@ -203,7 +203,7 @@ export default function App() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: auth.email.trim(),
           password: auth.password,
-          options: { data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null } }
+          options: { emailRedirectTo: "https://taylorcollard1-wq.github.io/UnboundAthletics/", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null } }
         });
         if (signUpError) throw signUpError;
         if (data.session) {
