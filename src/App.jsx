@@ -352,6 +352,8 @@ export default function App() {
         <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={()=>setShowMembership(true)}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
+      </>}
+
       {showMembership && <section className="membership section" id="membership">
         <div className="section-tag">[ 04 — FIND YOUR LEVEL ]</div>
         <div className="membership-head"><p className="eyebrow">YOUR TRAINING / YOUR TERMS</p><h2>CHOOSE HOW<br/><em>YOU MOVE.</em></h2><p>Start where you are. Build when you're ready. Every level gives you room to move forward.</p></div>
@@ -365,8 +367,8 @@ export default function App() {
         <button className="button-outline" onClick={()=>setShowMembership(false)}>Back to site <ArrowUpRight size={15}/></button>
       </section>}
 
-      <section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
-      <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer>
+      {!showMembership && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
+      <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer></>}
 
       {modal === "auth" && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
         <button className="modal-close" onClick={() => setModal("")}><X/></button>
