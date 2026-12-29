@@ -13,7 +13,7 @@ import MemberCheckinsPanel from "./components/MemberCheckinsPanel.jsx";
 import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
-const nav = ["The approach", "Training", "Resources"];
+const nav = ["The approach", "Training", "Membership", "Resources"];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
 const tierDisplay = (membership) => {
   const code = String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
@@ -348,7 +348,7 @@ export default function App() {
 
       <section className="resources section" id="resources">
         <div className="section-tag">[ 03 — RESOURCES ]</div>
-        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={openJoin}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
+        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><a className="button-outline" href="#membership">Explore membership <ArrowUpRight size={16}/></a></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
       <section className="membership section" id="membership">
