@@ -46,7 +46,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
         {memberTab==="home"&&<div className="member-home-page"><div className="member-welcome"><p className="eyebrow">THIS IS YOUR SPACE</p><h3>GOOD TO HAVE<br/><em>YOU HERE, {firstName.toUpperCase()}.</em></h3><p>Your training, progress, coaching conversations, and resources each have their own space. Start wherever you need today.</p></div><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
         {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="membership"&&<MembershipOptions membership={membership} onRequestUpgrade={()=>setMemberTab("trainers")}/>}
-        {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel/><MemberCheckinsPanel/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
+        {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel isPaid={isPaidMember} isUnleashed={planCode==="unleashed"||planCode==="elite"}/>{isPaidMember?<MemberCheckinsPanel/>:<LockedFeatureCard kind="messages" onUpgrade={()=>setMemberTab("membership")}/>}</>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages" onUpgrade={()=>setMemberTab("membership")}/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={canAccessRecipeLocker} onUpgrade={()=>setMemberTab("membership")}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
         {memberTab==="trainers"&&<MemberTrainerRequestPanel/>}
@@ -149,7 +149,7 @@ export default function App() {
   useEffect(() => {
     if (!user) return;
     let alive = true;
-    (async () => {
+    const refreshMemberAccess = async () => {
       const [accessResult, intakeResult] = await Promise.all([
         supabase.rpc("get_my_member_access_details"),
         supabase.rpc("get_my_member_intake")
@@ -164,8 +164,16 @@ export default function App() {
       } else {
         setHasIntake(false);
       }
-    })();
-    return () => { alive = false; };
+    };
+    const refreshWhenVisible = () => { if (document.visibilityState === "visible") refreshMemberAccess(); };
+    refreshMemberAccess();
+    window.addEventListener("focus", refreshMemberAccess);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", refreshMemberAccess);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [user]);
 
   async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }
