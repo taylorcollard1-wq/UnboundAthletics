@@ -184,7 +184,7 @@ function SelfWorkoutLogger({ history, onSaved }) {
   </section>;
 }
 
-export default function MemberWorkoutPanel({ isPaid = false }) {
+export default function MemberWorkoutPanel({ isPaid = false, onUpgrade = () => {} }) {
   const [plans, setPlans] = useState([]);
   const [selfHistory,setSelfHistory]=useState([]);
   const [loading, setLoading] = useState(true);
@@ -238,7 +238,7 @@ export default function MemberWorkoutPanel({ isPaid = false }) {
           ))}
         </section>
       ))}
-      {!loading && !error && !isPaid && <section className="member-locked-feature member-training-lock"><div className="member-locked-preview"><span className="member-lock-mark">🔒</span><p className="eyebrow">TRAINER PROGRAM / LOCKED</p><h3>UNLOCK YOUR POTENTIAL.</h3><p>Personalized programming built around your goals, your abilities, and your progress.</p><div className="member-program-mock"><span>WEEKLY TRAINING / PREVIEW</span><b>01 / STRENGTH + CONTROL</b><i/><i/><i/><small>PERSONALIZED PLAN · COACH NOTES</small></div></div><div className="member-locked-copy"><span>COACHING ACCESS</span><h4>Unlock your potential.</h4><p>Individualized workout plans, professional exercise guidance, and trainer feedback become available with a coaching membership.</p></div></section>}
+      {!loading && !error && !isPaid && <section className="member-locked-feature member-training-lock"><div className="member-locked-preview"><span className="member-lock-mark">🔒</span><p className="eyebrow">TRAINER PROGRAM / LOCKED</p><h3>UNLOCK YOUR POTENTIAL.</h3><p>Personalized programming built around your goals, your abilities, and your progress.</p><div className="member-program-mock"><span>WEEKLY TRAINING / PREVIEW</span><b>01 / STRENGTH + CONTROL</b><i/><i/><i/><small>PERSONALIZED PLAN · COACH NOTES</small></div></div><div className="member-locked-copy"><span>COACHING ACCESS</span><h4>Unlock your potential.</h4><p>Individualized workout plans, professional exercise guidance, and trainer feedback become available with a coaching membership.</p><button className="button-primary" onClick={onUpgrade}>View membership options</button></div></section>}
     </section>
   );
 }
