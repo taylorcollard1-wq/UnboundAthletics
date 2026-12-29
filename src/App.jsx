@@ -101,6 +101,7 @@ export default function App() {
   const [showTrainer, setShowTrainer] = useState(false);
   const [canAccessTrainer, setCanAccessTrainer] = useState(false);
   const [showMember, setShowMember] = useState(false);
+  const [showMembership, setShowMembership] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
   const [modal, setModal] = useState("");
   const [user, setUser] = useState(null);
@@ -304,7 +305,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={() => setMenuOpen(false)}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowMembership(true);} else {setShowMembership(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer workspace <ArrowUpRight size={15}/></button>}
           {user
             ? <button className="nav-login" onClick={() => { setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>My account <UserRound size={15}/></button>
@@ -348,10 +349,10 @@ export default function App() {
 
       <section className="resources section" id="resources">
         <div className="section-tag">[ 03 — RESOURCES ]</div>
-        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><a className="button-outline" href="#membership">Explore membership <ArrowUpRight size={16}/></a></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
+        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={()=>setShowMembership(true)}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
-      <section className="membership section" id="membership">
+      {showMembership && <section className="membership section" id="membership">
         <div className="section-tag">[ 04 — FIND YOUR LEVEL ]</div>
         <div className="membership-head"><p className="eyebrow">YOUR TRAINING / YOUR TERMS</p><h2>CHOOSE HOW<br/><em>YOU MOVE.</em></h2><p>Start where you are. Build when you're ready. Every level gives you room to move forward.</p></div>
         <div className="membership-grid">
@@ -361,7 +362,8 @@ export default function App() {
           <article className="membership-card membership-card-featured"><span className="membership-index">04 / FULL ACCESS</span><h3>UNLEASHED <b>🔥</b></h3><p className="membership-tagline">Full support. Your next level.</p><ul><li>Everything in Rebellion</li><li>Daily trainer messaging access</li><li>Eight-hour trainer response target</li><li>Weekly one-on-one check-ins</li><li>Advanced uploads and all available tracking</li></ul><span className="membership-level">$199 / MONTH · PROVISIONAL</span></article>
         </div>
         <p className="membership-footnote">Monthly pricing shown is provisional and may change before enrollment opens. Paid memberships are not yet available for purchase; subscription billing will be activated after Stripe is connected and each package is finalized.</p>
-      </section>
+        <button className="button-outline" onClick={()=>setShowMembership(false)}>Back to site <ArrowUpRight size={15}/></button>
+      </section>}
 
       <section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer>
