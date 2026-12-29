@@ -78,7 +78,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
 function MembershipOptions({membership,onRequestUpgrade}) {
   const tiers=[
     {name:"THE ENTRY 🔓",price:"Free",program:"Self-logged workouts",recipes:"—",progress:"Personal logs",messages:"—",checkins:"—",response:"—"},
-    {name:"BREAKTHROUGH ⚡",price:"$49/mo*",program:"Monthly trainer plan",recipes:"Recipe Locker",progress:"Progress + photos",messages:"1 conversation thread / week",checkins:"Monthly 1:1",response:"Within 12 hours"},
+    {name:"BREAKTHROUGH ⚡",price:"$49/mo*",program:"Monthly trainer plan",recipes:"Locked",progress:"Progress + photos",messages:"1 conversation thread / week",checkins:"Monthly 1:1",response:"Within 12 hours"},
     {name:"REBELLION 🤘🏻",price:"$99/mo*",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Progress + photos",messages:"2 conversation threads / week",checkins:"Every 2 weeks",response:"Within 12 hours"},
     {name:"UNLEASHED 🔥",price:"$199/mo*",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Advanced tracking + uploads",messages:"Daily trainer messaging",checkins:"Weekly 1:1",response:"Within 4 hours"}
   ];
