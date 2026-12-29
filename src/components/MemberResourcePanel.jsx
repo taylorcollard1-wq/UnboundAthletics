@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, ChefHat, PlayCircle, LoaderCircle, LockKeyhole } from "lucide-react";
 import { supabase } from "../lib/supabase.js";
 
-function RecipeLockerPreview() {
+function RecipeLockerPreview({ onUpgrade = () => {} }) {
   return <section className="member-locked-feature member-recipe-lock">
     <div className="member-locked-preview">
       <span className="member-lock-mark"><LockKeyhole size={18}/></span>
@@ -14,11 +14,11 @@ function RecipeLockerPreview() {
         <div className="member-recipe-mock-details"><b>THE RECIPE LOCKER</b><span>Written recipes · Cooking videos</span><i/><i/></div>
       </div>
     </div>
-    <div className="member-locked-copy"><span>MEMBERSHIP FEATURE</span><h4>Fuel your potential.</h4><p>Explore trainer-created recipes, step-by-step cooking videos, written instructions, and nutrition information when your coaching membership is active.</p></div>
+    <div className="member-locked-copy"><span>MEMBERSHIP FEATURE</span><h4>Fuel your potential.</h4><p>Explore trainer-created recipes, step-by-step cooking videos, written instructions, and nutrition information when your coaching membership is active.</p><button className="button-primary" onClick={onUpgrade}>View membership options</button></div>
   </section>;
 }
 
-export default function MemberResourcePanel({ category = "resources", isPaid = false }) {
+export default function MemberResourcePanel({ category = "resources", isPaid = false, onUpgrade = () => {} }) {
   const [items, setItems] = useState([]);
   const [urls, setUrls] = useState({});
   const [busy, setBusy] = useState(true);
@@ -52,7 +52,7 @@ export default function MemberResourcePanel({ category = "resources", isPaid = f
     return () => { alive = false; };
   }, [category, isPaid]);
 
-  if (category === "recipe" && !isPaid) return <RecipeLockerPreview />;
+  if (category === "recipe" && !isPaid) return <RecipeLockerPreview onUpgrade={onUpgrade}/>;
 
   return <section className="member-resources">
     <p className="eyebrow">{category === "recipe" ? "RECIPES / YOUR LOCKER" : "FIELD NOTES / YOUR LIBRARY"}</p>
