@@ -133,6 +133,7 @@ body{font-family:Barlow,sans-serif}
 .membership-card ul{padding-left:17px;margin:0 0 25px;color:#b9b9af;font-size:11px;line-height:1.85}
 .membership-card li{padding-left:3px;margin:3px 0}
 .membership-level{margin-top:auto;padding-top:16px;border-top:1px solid #3d363b}
+.membership-card .membership-request-button{width:100%;justify-content:space-between;margin-top:14px;min-height:46px}
 .membership-footnote{margin:22px 0 0;text-align:center;color:#85877e;font:9px 'DM Mono';line-height:1.7}
 @media(max-width:760px){.membership-grid{grid-template-columns:1fr}.membership-card{min-height:0;padding:21px}.membership-head{text-align:left}.membership-head>p:last-child{margin:0}}
 
