@@ -150,3 +150,15 @@ body{font-family:Barlow,sans-serif}
 .self-history-exercise{padding-top:12px;margin-top:12px;border-top:1px solid #39363a}
 .self-history-exercise>b{font:700 13px 'Barlow Condensed';color:#eee}
 @media(max-width:620px){.self-workout-log{padding:14px}.self-log-exercise{padding:10px}.self-log-form .member-set-row{grid-template-columns:1fr 1fr}.self-log-form .member-set-row>strong{grid-column:1/-1}}
+
+
+.member-install-card{margin-top:28px;padding:clamp(20px,4vw,32px);border:1px solid #55404a;background:linear-gradient(135deg,#1b191f,#141419);color:#e8e8df}
+.member-install-card h3{font-family:"Sedgwick Ave Display",cursive;font-size:clamp(26px,4vw,38px);font-weight:400;line-height:1.05;margin:8px 0 12px}
+.member-install-card h3 em{color:#c75b72;font-style:normal}
+.member-install-card>p:not(.eyebrow){max-width:760px;color:#c5c7bc;line-height:1.65}
+.member-install-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.member-install-steps>div{padding:16px;border:1px solid #39353d;background:#111115}
+.member-install-steps b{display:block;color:#d77b8d;font-size:11px;letter-spacing:1.4px;margin-bottom:9px}
+.member-install-steps span{display:block;color:#c5c7bc;font-size:13px;line-height:1.6}
+.member-install-card>small{display:block;color:#96969c;line-height:1.5}
+@media(max-width:640px){.member-install-steps{grid-template-columns:1fr}}
