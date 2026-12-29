@@ -28,7 +28,7 @@ const tierDisplay = (membership) => {
 
 
 
-function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, onBack }) {
+function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack }) {
   const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["membership","MEMBERSHIPS",Activity],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
@@ -38,7 +38,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
   const tierLabel = tierDisplay(membership);
   const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
   return <main className="member-shell">
-    <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><button className="member-back" onClick={onBack}><ChevronRight size={15}/> BACK TO SITE</button></header>
+    <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={onSignOut} disabled={busy}><LogOut size={15}/> SIGN OUT</button><button className="member-back" onClick={onBack}><ChevronRight size={15}/> BACK TO SITE</button></div></header>
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
       <nav aria-label="Member pages">{tabs.map(([id,label,Icon])=><button key={id} className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>setMemberTab(id)}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
@@ -313,7 +313,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {showTrainer ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} onBack={() => setShowMember(false)} /> : <>
+      {showTrainer ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} /> : <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
