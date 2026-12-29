@@ -305,7 +305,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowMembership(true);} else {setShowMembership(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});} else {setShowMembership(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer workspace <ArrowUpRight size={15}/></button>}
           {user
             ? <button className="nav-login" onClick={() => { setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>My account <UserRound size={15}/></button>
@@ -349,7 +349,7 @@ export default function App() {
 
       <section className="resources section" id="resources">
         <div className="section-tag">[ 03 — RESOURCES ]</div>
-        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={()=>setShowMembership(true)}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
+        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={()=>{setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});}}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
       </>}
@@ -359,11 +359,11 @@ export default function App() {
         <div className="membership-head"><p className="eyebrow">YOUR TRAINING / YOUR TERMS</p><h2>CHOOSE HOW<br/><em>YOU MOVE.</em></h2><p>Start where you are. Build when you're ready. Every level gives you room to move forward.</p></div>
         <div className="membership-grid">
           <article className="membership-card"><span className="membership-index">01 / OPEN ACCESS</span><h3>THE ENTRY <b>🔓</b></h3><p className="membership-tagline">Explore. Track. Discover.</p><ul><li>Free resources and member profile</li><li>My Progress and self-directed tracking</li><li>Log your own workouts</li><li>Trainer Program, Recipe Locker, and Messages previews remain visible but locked</li><li>Visible to trainers as a prospect; no coaching or trainer review</li></ul><span className="membership-level">FREE MEMBERSHIP · $0 / MONTH</span></article>
-          <article className="membership-card"><span className="membership-index">02 / BUILD MOMENTUM</span><h3>BREAKTHROUGH <b>⚡</b></h3><p className="membership-tagline">Build your foundation. Keep moving.</p><ul><li>Monthly trainer-programmed workout plan</li><li>Progress photos and tracking</li><li>Weight, measurements, inches, and body-fat tracking</li><li>One coach conversation thread per week</li><li>24-hour trainer response target</li><li>Monthly one-on-one check-in and form feedback</li></ul><span className="membership-level">$49 / MONTH · PROVISIONAL</span></article>
-          <article className="membership-card"><span className="membership-index">03 / PUSH FURTHER</span><h3>REBELLION <b>🤘🏻</b></h3><p className="membership-tagline">Challenge expectations. Make your own rules.</p><ul><li>Everything in Breakthrough</li><li>Individualized weekly training plans</li><li>Two coach conversation threads per week</li><li>12-hour trainer response target</li><li>One-on-one check-ins every two weeks</li><li>Trainer form notes and check-ins</li></ul><span className="membership-level">$99 / MONTH · PROVISIONAL</span></article>
-          <article className="membership-card membership-card-featured"><span className="membership-index">04 / FULL ACCESS</span><h3>UNLEASHED <b>🔥</b></h3><p className="membership-tagline">Full support. Your next level.</p><ul><li>Everything in Rebellion</li><li>Daily trainer messaging access</li><li>Eight-hour trainer response target</li><li>Weekly one-on-one check-ins</li><li>Advanced uploads and all available tracking</li></ul><span className="membership-level">$199 / MONTH · PROVISIONAL</span></article>
+          <article className="membership-card"><span className="membership-index">02 / BUILD MOMENTUM</span><h3>BREAKTHROUGH <b>⚡</b></h3><p className="membership-tagline">Build your foundation. Keep moving.</p><ul><li>Monthly trainer-programmed workout plan</li><li>Progress photos and tracking</li><li>Weight, measurements, inches, and body-fat tracking</li><li>One coach conversation thread per week</li><li>24-hour trainer response target</li><li>Monthly one-on-one check-in and form feedback</li></ul><span className="membership-level">$49 / MONTH</span></article>
+          <article className="membership-card"><span className="membership-index">03 / PUSH FURTHER</span><h3>REBELLION <b>🤘🏻</b></h3><p className="membership-tagline">Challenge expectations. Make your own rules.</p><ul><li>Everything in Breakthrough</li><li>Individualized weekly training plans</li><li>Two coach conversation threads per week</li><li>12-hour trainer response target</li><li>One-on-one check-ins every two weeks</li><li>Trainer form notes and check-ins</li></ul><span className="membership-level">$99 / MONTH</span></article>
+          <article className="membership-card membership-card-featured"><span className="membership-index">04 / FULL ACCESS</span><h3>UNLEASHED <b>🔥</b></h3><p className="membership-tagline">Full support. Your next level.</p><ul><li>Everything in Rebellion</li><li>Daily trainer messaging access</li><li>Eight-hour trainer response target</li><li>Weekly one-on-one check-ins</li><li>Advanced uploads and all available tracking</li></ul><span className="membership-level">$199 / MONTH</span></article>
         </div>
-        <p className="membership-footnote">Monthly pricing shown is provisional and may change before enrollment opens. Paid memberships are not yet available for purchase; subscription billing will be activated after Stripe is connected and each package is finalized.</p>
+        <p className="membership-footnote">Paid memberships are billed monthly. Secure checkout is handled by Stripe. Choose a membership after creating a free account and signing in.</p>
         <button className="button-outline" onClick={()=>setShowMembership(false)}>Back to site <ArrowUpRight size={15}/></button>
       </section>}
 
@@ -410,7 +410,6 @@ export default function App() {
         {hasIntake && <><MemberWorkoutPanel /><MemberProgressPanel /><MemberMessagingPanel canSend={Boolean(membership?.is_paid && membership?.membership_status === "active")} /><MemberResourcePanel /></>}
         <button className="signout-button" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button>
       </section></div>}
-      </>}
     </main>
   );
 }
