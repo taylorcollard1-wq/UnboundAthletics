@@ -59,7 +59,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
           </div><label>What are you working toward?<textarea required rows="3" value={intake.goals} onChange={e=>setIntake({...intake,goals:e.target.value})} placeholder="Your goals don't have to be about weight or appearance."/></label>
           {error&&<p className="form-error">{error}</p>}{message&&<p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:null}{hasIntake?"Update starting profile":"Save starting profile"} <ArrowUpRight size={16}/></button></form>
-          <button className="signout-button" onClick={onSignOut} disabled={busy}><LogOut size={15}/> Sign out</button></div>}
+          <section className="member-install-card"><p className="eyebrow">ONE LAST STEP / ADD TO HOME SCREEN</p><h3>KEEP UNBOUND <em>WITH YOU.</em></h3><p>This is a website-based app, not an App Store download. Save it to your phone’s home screen for quick, app-like access.</p>{installPrompt&&<button className="button-primary" onClick={onInstall}>Install Unbound Athletics <ArrowUpRight size={15}/></button>}<div className="member-install-steps"><div><b>ANDROID / CHROME</b><span>Tap Chrome’s three-dot menu, choose “Install app” or “Add to Home screen,” and confirm.</span></div><div><b>IPHONE / IPAD / SAFARI</b><span>Tap Share, choose “Add to Home Screen,” then tap Add.</span></div></div></section><button className="signout-button" onClick={onSignOut} disabled={busy}><LogOut size={15}/> Sign out</button></div>}
       </section></div>
     <footer className="member-social-footer">
       <span>FIND YOUR PEOPLE / UNBOUND ATHLETICS</span>
