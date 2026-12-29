@@ -29,12 +29,12 @@ const tierDisplay = (membership) => {
 
 
 function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onBack }) {
-  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["membership","MEMBERSHIPS",Activity],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
   const tierLabel = tierDisplay(membership);
-  const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
+  const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
   return <main className="member-shell">
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><button className="member-back" onClick={onBack}><ChevronRight size={15}/> BACK TO SITE</button></header>
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
@@ -42,10 +42,11 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
       <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
         {memberTab==="home"&&<div className="member-home-page"><div className="member-welcome"><p className="eyebrow">THIS IS YOUR SPACE</p><h3>GOOD TO HAVE<br/><em>YOU HERE, {firstName.toUpperCase()}.</em></h3><p>Your training, progress, coaching conversations, and resources each have their own space. Start wherever you need today.</p></div><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
-        {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
+        {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
+        {memberTab==="membership"&&<MembershipOptions membership={membership} onUpgrade={()=>setMemberTab("membership")}/>}
         {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel/><MemberCheckinsPanel/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
-        {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages"/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
-        {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={isPaidMember}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
+        {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages" onUpgrade={()=>setMemberTab("membership")}/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
+        {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
         {memberTab==="trainers"&&<MemberTrainerRequestPanel/>}
         {memberTab==="profile"&&<div className="member-profile-page"><div className="member-profile-intro"><p className="eyebrow">YOUR STARTING POINT</p><h3>THE DETAILS THAT<br/><em>HELP US BUILD AROUND YOU.</em></h3><p>{hasIntake?"Your starting profile is saved. Update it whenever something changes.":"A few details help us make your starting point yours. Your goals don't have to be about weight or appearance."}</p></div>
           <div className="membership-strip"><span>MEMBERSHIP</span><strong>{tierLabel} · {membership?.membership_status??"Checking"}</strong></div>
@@ -71,11 +72,21 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
     </footer>
     </main>;
 }
-function LockedFeatureCard({kind}) {
+
+function MembershipOptions({membership}) {
+  const tiers=[
+    {name:"THE ENTRY 🔓",price:"Free",program:"Self-logged workouts",recipes:"—",progress:"Personal logs",messages:"—",checkins:"—",response:"—"},
+    {name:"BREAKTHROUGH ⚡",price:"$49/mo*",program:"Monthly trainer plan",recipes:"Recipe Locker",progress:"Progress + photos",messages:"1 conversation thread / week",checkins:"Monthly 1:1",response:"Within 12 hours"},
+    {name:"REBELLION 🤘🏻",price:"$99/mo*",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Progress + photos",messages:"2 conversation threads / week",checkins:"Every 2 weeks",response:"Within 12 hours"},
+    {name:"UNLEASHED 🔥",price:"$199/mo*",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Advanced tracking + uploads",messages:"Daily trainer messaging",checkins:"Weekly 1:1",response:"Within 4 hours"}
+  ];
+  return <section className="membership-page"><div className="membership-head"><p className="eyebrow">CHOOSE YOUR LEVEL / KEEP MOVING</p><h3>FIND YOUR <em>PACE.</em></h3><p>Every level gives you room to build. Choose the amount of structure and coaching that supports the work you want to do.</p></div><div className="membership-current">CURRENT MEMBERSHIP <strong>{tierDisplay(membership)}</strong></div><div className="membership-table-wrap"><table className="membership-table"><thead><tr><th>WHAT'S INCLUDED</th>{tiers.map(t=><th key={t.name}>{t.name}<strong>{t.price}</strong></th>)}</tr></thead><tbody>{[["Training", "program"],["Recipe Locker","recipes"],["Progress tracking","progress"],["Trainer messaging","messages"],["One-on-one check-ins","checkins"],["Trainer response target","response"]].map(([label,key])=><tr key={key}><th>{label}</th>{tiers.map(t=><td key={t.name}>{t[key]}</td>)}</tr>)}</tbody></table></div><p className="membership-footnote">* Paid tier prices are provisional. Checkout is not active yet; paid memberships will be available after billing is connected and each package is finalized. To ask about upgrading, use Meet / Request Trainers in your member space.</p></section>;
+}
+\nfunction LockedFeatureCard({kind,onUpgrade}) {
   const content = {
     messages: {eyebrow:"COACHING / PRIVATE MESSAGES",title:"YOUR COACH. IN REACH.",copy:"A direct line to your coaching team for questions, updates, and support as you work toward your goals.",items:["Weekly message access based on your membership","Trainer replies within your tier's response window","A private conversation history"]}
   }[kind];
-  return <section className="member-locked-feature"><div className="member-locked-preview"><span className="member-lock-mark"><LockKeyhole size={18}/></span><p className="eyebrow">{content.eyebrow} / LOCKED</p><h3>{content.title}</h3><p>{content.copy}</p><div className="member-preview-lines"><i/><i/><i/></div></div><div className="member-locked-copy"><span>MEMBERSHIP FEATURE</span><h4>Unlock your potential.</h4><p>{content.items.join(" · ")}</p></div></section>;
+  return <section className="member-locked-feature"><div className="member-locked-preview"><span className="member-lock-mark"><LockKeyhole size={18}/></span><p className="eyebrow">{content.eyebrow} / LOCKED</p><h3>{content.title}</h3><p>{content.copy}</p><div className="member-preview-lines"><i/><i/><i/></div></div><div className="member-locked-copy"><span>MEMBERSHIP FEATURE</span><h4>Unlock your potential.</h4><p>{content.items.join(" · ")}</p><button className="button-primary" onClick={onUpgrade}>Compare memberships <ArrowUpRight size={15}/></button></div></section>;
 }
 function MemberProfilePrompt({onClick}) {
   return <div className="member-notice"><b>YOUR STARTING PROFILE</b><p>Complete your profile before using this part of your member space.</p><button className="button-outline" onClick={onClick}>Open profile <ArrowUpRight size={15}/></button></div>;
