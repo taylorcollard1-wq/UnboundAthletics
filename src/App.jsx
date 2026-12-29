@@ -97,6 +97,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [installPrompt, setInstallPrompt] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -153,7 +154,7 @@ export default function App() {
     return () => { alive = false; };
   }, [user]);
 
-  const openJoin = () => {
+  async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }\n\n  const openJoin = () => {
     setError("");
     setMessage("");
     if (user) { setShowMember(true); setMemberTab("home"); }
