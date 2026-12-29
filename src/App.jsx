@@ -29,7 +29,7 @@ const tierDisplay = (membership) => {
 
 
 function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack }) {
-  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["membership","MEMBERSHIPS",Activity],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
