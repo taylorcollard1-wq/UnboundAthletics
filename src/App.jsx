@@ -28,7 +28,7 @@ const tierDisplay = (membership) => {
 
 
 
-function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onBack }) {
+function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, onBack }) {
   const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["membership","MEMBERSHIPS",Activity],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
@@ -45,7 +45,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
       <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
         {memberTab==="home"&&<div className="member-home-page"><div className="member-welcome"><p className="eyebrow">THIS IS YOUR SPACE</p><h3>GOOD TO HAVE<br/><em>YOU HERE, {firstName.toUpperCase()}.</em></h3><p>Your training, progress, coaching conversations, and resources each have their own space. Start wherever you need today.</p></div><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
         {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
-        {memberTab==="membership"&&<MembershipOptions membership={membership} onRequestUpgrade={()=>setMemberTab("trainers")}/>}
+        {memberTab==="membership"&&<MembershipOptions membership={membership} busy={busy} error={error} message={message} onCheckout={onCheckout} onManageBilling={onManageBilling} onRequestUpgrade={()=>setMemberTab("trainers")}/>}
         {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel isPaid={isPaidMember} isUnleashed={planCode==="unleashed"||planCode==="elite"}/>{isPaidMember&&<MemberCheckinsPanel/>}</>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages" onUpgrade={()=>setMemberTab("membership")}/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="recipes"&&<MemberResourcePanel category="recipe" isPaid={canAccessRecipeLocker} onUpgrade={()=>setMemberTab("membership")}/>}{memberTab==="resources"&&<MemberResourcePanel/>}
@@ -75,14 +75,16 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
     </main>;
 }
 
-function MembershipOptions({membership,onRequestUpgrade}) {
+function MembershipOptions({membership,busy,error,message,onCheckout,onManageBilling,onRequestUpgrade}) {
+  const currentCode = String(membership?.plan_code || "free").toLowerCase();
+  const paidActive = Boolean(membership?.is_paid && membership?.membership_status === "active");
   const tiers=[
-    {name:"THE ENTRY 🔓",price:"Free",program:"Self-logged workouts",recipes:"—",progress:"Personal logs",messages:"—",checkins:"—",response:"—"},
-    {name:"BREAKTHROUGH ⚡",price:"$49/mo*",program:"Monthly trainer plan",recipes:"—",progress:"Progress + photos",messages:"1 conversation thread / week",checkins:"Monthly 1:1",response:"Within 24 hours"},
-    {name:"REBELLION 🤘🏻",price:"$99/mo*",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Progress + photos",messages:"2 conversation threads / week",checkins:"Every 2 weeks",response:"Within 12 hours"},
-    {name:"UNLEASHED 🔥",price:"$199/mo*",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Advanced tracking + uploads",messages:"Daily trainer messaging",checkins:"Weekly 1:1",response:"Within 8 hours"}
+    {code:"free",name:"THE ENTRY 🔓",price:"Free",program:"Self-logged workouts",recipes:"—",progress:"Personal logs",messages:"—",checkins:"—",response:"—"},
+    {code:"breakthrough",name:"BREAKTHROUGH ⚡",price:"$49/mo",program:"Monthly trainer plan",recipes:"—",progress:"Progress + photos",messages:"1 conversation thread / week",checkins:"Monthly 1:1",response:"Within 24 hours"},
+    {code:"rebellion",name:"REBELLION 🤘🏻",price:"$99/mo",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Progress + photos",messages:"2 conversation threads / week",checkins:"Every 2 weeks",response:"Within 12 hours"},
+    {code:"unleashed",name:"UNLEASHED 🔥",price:"$199/mo",program:"Weekly assigned plan",recipes:"Recipe Locker",progress:"Advanced tracking + uploads",messages:"Daily trainer messaging",checkins:"Weekly 1:1",response:"Within 8 hours"}
   ];
-  return <section className="membership-page"><div className="membership-head"><p className="eyebrow">CHOOSE YOUR LEVEL / KEEP MOVING</p><h3>FIND YOUR <em>PACE.</em></h3><p>Every level gives you room to build. Choose the amount of structure and coaching that supports the work you want to do.</p></div><div className="membership-current">CURRENT MEMBERSHIP <strong>{tierDisplay(membership)}</strong></div><div className="membership-table-wrap"><table className="membership-table"><thead><tr><th>WHAT'S INCLUDED</th>{tiers.map(t=><th key={t.name}>{t.name}<strong>{t.price}</strong></th>)}</tr></thead><tbody>{[["Training", "program"],["Recipe Locker","recipes"],["Progress tracking","progress"],["Trainer messaging","messages"],["One-on-one check-ins","checkins"],["Trainer response target","response"]].map(([label,key])=><tr key={key}><th>{label}</th>{tiers.map(t=><td key={t.name}>{t[key]}</td>)}</tr>)}</tbody></table></div><button className="button-primary membership-request-button" onClick={onRequestUpgrade}>Request a membership upgrade <ArrowUpRight size={15}/></button><p className="membership-footnote">* Paid tier prices are provisional. Checkout is not active yet; paid memberships will be available after billing is connected and each package is finalized. To ask about upgrading, use Meet / Request Trainers in your member space.</p></section>;
+  return <section className="membership-page"><div className="membership-head"><p className="eyebrow">CHOOSE YOUR LEVEL / KEEP MOVING</p><h3>FIND YOUR <em>PACE.</em></h3><p>Every level gives you room to build. Choose the amount of structure and coaching that supports the work you want to do.</p></div><div className="membership-current">CURRENT MEMBERSHIP <strong>{tierDisplay(membership)}</strong></div><div className="membership-table-wrap"><table className="membership-table"><thead><tr><th>WHAT'S INCLUDED</th>{tiers.map(t=><th key={t.name}>{t.name}<strong>{t.price}</strong></th>)}</tr></thead><tbody>{[["Training", "program"],["Recipe Locker","recipes"],["Progress tracking","progress"],["Trainer messaging","messages"],["One-on-one check-ins","checkins"],["Trainer response target","response"]].map(([label,key])=><tr key={key}><th>{label}</th>{tiers.map(t=><td key={t.name}>{t[key]}</td>)}</tr>)}</tbody></table></div><div className="membership-actions">{paidActive ? <button className="button-primary membership-request-button" onClick={onManageBilling} disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:null}Manage billing <ArrowUpRight size={15}/></button> : tiers.filter(t=>t.code!=="free").map(t=><button key={t.code} className="button-primary membership-request-button" onClick={()=>onCheckout(t.code)} disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:null}Choose {t.name.replace(/ [⚡🤘🏻🔥]+$/u,"")} <ArrowUpRight size={15}/></button>)}</div>{error&&<p className="form-error">{error}</p>}{message&&<p className="form-success">{message}</p>}<p className="membership-footnote">Paid memberships are billed monthly. Secure payment is handled by Stripe. You can manage payment methods and eligible subscription changes from your billing portal.</p><button className="button-outline membership-request-button" onClick={onRequestUpgrade}>Questions about coaching? Contact a trainer <ArrowUpRight size={15}/></button></section>;
 }
 
 function LockedFeatureCard({kind,onUpgrade}) {
@@ -261,6 +263,32 @@ export default function App() {
     }
   }
 
+  async function startCheckout(planCode) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: checkoutError } = await supabase.functions.invoke("checkout-subscription", { body: { plan_code: planCode } });
+      if (checkoutError) throw checkoutError;
+      if (!data?.url) throw new Error(data?.error || "Stripe did not return a checkout link. Please try again.");
+      window.location.assign(data.url);
+    } catch (e) {
+      setError(e.message || "We couldn't start checkout. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  async function openBillingPortal() {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: portalError } = await supabase.functions.invoke("create-billing-portal");
+      if (portalError) throw portalError;
+      if (!data?.url) throw new Error(data?.error || "Stripe did not return a billing link. Please try again.");
+      window.location.assign(data.url);
+    } catch (e) {
+      setError(e.message || "We couldn't open billing. Please try again.");
+      setBusy(false);
+    }
+  }
+
   async function signOut() {
     setBusy(true); setError("");
     const { error: signOutError } = await supabase.auth.signOut();
@@ -285,7 +313,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {showTrainer ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onBack={() => setShowMember(false)} /> : <>
+      {showTrainer ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} onBack={() => setShowMember(false)} /> : <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
