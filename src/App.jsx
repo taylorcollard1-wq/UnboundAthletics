@@ -154,7 +154,9 @@ export default function App() {
     return () => { alive = false; };
   }, [user]);
 
-  async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }\n\n  const openJoin = () => {
+  async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }
+
+  const openJoin = () => {
     setError("");
     setMessage("");
     if (user) { setShowMember(true); setMemberTab("home"); }
