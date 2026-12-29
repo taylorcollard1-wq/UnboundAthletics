@@ -244,3 +244,28 @@ body{font-family:Barlow,sans-serif}
   .member-shell::before{inset:6px;border-width:2px}
   .member-shell::after{top:3px;left:25px;max-width:calc(100% - 50px);font-size:7px;letter-spacing:.55px}
 }
+
+
+/* Keep the graffiti tagline clear of the frame stroke and page content. */
+.trainer-shell::after,
+.member-shell::after{
+  top:14px;
+  left:clamp(30px,6vw,90px);
+  width:max-content;
+  max-width:calc(100% - 60px);
+  padding:4px 9px;
+  background:#101014;
+  border-radius:2px;
+  text-shadow:2px 2px 0 #c75b72,-1px -1px 0 #1762f5;
+}
+@media(max-width:760px){
+  .trainer-shell::after,
+  .member-shell::after{
+    top:12px;
+    left:25px;
+    max-width:calc(100% - 50px);
+    padding:3px 6px;
+    font-size:7px;
+    letter-spacing:.55px;
+  }
+}
