@@ -163,7 +163,7 @@ export default function App() {
   }, [user]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || canAccessTrainer) return;
     let alive = true;
     const refreshMemberAccess = async () => {
       const [accessResult, intakeResult] = await Promise.all([
@@ -190,14 +190,15 @@ export default function App() {
       window.removeEventListener("focus", refreshMemberAccess);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
-  }, [user]);
+  }, [user, canAccessTrainer]);
 
   async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }
 
   const openJoin = () => {
     setError("");
     setMessage("");
-    if (user) { setShowMember(true); setMemberTab("home"); }
+    if (user && canAccessTrainer) setShowTrainer(true);
+    else if (user) { setShowMember(true); setMemberTab("home"); }
     else { setAuthMode("signup"); setModal("auth"); }
   };
 
@@ -321,7 +322,7 @@ export default function App() {
           {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});} else {setShowMembership(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer workspace <ArrowUpRight size={15}/></button>}
           {user
-            ? <button className="nav-login" onClick={() => { setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>My account <UserRound size={15}/></button>
+            ? <button className="nav-login" onClick={() => { if (canAccessTrainer) setShowTrainer(true); else { setShowMember(true); setMemberTab("home"); } setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>
             : <button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button>}
         </nav>
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
