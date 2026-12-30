@@ -26,7 +26,33 @@ export default function MemberFoodLog(){
  useEffect(()=>{load()},[day]);
 
  const totals=useMemo(()=>rows.reduce((a,r)=>{a.calories+=num(r.calories)*num(r.servings);a.protein_g+=num(r.protein_g)*num(r.servings);a.carbs_g+=num(r.carbs_g)*num(r.servings);a.fat_g+=num(r.fat_g)*num(r.servings);return a},{calories:0,protein_g:0,carbs_g:0,fat_g:0}),[rows]);
- async function searchFoods(e){e?.preventDefault();if(!query.trim())return;setBusy(true);setError("");try{const u="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(query.trim())+"&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_en,brands,serving_size,nutriments";const r=await fetch(u);if(!r.ok)throw new Error("Food search is unavailable right now.");const j=await r.json();setResults((j.products||[]).filter(p=>(p.product_name||p.product_name_en||p.generic_name||p.brands)&&p.nutriments));if(!(j.products||[]).length)setNotice("No matching products found. You can enter the nutrition values manually.");}catch(x){setError(x.message||"Food search failed.");}finally{setBusy(false)}}
+ async function searchFoods(e){
+  e?.preventDefault();const term=query.trim();if(!term)return;
+  setBusy(true);setError("");setNotice("");setResults([]);
+  const fields="code,product_name,product_name_en,generic_name,generic_name_en,brands,quantity,serving_size,serving_quantity,nutriments";
+  const hosts=["https://world.openfoodfacts.net","https://world.openfoodfacts.org"];
+  let lastError=null;
+  try{
+   for(const host of hosts){
+    try{
+     const url=host+"/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=15&fields="+fields;
+     const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),10000);
+     let response;
+     try{response=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});}finally{window.clearTimeout(timeout);}
+     if(response.status===429||response.status===503){lastError=new Error("Food database is temporarily busy.");continue;}
+     if(!response.ok){lastError=new Error("Food database returned error "+response.status+".");continue;}
+     const data=await response.json();
+     const products=(data.products||[]).filter(p=>(p.product_name||p.product_name_en||p.generic_name||p.generic_name_en||p.brands)&&p.nutriments);
+     setResults(products);
+     if(products.length){setNotice(products.length+" matching products found. Choose the closest label match.");return;}
+     lastError=new Error("No matching products found.");
+    }catch(err){lastError=err?.name==="AbortError"?new Error("Food search timed out. Try again in a moment."):err;}
+   }
+   if(lastError?.message==="No matching products found.")setNotice("No matching products found. Try the brand name or enter nutrition manually.");
+   else setError("Food search is temporarily unavailable. The product database may be rate-limiting requests. Please wait a moment and try again, or enter the food manually.");
+  }finally{setBusy(false);}
+ }
+ function choose(p){setFood(productFood(p));setResults([]);setQuery("");setNotice("Nutrition values loaded. Check the serving size and values before saving.");}
  async function save(e){e.preventDefault();setBusy(true);setError("");const {data:{user}}=await supabase.auth.getUser();if(!user){setError("Please sign in again.");setBusy(false);return}const logged=new Date(day+"T12:00:00").toISOString();const {error:e2}=await supabase.from("member_food_logs").insert({...food,user_id:user.id,meal_type:meal,logged_at:logged});if(e2)setError(e2.message);else{setFood(emptyFood);setNotice("Food added to your log.");await load()}setBusy(false)}
  async function remove(id){const {error:e}=await supabase.from("member_food_logs").delete().eq("id",id);if(e)setError(e.message);else setRows(r=>r.filter(x=>x.id!==id))}
  const fmt=v=>Math.round(v*10)/10;
