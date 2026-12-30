@@ -268,3 +268,25 @@ body{font-family:Barlow,sans-serif}
 .member-archive-exercise{display:flex;flex-direction:column;gap:4px;margin-top:9px;color:#c7c1c5;font-size:11px}
 .member-archive-exercise b{color:#eee}
 @media(max-width:480px){.member-archive-folder{gap:8px;padding:12px}.member-archive-count{font-size:9px}.member-archive-content{padding:0 10px 12px}}
+
+
+/* Clickable progress metrics and their individual history graphs */
+.member-metric-trends{margin:25px 0}
+.member-metric-trends>h4{margin-bottom:6px}
+.member-metric-trends>p{color:#aaa;font-size:12px;line-height:1.6}
+.member-metric-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:14px 0}
+.member-metric-buttons button{display:flex;min-height:92px;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;background:#17151a;border:1px solid #3b363d;color:#ddd;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.member-metric-buttons button.active{border-color:var(--member-accent,#c75b72);box-shadow:0 0 16px var(--member-glow,rgba(199,91,114,.25))}
+.member-metric-buttons button span{font-size:11px;color:#b7b1b6}
+.member-metric-buttons button b{font:600 20px Georgia,serif;color:#eee}
+.member-metric-buttons button small{margin-top:auto;color:var(--member-accent-soft,#e7a0ad);font:8px 'DM Mono',monospace;letter-spacing:.7px}
+.member-metric-graph{padding:16px;background:#17151a;border:1px solid #39343b}
+.member-metric-graph-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.member-metric-graph-heading div{display:flex;flex-direction:column;gap:5px}
+.member-metric-graph-heading span,.member-metric-graph-heading>b{color:#999;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.member-metric-graph-heading strong{color:#eee;font:600 20px Georgia,serif}
+.member-metric-graph svg{display:block;width:100%;height:auto;margin-top:15px;color:var(--member-accent,#c75b72);overflow:visible}
+.member-metric-graph-meta{display:flex;justify-content:space-between;gap:8px;color:#aaa;font:9px 'DM Mono',monospace}
+.member-metric-graph-meta strong{color:var(--member-accent-soft,#e7a0ad)}
+.member-metric-graph>p{padding:15px 0;color:#aaa;font-size:12px}
+@media(max-width:480px){.member-metric-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.member-metric-graph{padding:12px}}
