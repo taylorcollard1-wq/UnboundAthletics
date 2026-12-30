@@ -417,3 +417,12 @@ body{font-family:Barlow,sans-serif}
  .trainer-workspace-nav{position:-webkit-sticky!important;position:sticky!important;top:0!important;z-index:1000!important;max-height:none;overflow:visible;margin:0 -18px 20px!important}
  .trainer-workspace-nav-inner{background:#17151a}
 }
+
+
+/* Make trainer-contact consent clearly optional and readable at signup and in profile. */
+.messaging-consent{display:flex;align-items:flex-start;gap:13px;margin:18px 0;padding:16px 18px;border:1px solid #51434c;background:rgba(255,255,255,.035);color:#e8e8df;font-size:14px;line-height:1.65;letter-spacing:0;text-transform:none}
+.messaging-consent input[type="checkbox"]{width:21px!important;height:21px;min-width:21px;margin:2px 0 0;accent-color:var(--acid,#c75b72);cursor:pointer}
+.messaging-consent .consent-copy{display:block;flex:1}
+.messaging-consent .consent-optional{display:block;margin-bottom:4px;color:var(--acid,#c75b72);font:700 10px 'DM Mono',monospace;letter-spacing:1.2px;text-transform:uppercase}
+.member-profile-page .messaging-consent{font-size:14px;line-height:1.65;padding:18px;margin:20px 0}
+@media(max-width:560px){.messaging-consent{padding:14px;font-size:13px;gap:11px}}
