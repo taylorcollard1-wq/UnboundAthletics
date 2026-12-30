@@ -1,0 +1,134 @@
+import { useEffect, useState } from "react";
+import { ArrowUpRight, LoaderCircle, Save, CheckCircle2 } from "lucide-react";
+import { supabase } from "../lib/supabase.js";
+
+const blank = {
+  occupation: "", activity_level: "", caregiving_responsibilities: "", sleep_and_recovery: "", stress_and_lifestyle: "",
+  training_experience: "", current_routine: "", preferred_exercises: "", training_intensity: "",
+  current_training_days: "", desired_training_days: "", available_training_days: [],
+  performance_goals: "", target_weight: "", target_weight_unit: "lb", target_body_fat_percent: "",
+  competition_goals: "", skill_goals: "", injury_history: "", current_injuries: "",
+  physical_limitations: "", movement_restrictions: "", discomfort_triggers: "", medical_considerations: "",
+  equipment_and_gym_access: "", coaching_availability: "", communication_preferences: "",
+  motivation: "", accountability_preferences: "", additional_notes: "",
+  measurements: {}, body_composition: {}, safety_review_acknowledged: false
+};
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const Field = ({label,children,required=false,wide=false,help}) => <label className={wide?"paid-intake-field paid-intake-wide":"paid-intake-field"}><span>{label}{required?" *":""}</span>{children}{help&&<small>{help}</small>}</label>;
+
+export default function PaidCoachingIntake({onComplete}) {
+  const [form,setForm] = useState(blank);
+  const [busy,setBusy] = useState(true);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState("");
+  const [notice,setNotice] = useState("");
+  const [submitted,setSubmitted] = useState(false);
+  useEffect(()=> {
+    let alive=true;
+    (async()=>{
+      try {
+        const {data,error:loadError}=await supabase.rpc("get_my_paid_coaching_intake");
+        if(loadError) throw loadError;
+        if(!alive) return;
+        if(data && typeof data==="object") {
+          setForm({...blank,...data,measurements:data.measurements||{},body_composition:data.body_composition||{},available_training_days:data.available_training_days||[]});
+          const done=data.status==="submitted" && data.safety_review_acknowledged===true;
+          setSubmitted(done);
+          if(done) onComplete?.();
+        }
+      } catch(e) { if(alive) setError(e.message||"We couldn't load your coaching intake."); }
+      finally { if(alive) setBusy(false); }
+    })();
+    return ()=>{alive=false;};
+  },[]);
+  const set=(key,value)=>setForm(current=>({...current,[key]:value}));
+  const setNested=(group,key,value)=>setForm(current=>({...current,[group]:{...(current[group]||{}),[key]:value}}));
+  const toggleDay=day=>set("available_training_days",form.available_training_days.includes(day)?form.available_training_days.filter(x=>x!==day):[...form.available_training_days,day]);
+  async function save(event,submit) {
+    event?.preventDefault();
+    setSaving(true);setError("");setNotice("");
+    try {
+      if(submit) {
+        const required = [
+          ["occupation","Occupation"],["activity_level","Typical daily activity"],["sleep_and_recovery","Sleep and recovery"],
+          ["training_experience","Training experience"],["current_routine","Current routine"],["training_intensity","Preferred training intensity"],
+          ["injury_history","Injury history"],["current_injuries","Current injuries"],["physical_limitations","Physical limitations"],
+          ["movement_restrictions","Movement restrictions"],["medical_considerations","Medical considerations"],
+          ["equipment_and_gym_access","Equipment and gym access"],["coaching_availability","Coaching availability"],
+          ["communication_preferences","Communication preferences"],["motivation","Motivation"],["accountability_preferences","Accountability preferences"]
+        ];
+        const missing=required.find(([key])=>!String(form[key]??"").trim());
+        if(missing) throw new Error("Please complete: "+missing[1]+". If something doesn't apply, enter “None” or “Not applicable.”");
+        if(form.available_training_days.length===0) throw new Error("Choose at least one day you're available to train.");
+        if(!form.safety_review_acknowledged) throw new Error("Please acknowledge the safety review before submitting.");
+      }
+      const payload={...form,
+        current_training_days:form.current_training_days===""?null:Number(form.current_training_days),
+        desired_training_days:form.desired_training_days===""?null:Number(form.desired_training_days),
+        target_weight:form.target_weight===""?null:Number(form.target_weight),
+        target_body_fat_percent:form.target_body_fat_percent===""?null:Number(form.target_body_fat_percent)
+      };
+      const {error:saveError}=await supabase.rpc("save_my_paid_coaching_intake",{p_payload:payload,p_submit:submit});
+      if(saveError) throw saveError;
+      if(submit) { setSubmitted(true);setNotice("Your coaching intake has been submitted. Your trainer can now review your information.");onComplete?.(); }
+      else setNotice("Your progress has been saved as a draft. You can return and finish later.");
+    } catch(e) { setError(e.message||"We couldn't save your coaching intake. Your answers are still here; please try again."); }
+    finally { setSaving(false); }
+  }
+  if(busy) return <section className="paid-intake-page"><LoaderCircle className="spin"/> Loading your coaching intake…</section>;
+  return <section className="paid-intake-page">
+    <header className="paid-intake-header"><p className="eyebrow">UNBOUND ATHLETICS / COACHING ONBOARDING</p><h2>LET'S BUILD A PLAN<br/><em>AROUND YOUR LIFE.</em></h2><p>This detailed intake gives your coaching team the context to build training around your goals, schedule, experience, and needs. Answer honestly. If a question doesn't apply, write “None” or “Not applicable.”</p><div className="paid-intake-required-note">* Required before paid coaching features are unlocked.</div></header>
+    {submitted&&<div className="paid-intake-success"><CheckCircle2/> Intake submitted. You can update your answers below if something changes.</div>}
+    <form className="auth-form paid-intake-form" onSubmit={e=>save(e,true)}>
+      <section className="paid-intake-section"><p className="eyebrow">01 / DAILY LIFE</p><h3>LIFESTYLE & RECOVERY</h3><div className="paid-intake-grid">
+        <Field label="Occupation" required><input value={form.occupation} onChange={e=>set("occupation",e.target.value)} required/></Field>
+        <Field label="Typical daily activity" required><select value={form.activity_level} onChange={e=>set("activity_level",e.target.value)} required><option value="">Select</option><option>Sedentary / mostly sitting</option><option>Lightly active</option><option>Moderately active</option><option>Very active / physical work</option><option>Varies day to day</option></select></Field>
+        <Field label="Caregiving or family responsibilities" wide><textarea rows="2" value={form.caregiving_responsibilities} onChange={e=>set("caregiving_responsibilities",e.target.value)} placeholder="Anything that affects your schedule or energy?"/></Field>
+        <Field label="Sleep and recovery" required wide><textarea rows="3" value={form.sleep_and_recovery} onChange={e=>set("sleep_and_recovery",e.target.value)} required placeholder="Typical hours, sleep quality, recovery challenges…"/></Field>
+        <Field label="Stress and lifestyle" wide><textarea rows="3" value={form.stress_and_lifestyle} onChange={e=>set("stress_and_lifestyle",e.target.value)} placeholder="Current stressors or lifestyle factors that may affect training…"/></Field>
+      </div></section>
+      <section className="paid-intake-section"><p className="eyebrow">02 / YOUR EXPERIENCE</p><h3>TRAINING HISTORY</h3><div className="paid-intake-grid">
+        <Field label="Training experience" required><select value={form.training_experience} onChange={e=>set("training_experience",e.target.value)} required><option value="">Select</option><option>Brand new</option><option>Less than 6 months</option><option>6–12 months</option><option>1–3 years</option><option>3+ years</option><option>Returning after a break</option></select></Field>
+        <Field label="Preferred training intensity" required><select value={form.training_intensity} onChange={e=>set("training_intensity",e.target.value)} required><option value="">Select</option><option>Low impact / gradual</option><option>Moderate</option><option>Challenging</option><option>High intensity</option><option>Depends on the day</option></select></Field>
+        <Field label="Current routine" required wide><textarea rows="3" value={form.current_routine} onChange={e=>set("current_routine",e.target.value)} required placeholder="What does a typical week of movement look like now?"/></Field>
+        <Field label="Exercises or activities you enjoy" wide><textarea rows="2" value={form.preferred_exercises} onChange={e=>set("preferred_exercises",e.target.value)} placeholder="And anything you strongly dislike…"/></Field>
+        <Field label="Current training days per week"><input type="number" min="0" max="7" value={form.current_training_days} onChange={e=>set("current_training_days",e.target.value)}/></Field>
+        <Field label="Desired training days per week"><input type="number" min="0" max="7" value={form.desired_training_days} onChange={e=>set("desired_training_days",e.target.value)}/></Field>
+        <Field label="Days available to train" required wide><div className="paid-intake-days">{days.map(day=><label key={day}><input type="checkbox" checked={form.available_training_days.includes(day)} onChange={()=>toggleDay(day)}/>{day}</label>)}</div></Field>
+      </div></section>
+      <section className="paid-intake-section"><p className="eyebrow">03 / WHAT YOU WANT TO DO</p><h3>GOALS & DIRECTION</h3><div className="paid-intake-grid">
+        <Field label="Strength and performance goals" wide><textarea rows="3" value={form.performance_goals} onChange={e=>set("performance_goals",e.target.value)} placeholder="Strength, endurance, mobility, performance…"/></Field>
+        <Field label="Competition or event goals" wide><textarea rows="2" value={form.competition_goals} onChange={e=>set("competition_goals",e.target.value)}/></Field>
+        <Field label="Skills you want to develop" wide><textarea rows="2" value={form.skill_goals} onChange={e=>set("skill_goals",e.target.value)}/></Field>
+        <Field label="Optional target weight"><input type="number" min="0" step="0.1" value={form.target_weight} onChange={e=>set("target_weight",e.target.value)}/></Field>
+        <Field label="Weight unit"><select value={form.target_weight_unit||"lb"} onChange={e=>set("target_weight_unit",e.target.value)}><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></Field>
+        <Field label="Optional target body-fat percentage"><input type="number" min="0" max="100" step="0.1" value={form.target_body_fat_percent} onChange={e=>set("target_body_fat_percent",e.target.value)}/></Field>
+      </div></section>
+      <section className="paid-intake-section"><p className="eyebrow">04 / TRAIN SAFELY</p><h3>BODY, INJURIES & LIMITATIONS</h3><p className="paid-intake-hint">Share anything your trainer should know to plan safely. This is coaching context, not a medical diagnosis or substitute for medical advice.</p><div className="paid-intake-grid">
+        <Field label="Injury history" required wide><textarea rows="3" value={form.injury_history} onChange={e=>set("injury_history",e.target.value)} required placeholder="Past injuries, surgeries, or recurring issues. Enter None if not applicable."/></Field>
+        <Field label="Current injuries or pain" required wide><textarea rows="3" value={form.current_injuries} onChange={e=>set("current_injuries",e.target.value)} required placeholder="Current pain, symptoms, or areas that need care. Enter None if not applicable."/></Field>
+        <Field label="Physical limitations" required wide><textarea rows="2" value={form.physical_limitations} onChange={e=>set("physical_limitations",e.target.value)} required/></Field>
+        <Field label="Movement restrictions" required wide><textarea rows="2" value={form.movement_restrictions} onChange={e=>set("movement_restrictions",e.target.value)} required/></Field>
+        <Field label="Movements or situations that cause discomfort" wide><textarea rows="2" value={form.discomfort_triggers} onChange={e=>set("discomfort_triggers",e.target.value)}/></Field>
+        <Field label="Medical considerations relevant to exercise" required wide><textarea rows="3" value={form.medical_considerations} onChange={e=>set("medical_considerations",e.target.value)} required placeholder="Relevant considerations, clinician guidance, or None if not applicable."/></Field>
+      </div></section>
+      <section className="paid-intake-section"><p className="eyebrow">05 / STARTING METRICS</p><h3>MEASUREMENTS & BODY COMPOSITION</h3><p className="paid-intake-hint">Optional. You can leave any measurement blank. Weight, body-fat percentage, and measurements are tracked separately.</p><div className="paid-intake-grid">
+        {["bust","under_bust","waist","hips","thigh","bicep","neck","calf"].map(key=><Field key={key} label={key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase())+" (inches)"}><input type="number" min="0" step="0.1" value={form.measurements?.[key]??""} onChange={e=>setNested("measurements",key,e.target.value===""?"":Number(e.target.value))}/></Field>)}
+        <Field label="Body-fat percentage"><input type="number" min="0" max="100" step="0.1" value={form.body_composition?.body_fat_percent??""} onChange={e=>setNested("body_composition","body_fat_percent",e.target.value===""?"":Number(e.target.value))}/></Field>
+        <Field label="DEXA or body-composition notes" wide><textarea rows="2" value={form.body_composition?.notes??""} onChange={e=>setNested("body_composition","notes",e.target.value)} placeholder="Optional notes about a recent scan or assessment…"/></Field>
+      </div></section>
+      <section className="paid-intake-section"><p className="eyebrow">06 / HOW WE COACH</p><h3>COACHING PREFERENCES</h3><div className="paid-intake-grid">
+        <Field label="Equipment and gym access" required wide><textarea rows="2" value={form.equipment_and_gym_access} onChange={e=>set("equipment_and_gym_access",e.target.value)} required placeholder="Home equipment, gym membership, available equipment…"/></Field>
+        <Field label="Coaching availability" required wide><textarea rows="2" value={form.coaching_availability} onChange={e=>set("coaching_availability",e.target.value)} required placeholder="Best days and times for check-ins or communication…"/></Field>
+        <Field label="Communication preferences" required><select value={form.communication_preferences} onChange={e=>set("communication_preferences",e.target.value)} required><option value="">Select</option><option>In-app messages</option><option>Email</option><option>Either is fine</option><option>Discuss with my trainer</option></select></Field>
+        <Field label="What motivates you?" required wide><textarea rows="2" value={form.motivation} onChange={e=>set("motivation",e.target.value)} required/></Field>
+        <Field label="Accountability preferences" required wide><textarea rows="2" value={form.accountability_preferences} onChange={e=>set("accountability_preferences",e.target.value)} required placeholder="What kind of support helps you stay consistent?"/></Field>
+      </div></section>
+      <section className="paid-intake-section"><p className="eyebrow">07 / FINAL DETAILS</p><h3>ANYTHING ELSE?</h3><Field label="Private notes for your coaching team" wide><textarea rows="5" value={form.additional_notes} onChange={e=>set("additional_notes",e.target.value)} placeholder="Anything else you want your trainer to understand about you, your goals, or your circumstances?"/></Field>
+        <label className="paid-intake-safety"><input type="checkbox" checked={form.safety_review_acknowledged} onChange={e=>set("safety_review_acknowledged",e.target.checked)}/><span><strong>Safety acknowledgement *</strong><br/>I have provided accurate information to the best of my knowledge. I understand I should consult an appropriate healthcare professional about medical concerns or exercise restrictions, and I will tell my trainer if my health or limitations change.</span></label>
+      </section>
+      {error&&<p className="form-error">{error}</p>}{notice&&<p className="form-success">{notice}</p>}
+      <div className="paid-intake-actions"><button type="button" className="button-outline" onClick={()=>save(null,false)} disabled={saving}>{saving?<LoaderCircle className="spin" size={16}/>:<Save size={16}/>} Save draft</button><button type="submit" className="button-primary" disabled={saving}>{saving?<LoaderCircle className="spin" size={16}/>:<CheckCircle2 size={16}/>} {submitted?"Update & resubmit intake":"Submit coaching intake"} <ArrowUpRight size={16}/></button></div>
+    </form>
+  </section>;
+}
