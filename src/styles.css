@@ -697,3 +697,9 @@ body{font-family:Barlow,sans-serif}
 .receipt-metric-data span{display:grid;gap:3px;padding:7px;background:#242128;font-size:10px;color:#e7e1e8}
 .receipt-metric-data b{font:8px 'DM Mono';color:#aaa5ae}
 @media(max-width:620px){.receipt-metric-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt-metric-chart-meta{font-size:7px}}
+
+.receipt-weight-conversion{grid-column:1/-1;margin:0;padding:8px 10px;background:#211e25;border-left:2px solid var(--member-accent);font:9px 'DM Mono';letter-spacing:.5px;color:#d8d1dc}
+.receipt-weight-unit-toggle{display:flex;gap:3px;margin-left:auto}
+.receipt-weight-unit-toggle button{padding:5px 8px;background:#242128;border:1px solid #49434d;color:#bdb9c0;font:9px 'DM Mono';cursor:pointer}
+.receipt-weight-unit-toggle button.active{background:var(--member-accent);border-color:var(--member-accent);color:#17151a}
+@media(max-width:620px){.receipt-metric-chart-heading{flex-wrap:wrap}.receipt-weight-unit-toggle{margin-left:0}}
