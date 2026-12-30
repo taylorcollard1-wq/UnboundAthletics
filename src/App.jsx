@@ -540,7 +540,7 @@ export default function App() {
           </div>
         </div>
         <aside className="hero-side"><div className="side-index">01 / 04</div><div className="side-line"/><p>STRENGTH<br/>ISN'T ONE<br/>SHAPE.</p><span className="side-coordinate">EST. TO MOVE YOU FORWARD</span></aside>
-        <div className="hero-bottom"><span>UNBOUND ATHLETICS®</span><span>TRAIN FOR YOURSELF — NOT THE MIRROR</span><span>SCROLL TO EXPLORE ↓</span></div>
+        <div className="hero-bottom"><span>UNBOUND ATHLETICS®</span><span>TRAIN FOR YOURSELF. NOT THE MIRROR.</span><span>SCROLL TO EXPLORE ↓</span></div>
       </section>
 
       <section className="manifesto section" id="the-approach">
