@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Unbound Athletics",
+  "short_name": "Unbound",
+  "description": "Build the life that supports the goals.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": [
+    { "src": "/icon.svg?v=3", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
