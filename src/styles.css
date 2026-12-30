@@ -432,6 +432,7 @@ body{font-family:Barlow,sans-serif}
 .membership-table tfoot th,.membership-table tfoot td{vertical-align:bottom;background:#211a20;border-top:1px solid #59404a;padding:16px 12px}
 .membership-table tfoot th{color:#d7a0ac;font:10px 'DM Mono';letter-spacing:.7px}
 .membership-table tfoot td{min-width:145px}
+.membership-free-signup{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:12px auto 0;padding:9px 10px;border:1px solid #c75b72;background:transparent;color:#e7a0ad;font:700 9px 'DM Mono';letter-spacing:.55px;cursor:pointer}.membership-free-signup:hover{background:#c75b72;color:#111014}.membership-free-signup:disabled{opacity:.6;cursor:wait}
 .membership-tier-cta{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;padding:10px 11px;border:1px solid #c75b72;background:#c75b72;color:#111014;font:700 10px 'DM Mono';letter-spacing:.35px;line-height:1.35;text-align:center;cursor:pointer;box-shadow:4px 4px 0 #6f3443;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
 .membership-tier-cta:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #6f3443;filter:brightness(1.12)}
 .membership-tier-cta:disabled{opacity:.65;cursor:wait}
