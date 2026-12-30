@@ -1,59 +1,68 @@
 # Unbound Athletics
 
-A capability-led coaching platform for members and trainers. The product should help people discover what their bodies can do—not tell them what their bodies should look like.
+A capability-led coaching platform for members and trainers. The product helps people discover what their bodies can do—not tell them what their bodies should look like.
 
 ## Product direction
 
-Professional and athletic, with a restrained early-2000s alternative-rock influence: dark surfaces, industrial typography, muted neutrals, and a sharp acid accent. Keep the tone direct and human. Avoid cheesy fitness slogans and body-shaming transformation language.
+Professional and athletic, with a restrained early-2000s alternative-rock influence: dark surfaces, industrial typography, expressive brand accents, and readable supporting type. Keep the tone direct and human. Avoid cheesy fitness slogans and body-shaming transformation language.
 
-## What is in this repository today
+## Current GitHub frontend
 
-The GitHub Vite application currently includes:
+The GitHub Pages application currently contains:
 
-- Public-facing brand landing page and responsive styling
-- Supabase email/password signup, sign-in, session persistence/refresh, and sign-out
-- Free-member starting profile intake (age, gender, weight/unit, height, and goals)
-- Authenticated reads/writes through Supabase RPCs for member access and intake
+- Public landing page, membership comparison, and FAQ.
+- Supabase email/password authentication, session handling, and free-member intake.
+- Member workspace with dashboard, rituals, workout logging, food and hydration logs, progress, receipts, trainer requests, messaging, resources, recipes, support and reviews, profile, and membership views.
+- Trainer workspace with prospect/client workflows and coaching tools.
+- Responsive styling, install guidance, and optional passkey support where supported by the connected auth/browser stack.
 
-The connected Supabase project has a broader backend foundation for trainer/prospect workflows, paid coaching intake, workout programming and per-set history, progress entries, private member uploads, and member resources. Those backend capabilities are not all wired into this GitHub frontend yet.
+The presence of a screen or component does not, by itself, prove that every workflow is correctly configured in production. Use the release verification plan below to distinguish implemented UI from tested behavior.
 
-**Important:** this repository is not currently a complete mirror of the separate Floot project. Reconcile the complete source before migrating screens; do not assume the two codebases are synchronized.
+## Backend and security
+
+The connected Supabase project contains authenticated RPCs and RLS policies for member access, intake, trainer prospect activity and assignment requests, workout programming/history, progress, and private member uploads. Treat backend authorization—not client-side display logic—as the security boundary.
+
+- Never put a service-role key or secret API key in browser code or any `VITE_` variable.
+- Paid entitlements must come from trusted billing events or an authorized administrative workflow, never from a client-submitted success flag.
+- Keep progress photos and DEXA reports in private storage and issue signed URLs only after authorization.
+- Verify member, assigned-trainer, unassigned-trainer, and master-trainer access separately.
+
+## Source-of-truth and deployment
+
+The GitHub Pages application and the separate Floot project are distinct codebases and deployment targets. They are not automatically synchronized. Confirm which target is being changed before implementing features, and reconcile complete source files rather than copying partial excerpts between projects.
+
+The GitHub Actions CI workflow runs automated tests and a production build. A green build proves that the code compiles and the configured tests pass; it does not prove that production integrations, payment webhooks, email delivery, permissions, or every member journey work end to end.
 
 ## Run locally
 
 1. Copy `.env.example` to `.env` and add the Supabase project URL and browser-safe publishable key.
 2. Install dependencies and start the development server:
 
-```bash
+```sh
 npm install
 npm run dev
 ```
 
-Build the production bundle locally:
+Build and test:
 
-```bash
+```sh
+npm test
 npm run build
 ```
 
-The Supabase publishable key is intended for browser use. Never place a service-role key or secret key in frontend code or any variable prefixed with `VITE_`.
-
 ## Project documentation
 
-Start with the [documentation index](docs/README.md). It links the onboarding requirements, trainer dashboard checklist, backend audits, workout RPC contract, and frontend integration readiness notes.
+Start with the [documentation index](docs/README.md). It links onboarding requirements, trainer workflow audits, backend contracts, and the release verification plan.
 
-## Implementation priorities
+## Release readiness
 
-1. Reconcile the complete frontend source and establish a stable application structure.
-2. Build role-aware trainer workspace, shared prospect list, contact history, and assignment workflows.
-3. Build the multi-day workout builder and member workout logging/history against the versioned RPC contract.
-4. Wire progress tracking and private photo/DEXA uploads with entitlement-checked access.
-5. Build the resource and recipe library, including written recipes and video access.
-6. Integrate paid subscriptions only after selecting a provider and implementing verified webhooks.
-7. Add automated authorization, integration, accessibility, and end-to-end tests.
-8. Complete production hosting, domain, monitoring, and operational readiness.
+Do not treat a successful deployment as a production-readiness sign-off. The remaining release gates include:
 
-See [Security Policy](SECURITY.md) for security requirements and responsible reporting. GitHub Actions runs a frontend production build on pushes and pull requests to `main`.
+1. Reproducible dependency installation with a committed lockfile and `npm ci`.
+2. Runtime tests with separate member, assigned-trainer, unassigned-trainer, and master-trainer accounts.
+3. Private storage authorization and signed URL expiry tests.
+4. End-to-end signup, email confirmation, password recovery, billing lifecycle, webhook signature, and entitlement tests.
+5. Mobile, keyboard, screen-reader, error-state, and cross-browser acceptance checks.
+6. Monitoring, backups, support ownership, and a final privacy/security review.
 
-## Release status
-
-This is an active prototype, not a production-ready coaching platform. Database foundations and implementation specifications exist, but role-isolation tests, full trainer/member frontend workflows, billing, and end-to-end release checks remain outstanding. No production deployment is implied.
+See [Release Verification Plan](docs/release-verification-plan.md) for observable pass/fail criteria.
