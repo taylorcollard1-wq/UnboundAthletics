@@ -331,11 +331,11 @@ export default function App() {
     setMessage("");
     if (user && canAccessTrainer) openTrainerWorkspace();
     else if (user) openMemberWorkspace();
-    else { window.history.pushState({ ubaAuthModal: true }, "", window.location.href); setAuthMode("signup"); setModal("auth"); }
+    else { window.history.pushState({ ubaAuthModal: true, ubaAuthMode: "login" }, "", window.location.pathname + window.location.search + "#login"); setAuthMode("signup"); setModal("auth"); }
   };
 
   const openMembership = () => {
-    window.history.pushState({ ubaPublicMembership: true }, "", window.location.href);
+    window.history.pushState({ ubaPublicMembership: true }, "", window.location.pathname + window.location.search + "#membership");
     setError("");
     setMessage("");
     setShowTrainer(false);
@@ -355,14 +355,25 @@ export default function App() {
   };
 
   useEffect(() => {
-    const restoreLandingNavigation = (event) => {
-      if (!event.state?.ubaAuthModal) setModal("");
-      if (!event.state?.ubaMemberEntry && !event.state?.ubaMemberSpace) setShowMember(false);
-      if (!event.state?.ubaPublicMembership) setShowMembership(false);
-      if (!event.state?.ubaTrainerWorkspace) setShowTrainer(false);
+    const restoreLandingNavigation = () => {
+      const hash = window.location.hash.toLowerCase();
+      const state = window.history.state || {};
+      if (hash === "#login" || hash === "#signup") {
+        setAuthMode(hash === "#login" ? "login" : "signup");
+        setModal("auth");
+      } else {
+        setModal("");
+      }
+      setShowMembership(hash === "#membership");
+      if (!state.ubaMemberEntry && !state.ubaMemberSpace) setShowMember(false);
+      if (!state.ubaTrainerWorkspace) setShowTrainer(false);
     };
     window.addEventListener("popstate", restoreLandingNavigation);
-    return () => window.removeEventListener("popstate", restoreLandingNavigation);
+    window.addEventListener("hashchange", restoreLandingNavigation);
+    return () => {
+      window.removeEventListener("popstate", restoreLandingNavigation);
+      window.removeEventListener("hashchange", restoreLandingNavigation);
+    };
   }, []);
 
   async function submitAuth(event) {
