@@ -128,6 +128,10 @@ export default function App() {
       if (signedInUser) setAuthRouting(true);
       setUser(signedInUser);
       if (!signedInUser) setAuthRouting(false);
+    }).catch((sessionFailure) => {
+      if (!alive) return;
+      setError(sessionFailure?.message || "We couldn't restore your sign-in session. Please refresh and try again.");
+      setAuthRouting(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
@@ -180,19 +184,24 @@ export default function App() {
     if (!user || canAccessTrainer) return;
     let alive = true;
     const refreshMemberAccess = async () => {
-      const [accessResult, intakeResult] = await Promise.all([
-        supabase.rpc("get_my_member_access_details"),
-        supabase.rpc("get_my_member_intake")
-      ]);
-      if (!alive) return;
-      if (accessResult.error) setError(accessResult.error.message);
-      else { setMembership(accessResult.data?.[0] ?? null); setMessagingConsent(Boolean(accessResult.data?.[0]?.messaging_consent)); }
-      if (intakeResult.error) setError(intakeResult.error.message);
-      else if (intakeResult.data?.[0]) {
-        setIntake({ ...emptyIntake, ...intakeResult.data[0] });
-        setHasIntake(true);
-      } else {
-        setHasIntake(false);
+      try {
+        const [accessResult, intakeResult] = await Promise.all([
+          supabase.rpc("get_my_member_access_details"),
+          supabase.rpc("get_my_member_intake")
+        ]);
+        if (!alive) return;
+        if (accessResult.error) throw accessResult.error;
+        if (intakeResult.error) throw intakeResult.error;
+        setMembership(accessResult.data?.[0] ?? null);
+        setMessagingConsent(Boolean(accessResult.data?.[0]?.messaging_consent));
+        if (intakeResult.data?.[0]) {
+          setIntake({ ...emptyIntake, ...intakeResult.data[0] });
+          setHasIntake(true);
+        } else {
+          setHasIntake(false);
+        }
+      } catch (refreshFailure) {
+        if (alive) setError(refreshFailure?.message || "We couldn't refresh your member details. Please try again.");
       }
     };
     const refreshWhenVisible = () => { if (document.visibilityState === "visible") refreshMemberAccess(); };
@@ -264,10 +273,14 @@ export default function App() {
 
   async function updateMessagingConsent(nextValue) {
     setBusy(true); setError("");
-    const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: nextValue });
-    if (consentError) setError(consentError.message);
-    else { setMessagingConsent(nextValue); setMembership(current => current ? { ...current, messaging_consent: nextValue } : current); }
-    setBusy(false);
+    try {
+      const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: nextValue });
+      if (consentError) throw consentError;
+      setMessagingConsent(nextValue);
+      setMembership(current => current ? { ...current, messaging_consent: nextValue } : current);
+    } catch (consentFailure) {
+      setError(consentFailure?.message || "We couldn't update your contact preference. Please try again.");
+    } finally { setBusy(false); }
   }
 
   async function saveIntake(event) {
@@ -320,10 +333,13 @@ export default function App() {
 
   async function signOut() {
     setBusy(true); setError("");
-    const { error: signOutError } = await supabase.auth.signOut();
-    setBusy(false);
-    if (signOutError) setError(signOutError.message);
-    else { setModal(""); setMessage("You have signed out."); }
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+      setModal(""); setMessage("You have signed out.");
+    } catch (signOutFailure) {
+      setError(signOutFailure?.message || "We couldn't sign you out. Please try again.");
+    } finally { setBusy(false); }
   }
 
   return (
