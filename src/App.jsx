@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
+import MemberDashboard from "./components/MemberDashboard.jsx";
 import MemberTrainingArchive from "./components/MemberTrainingArchive.jsx";
 import MemberResourcePanel from "./components/MemberResourcePanel.jsx";
 import MemberProgressPanel from "./components/MemberProgressPanel.jsx";
@@ -46,7 +47,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
       <nav aria-label="Member pages">{tabs.map(([id,label,Icon])=><button key={id} className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>setMemberTab(id)}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
       <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
-        {memberTab==="home"&&<div className="member-home-page"><div className="member-welcome"><p className="eyebrow">THIS IS YOUR SPACE</p><h3>GOOD TO HAVE<br/><em>YOU HERE, {firstName.toUpperCase()}.</em></h3><p>Your training, progress, coaching conversations, and resources each have their own space. Start wherever you need today.</p></div><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
+        {memberTab==="home"&&<div className="member-home-page"><MemberDashboard name={firstName} isPaid={isPaidMember} onNavigate={setMemberTab}/><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
         {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="membership"&&<MembershipOptions membership={membership} busy={busy} error={error} message={message} onCheckout={onCheckout} onManageBilling={onManageBilling} onRequestUpgrade={()=>setMemberTab("trainers")}/>}
         {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel isPaid={isPaidMember} isUnleashed={planCode==="unleashed"||planCode==="elite"}/>{isPaidMember&&<MemberCheckinsPanel/>}</>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
