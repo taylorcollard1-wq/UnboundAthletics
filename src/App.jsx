@@ -100,6 +100,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showTrainer, setShowTrainer] = useState(false);
   const [canAccessTrainer, setCanAccessTrainer] = useState(false);
+  const [authRouting, setAuthRouting] = useState(false);
   const [showMember, setShowMember] = useState(false);
   const [showMembership, setShowMembership] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
@@ -122,15 +123,17 @@ export default function App() {
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
       const signedInUser = data.session?.user ?? null;
+      if (signedInUser) setAuthRouting(true);
       setUser(signedInUser);
-      if (signedInUser) {
-        setShowMember(true);
-        setMemberTab("home");
-      }
+      if (!signedInUser) setAuthRouting(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user) setAuthRouting(true);
       if (!session?.user) {
+        setAuthRouting(false);
+        setShowTrainer(false);
+        setShowMember(false);
         setMembership(null);
         setHasIntake(false);
         setIntake(emptyIntake);
@@ -145,11 +148,16 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     setCanAccessTrainer(false);
-    if (!user) return () => { alive = false; };
+    if (!user) { setAuthRouting(false); return () => { alive = false; }; }
+    setAuthRouting(true);
     supabase.rpc("get_my_app_roles").then(({data,error:roleError}) => {
       if (!alive) return;
-      if (roleError) { setCanAccessTrainer(false); return; }
-      setCanAccessTrainer((data || []).some(row => ["trainer","master_trainer"].includes(row.role)));
+      const isTrainer = !roleError && (data || []).some(row => ["trainer","master_trainer"].includes(row.role));
+      setCanAccessTrainer(isTrainer);
+      setShowTrainer(isTrainer);
+      setShowMember(!isTrainer);
+      setShowMembership(false);
+      setAuthRouting(false);
     });
     return () => { alive = false; };
   }, [user]);
@@ -226,9 +234,9 @@ export default function App() {
           password: auth.password
         });
         if (signInError) throw signInError;
+        setAuthRouting(true);
         setUser(data.user);
         setModal("");
-        setShowMember(true);
         setMemberTab("home");
         setMessage("You are signed in.");
       }
@@ -319,7 +327,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {showTrainer ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} /> : !showMembership ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} /> : !showMembership ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
