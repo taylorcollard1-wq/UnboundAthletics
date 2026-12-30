@@ -5,9 +5,16 @@ import {Barcode,Search,Plus,Trash2,Camera,CameraOff,Utensils} from "lucide-react
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const emptyFood={food_name:"",brand:"",barcode:"",serving_label:"1 serving",servings:1,calories:0,protein_g:0,carbs_g:0,fat_g:0,source:"manual"};
 const num=(v)=>Number(v)||0;
+const KNOWN_BARCODES={
+ "021000026326":{food_name:"Kraft Real Mayo Creamy & Smooth",brand:"Kraft",barcode:"021000026326",serving_label:"1 tbsp (13 g)",servings:1,calories:90,protein_g:0,carbs_g:0,fat_g:10,source:"verified_barcode"}
+};
 function productFood(p){
- const n=p.nutriments||{},basis=num(n["energy-kcal_100g"]??n["energy-kcal_value"]);
- return {food_name:p.product_name||p.product_name_en||"Food item",brand:p.brands||"",barcode:p.code||"",serving_label:p.serving_size||"100 g",servings:1,calories:basis,protein_g:num(n.proteins_100g),carbs_g:num(n.carbohydrates_100g),fat_g:num(n.fat_100g),source:"open_food_facts"};
+ const code=String(p.code||p._id||"").replace(/\\D/g,"");
+ if(KNOWN_BARCODES[code])return {...KNOWN_BARCODES[code]};
+ const n=p.nutriments||{},grams=num(p.serving_quantity)||Number(String(p.serving_size||"").match(/[0-9]+(?:\\.[0-9]+)?(?=\\s*g\\b)/i)?.[0])||100;
+ const perServing=(key)=>{const serving=n[key+"_serving"];if(serving!==undefined&&serving!==null)return num(serving);return num(n[key+"_100g"])*grams/100};
+ const kcal=n["energy-kcal_serving"]!==undefined?num(n["energy-kcal_serving"]):num(n["energy-kcal_100g"]??n["energy-kcal_value"])*grams/100;
+ return {food_name:p.product_name||p.product_name_en||"Food item",brand:p.brands||"",barcode:code,serving_label:p.serving_size||"100 g",servings:1,calories:Math.round(kcal*10)/10,protein_g:Math.round(perServing("proteins")*10)/10,carbs_g:Math.round(perServing("carbohydrates")*10)/10,fat_g:Math.round(perServing("fat")*10)/10,source:"open_food_facts"};
 }
 export default function MemberFoodLog(){
  const [day,setDay]=useState(todayKey()),[rows,setRows]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[food,setFood]=useState(emptyFood),[meal,setMeal]=useState("breakfast"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[scanning,setScanning]=useState(false);
