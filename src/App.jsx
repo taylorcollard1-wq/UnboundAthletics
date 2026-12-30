@@ -331,7 +331,7 @@ export default function App() {
     setMessage("");
     if (user && canAccessTrainer) openTrainerWorkspace();
     else if (user) openMemberWorkspace();
-    else { window.history.pushState({ ubaAuthModal: true, ubaAuthMode: "login" }, "", window.location.pathname + window.location.search + "#login"); setAuthMode("signup"); setModal("auth"); }
+    else { window.history.pushState({ ubaAuthModal: true, ubaAuthMode: "signup" }, "", window.location.pathname + window.location.search + "#signup"); setAuthMode("signup"); setModal("auth"); }
   };
 
   const openMembership = () => {
@@ -347,7 +347,7 @@ export default function App() {
   };
 
   const openLogin = () => {
-    window.history.pushState({ ubaAuthModal: true }, "", window.location.href);
+    window.history.pushState({ ubaAuthModal: true, ubaAuthMode: "login" }, "", window.location.pathname + window.location.search + "#login");
     setError("");
     setMessage("");
     setAuthMode("login");
