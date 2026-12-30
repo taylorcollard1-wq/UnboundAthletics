@@ -317,12 +317,21 @@ export default function App() {
     return () => window.removeEventListener("popstate", restoreTrainerEntry);
   }, []);
 
+  const openMemberWorkspace = () => {
+    window.history.pushState({ ubaMemberEntry: true, ubaMemberSpace: true, ubaMemberTab: "home" }, "", window.location.href);
+    setShowMember(true);
+    setShowTrainer(false);
+    setShowMembership(false);
+    setMemberTab("home");
+    setMenuOpen(false);
+  };
+
   const openJoin = () => {
     setError("");
     setMessage("");
     if (user && canAccessTrainer) openTrainerWorkspace();
-    else if (user) { setShowMember(true); setMemberTab("home"); }
-    else { setAuthMode("signup"); setModal("auth"); }
+    else if (user) openMemberWorkspace();
+    else { window.history.pushState({ ubaAuthModal: true }, "", window.location.href); setAuthMode("signup"); setModal("auth"); }
   };
 
   const openMembership = () => {
@@ -338,11 +347,23 @@ export default function App() {
   };
 
   const openLogin = () => {
+    window.history.pushState({ ubaAuthModal: true }, "", window.location.href);
     setError("");
     setMessage("");
     setAuthMode("login");
     setModal("auth");
   };
+
+  useEffect(() => {
+    const restoreLandingNavigation = (event) => {
+      if (!event.state?.ubaAuthModal) setModal("");
+      if (!event.state?.ubaMemberEntry && !event.state?.ubaMemberSpace) setShowMember(false);
+      if (!event.state?.ubaPublicMembership) setShowMembership(false);
+      if (!event.state?.ubaTrainerWorkspace) setShowTrainer(false);
+    };
+    window.addEventListener("popstate", restoreLandingNavigation);
+    return () => window.removeEventListener("popstate", restoreLandingNavigation);
+  }, []);
 
   async function submitAuth(event) {
     event.preventDefault();
@@ -466,7 +487,7 @@ export default function App() {
           {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else {setShowMembership(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(false); setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
-            ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else { setShowMember(true); setMemberTab("home"); } setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
+            ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
             : <div className="nav-auth-actions"><button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button><button className="nav-signup" onClick={() => { openJoin(); setMenuOpen(false); }}>Sign up <ArrowUpRight size={15}/></button></div>}
         </nav>
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
@@ -512,7 +533,7 @@ export default function App() {
 
       </> : null}
 
-      {showMembership && <section className="membership section" id="membership"><MembershipOptions membership={user?membership:null} busy={busy} error={error} message={message} onCheckout={code=>user?startCheckout(code):openJoin()} onManageBilling={openBillingPortal} onRequestUpgrade={openJoin} onFreeSignup={openJoin}/><button className="button-outline" onClick={()=>setShowMembership(false)}>Back to site <ArrowUpRight size={15}/></button></section>}
+      {showMembership && <section className="membership section" id="membership"><MembershipOptions membership={user?membership:null} busy={busy} error={error} message={message} onCheckout={code=>user?startCheckout(code):openJoin()} onManageBilling={openBillingPortal} onRequestUpgrade={openJoin} onFreeSignup={openJoin}/><button className="button-outline" onClick={()=>window.history.back()}>Back to site <ArrowUpRight size={15}/></button></section>}
 
       {!showMembership && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer></>}
