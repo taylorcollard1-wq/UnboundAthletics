@@ -585,3 +585,18 @@ body{font-family:Barlow,sans-serif}
 .membership-scroll-cue{border-color:#665b7b;background:#211d29;color:#d8c8ff}
 .membership-scroll-arrow span{color:#d8c8ff}
 @media(max-width:760px){.membership-table-wrap{scrollbar-color:#d8c8ff #211d29}}
+
+.faq-page{max-width:920px;margin:0 auto;padding-top:38px;padding-bottom:70px}
+.faq-page-head{max-width:700px;margin:30px 0 42px}
+.faq-page-head h1{margin:10px 0 14px;font:800 clamp(58px,10vw,104px)/.9 'Barlow Condensed';letter-spacing:-2px;color:#eee}
+.faq-page-head h1 em,.faq-page-cta h2 em{color:var(--acid);font-style:normal}
+.faq-page-head>p:last-child{max-width:560px;color:#aaa;font-size:15px;line-height:1.7}
+.faq-list{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;border-top:1px solid #443d49}
+.faq-list article{padding:23px 0 25px;border-bottom:1px solid #443d49}
+.faq-list article .eyebrow{margin:0 0 12px;color:var(--acid);font:9px 'DM Mono';letter-spacing:1px}
+.faq-list article h2{margin:0 0 10px;color:#eee;font:700 23px/1.1 'Barlow Condensed'}
+.faq-list article p:not(.eyebrow){margin:0;color:#aaa;font-size:13px;line-height:1.7}
+.faq-page-cta{margin-top:46px;padding:28px;border:1px solid #514960;background:#1b1822}
+.faq-page-cta h2{margin:10px 0 20px;color:#eee;font:800 clamp(32px,5vw,48px)/.95 'Barlow Condensed'}
+.faq-page-cta .button-outline{margin-left:12px}
+@media(max-width:760px){.faq-page{padding-top:24px}.faq-page-head{margin:22px 0 30px}.faq-list{grid-template-columns:1fr}.faq-list article{padding:20px 0}.faq-page-cta{padding:20px}.faq-page-cta .button-outline{margin:12px 0 0}}
