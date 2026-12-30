@@ -36,7 +36,7 @@ select cron.schedule(
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'ritual_publishable_key'),
-        'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'ritual_cron_token')
+        'x-ritual-cron-token', (select decrypted_secret from vault.decrypted_secrets where name = 'ritual_cron_token')
       ),
       body := '{}'::jsonb,
       timeout_milliseconds := 10000
