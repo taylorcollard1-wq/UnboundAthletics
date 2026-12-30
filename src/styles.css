@@ -663,3 +663,12 @@ body{font-family:Barlow,sans-serif}
 .receipt-compare-images figcaption{font:8px 'DM Mono';color:#a5a79c;margin-top:8px;text-align:center}
 .receipt-report-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #39363a;color:#ccc;font-size:11px}
 @media(max-width:620px){.receipt-section{padding:15px}.receipt-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt-compare-images{gap:6px}.receipt-compare-images img{height:220px}.receipt-compare-heading{align-items:flex-start;flex-direction:column}.receipt-report-row{align-items:flex-start;flex-direction:column}}
+
+
+/* Trainer-side Receipts review */
+.trainer-receipt-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.trainer-receipt-photo-pair figure{margin:0;min-width:0}
+.trainer-receipt-photo-pair img,.trainer-receipt-single-photo{display:block;width:100%;height:clamp(180px,25vw,320px);object-fit:contain;background:#09090b;border:1px solid #39363a}
+.trainer-receipt-photo-pair figcaption{font:8px 'DM Mono';color:#a5a79c;text-align:center;margin-top:7px}
+.trainer-receipt-single-photo{max-width:320px;margin-top:10px}
+@media(max-width:560px){.trainer-receipt-photo-pair{gap:6px}.trainer-receipt-photo-pair img{height:190px}}
