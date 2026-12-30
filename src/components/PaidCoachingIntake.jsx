@@ -14,15 +14,17 @@ const blank = {
   measurements: {}, body_composition: {}, safety_review_acknowledged: false
 };
 const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-const Field = ({label,children,required=false,wide=false,help}) => <label className={wide?"paid-intake-field paid-intake-wide":"paid-intake-field"}><span>{label}{required?" *":""}</span>{children}{help&&<small>{help}</small>}</label>;
+const Field = ({label,children,required=false,wide=false,help}) => <div className={wide?"paid-intake-field paid-intake-wide":"paid-intake-field"}><label>{label}{required?" *":""}</label>{children}{help&&<small>{help}</small>}</div>;
 
-export default function PaidCoachingIntake({onComplete}) {
+export default function PaidCoachingIntake({userId,onComplete}) {
   const [form,setForm] = useState(blank);
   const [busy,setBusy] = useState(true);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
   const [submitted,setSubmitted] = useState(false);
+  const [uploading,setUploading] = useState(false);
+  const [uploadNotice,setUploadNotice] = useState("");
   useEffect(()=> {
     let alive=true;
     (async()=>{
@@ -44,6 +46,26 @@ export default function PaidCoachingIntake({onComplete}) {
   const set=(key,value)=>setForm(current=>({...current,[key]:value}));
   const setNested=(group,key,value)=>setForm(current=>({...current,[group]:{...(current[group]||{}),[key]:value}}));
   const toggleDay=day=>set("available_training_days",form.available_training_days.includes(day)?form.available_training_days.filter(x=>x!==day):[...form.available_training_days,day]);
+  async function uploadFiles(files,kind) {
+    const selected=Array.from(files||[]);
+    if(!selected.length) return;
+    setUploading(true);setError("");setUploadNotice("");
+    try {
+      const paths=[];
+      for(const file of selected) {
+        if(file.size>25*1024*1024) throw new Error(file.name+" is larger than the 25 MB upload limit.");
+        const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"");
+        const path=userId+"/intake/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safeName;
+        const {error:uploadError}=await supabase.storage.from("member-coaching-files").upload(path,file,{upsert:false,contentType:file.type});
+        if(uploadError) throw uploadError;
+        paths.push(path);
+      }
+      if(kind==="dexa") set("dexa_storage_path",paths[0]);
+      else set("progress_photo_paths",[...(form.progress_photo_paths||[]),...paths]);
+      setUploadNotice(kind==="dexa"?"DEXA/body-composition file uploaded privately.":"Progress photo(s) uploaded privately.");
+    } catch(e) { setError(e.message||"The private upload failed. Please try again."); }
+    finally { setUploading(false); }
+  }
   async function save(event,submit) {
     event?.preventDefault();
     setSaving(true);setError("");setNotice("");
@@ -116,6 +138,8 @@ export default function PaidCoachingIntake({onComplete}) {
         {["bust","under_bust","waist","hips","thigh","bicep","neck","calf"].map(key=><Field key={key} label={key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase())+" (inches)"}><input type="number" min="0" step="0.1" value={form.measurements?.[key]??""} onChange={e=>setNested("measurements",key,e.target.value===""?"":Number(e.target.value))}/></Field>)}
         <Field label="Body-fat percentage"><input type="number" min="0" max="100" step="0.1" value={form.body_composition?.body_fat_percent??""} onChange={e=>setNested("body_composition","body_fat_percent",e.target.value===""?"":Number(e.target.value))}/></Field>
         <Field label="DEXA or body-composition notes" wide><textarea rows="2" value={form.body_composition?.notes??""} onChange={e=>setNested("body_composition","notes",e.target.value)} placeholder="Optional notes about a recent scan or assessment…"/></Field>
+        <Field label="Optional DEXA or body-composition report" wide help="Private PDF or image upload, up to 25 MB."><input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e=>uploadFiles(e.target.files,"dexa")} disabled={uploading}/>{form.dexa_storage_path&&<small>File uploaded and stored privately.</small>}</Field>
+        <Field label="Optional progress photos" wide help="Private JPEG, PNG, or WebP images, up to 25 MB each."><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e=>uploadFiles(e.target.files,"photos")} disabled={uploading}/>{form.progress_photo_paths?.length>0&&<small>{form.progress_photo_paths.length} private photo file(s) uploaded.</small>}</Field>
       </div></section>
       <section className="paid-intake-section"><p className="eyebrow">06 / HOW WE COACH</p><h3>COACHING PREFERENCES</h3><div className="paid-intake-grid">
         <Field label="Equipment and gym access" required wide><textarea rows="2" value={form.equipment_and_gym_access} onChange={e=>set("equipment_and_gym_access",e.target.value)} required placeholder="Home equipment, gym membership, available equipment…"/></Field>
@@ -127,8 +151,8 @@ export default function PaidCoachingIntake({onComplete}) {
       <section className="paid-intake-section"><p className="eyebrow">07 / FINAL DETAILS</p><h3>ANYTHING ELSE?</h3><Field label="Private notes for your coaching team" wide><textarea rows="5" value={form.additional_notes} onChange={e=>set("additional_notes",e.target.value)} placeholder="Anything else you want your trainer to understand about you, your goals, or your circumstances?"/></Field>
         <label className="paid-intake-safety"><input type="checkbox" checked={form.safety_review_acknowledged} onChange={e=>set("safety_review_acknowledged",e.target.checked)}/><span><strong>Safety acknowledgement *</strong><br/>I have provided accurate information to the best of my knowledge. I understand I should consult an appropriate healthcare professional about medical concerns or exercise restrictions, and I will tell my trainer if my health or limitations change.</span></label>
       </section>
-      {error&&<p className="form-error">{error}</p>}{notice&&<p className="form-success">{notice}</p>}
-      <div className="paid-intake-actions"><button type="button" className="button-outline" onClick={()=>save(null,false)} disabled={saving}>{saving?<LoaderCircle className="spin" size={16}/>:<Save size={16}/>} Save draft</button><button type="submit" className="button-primary" disabled={saving}>{saving?<LoaderCircle className="spin" size={16}/>:<CheckCircle2 size={16}/>} {submitted?"Update & resubmit intake":"Submit coaching intake"} <ArrowUpRight size={16}/></button></div>
+      {error&&<p className="form-error">{error}</p>}{notice&&<p className="form-success">{notice}</p>}{uploadNotice&&<p className="form-success">{uploadNotice}</p>}
+      <div className="paid-intake-actions"><button type="button" className="button-outline" onClick={()=>save(null,false)} disabled={saving||uploading}>{saving||uploading?<LoaderCircle className="spin" size={16}/>:<Save size={16}/>} Save draft</button><button type="submit" className="button-primary" disabled={saving}>{saving?<LoaderCircle className="spin" size={16}/>:<CheckCircle2 size={16}/>} {submitted?"Update & resubmit intake":"Submit coaching intake"} <ArrowUpRight size={16}/></button></div>
     </form>
   </section>;
 }
