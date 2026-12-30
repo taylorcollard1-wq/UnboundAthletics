@@ -610,3 +610,9 @@ body{font-family:Barlow,sans-serif}
 .terms-panel h4{margin:16px 0 5px;color:#d8c8ff;font:700 14px 'Barlow Condensed'}
 .terms-panel p{margin:0;color:#bdb7c4;font-size:12px;line-height:1.65}
 .terms-panel .terms-disclaimer{margin-top:18px;padding-top:12px;border-top:1px solid #514960;color:#e5a34c}
+
+
+/* Subtle landing-page brand promise */
+.brand-promise{margin:1.15rem 0 1.35rem;padding-left:1rem;border-left:2px solid var(--accent,#d8c8ff);}
+.brand-promise p{margin:0 0 .28rem;font-size:clamp(.9rem,1.25vw,1.05rem);font-weight:700;letter-spacing:.035em;line-height:1.35;color:var(--text,#eee9f6);}
+.brand-promise span{display:block;font-size:.76rem;line-height:1.5;letter-spacing:.025em;color:var(--muted,#aaa5b2);}
