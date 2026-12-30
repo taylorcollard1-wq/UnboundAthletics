@@ -121,7 +121,12 @@ export default function App() {
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
-      setUser(data.session?.user ?? null);
+      const signedInUser = data.session?.user ?? null;
+      setUser(signedInUser);
+      if (signedInUser) {
+        setShowMember(true);
+        setMemberTab("home");
+      }
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
