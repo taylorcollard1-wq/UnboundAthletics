@@ -566,6 +566,11 @@ body{font-family:Barlow,sans-serif}
 .peek-resource-takeaway span{color:#eee;font-size:7px}
 .peek-resource-link{margin-top:7px;color:#d8c8ff;font:6px 'DM Mono'}
 
+
+/* Keep Free Access in Siren lavender; paid tier button colors stay original. */
+.membership-free-signup{border-color:#d8c8ff;color:#d8c8ff}
+.membership-free-signup:hover{background:#d8c8ff;color:#15121c}
+
 /* Keep the entire public membership comparison in the Siren lavender theme. */
 .membership-current{border-color:#665b7b;background:#1b1822}
 .membership-current strong{color:#d8c8ff}
