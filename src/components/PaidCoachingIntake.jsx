@@ -3,12 +3,12 @@ import { ArrowUpRight, LoaderCircle, Save, CheckCircle2 } from "lucide-react";
 import { supabase } from "../lib/supabase.js";
 
 const blank = {
-  occupation: "", activity_level: "", caregiving_responsibilities: "", sleep_and_recovery: "", stress_and_lifestyle: "",
+  occupation: "", activity_level: "", caregiving_responsibilities: "", daily_habits: "", sleep_and_recovery: "", stress_and_lifestyle: "", daily_food_intake: "", hydration_and_beverages: "", dietary_restrictions_allergies: "",
   training_experience: "", current_routine: "", preferred_exercises: "", training_intensity: "",
   current_training_days: "", desired_training_days: "", available_training_days: [],
   performance_goals: "", target_weight: "", target_weight_unit: "lb", target_body_fat_percent: "",
   competition_goals: "", skill_goals: "", injury_history: "", current_injuries: "",
-  physical_limitations: "", movement_restrictions: "", discomfort_triggers: "", medical_considerations: "",
+  physical_limitations: "", movement_restrictions: "", discomfort_triggers: "", medical_considerations: "", medical_conditions: "", medical_contraindications: "", surgery_history: "", medications_and_supplements: "",
   equipment_and_gym_access: "", coaching_availability: "", communication_preferences: "",
   motivation: "", accountability_preferences: "", additional_notes: "",
   measurements: {}, body_composition: {}, safety_review_acknowledged: false
@@ -72,10 +72,10 @@ export default function PaidCoachingIntake({userId,onComplete}) {
     try {
       if(submit) {
         const required = [
-          ["occupation","Occupation"],["activity_level","Typical daily activity"],["sleep_and_recovery","Sleep and recovery"],
+          ["occupation","Occupation"],["activity_level","Typical daily activity"],["daily_habits","Daily habits and routine"],["sleep_and_recovery","Sleep and recovery"],["daily_food_intake","Typical daily food intake"],["hydration_and_beverages","Hydration and beverages"],["dietary_restrictions_allergies","Dietary restrictions and food allergies"],
           ["training_experience","Training experience"],["current_routine","Current routine"],["training_intensity","Preferred training intensity"],
           ["injury_history","Injury history"],["current_injuries","Current injuries"],["physical_limitations","Physical limitations"],
-          ["movement_restrictions","Movement restrictions"],["medical_considerations","Medical considerations"],
+          ["movement_restrictions","Movement restrictions"],["medical_considerations","Medical considerations"],["medical_conditions","Medical conditions"],["medical_contraindications","Medical contraindications"],["surgery_history","Surgery history"],["medications_and_supplements","Medications and supplements"],
           ["equipment_and_gym_access","Equipment and gym access"],["coaching_availability","Coaching availability"],
           ["communication_preferences","Communication preferences"],["motivation","Motivation"],["accountability_preferences","Accountability preferences"]
         ];
@@ -105,7 +105,11 @@ export default function PaidCoachingIntake({userId,onComplete}) {
       <section className="paid-intake-section"><p className="eyebrow">01 / DAILY LIFE</p><h3>LIFESTYLE & RECOVERY</h3><div className="paid-intake-grid">
         <Field label="Occupation" required><input value={form.occupation} onChange={e=>set("occupation",e.target.value)} required/></Field>
         <Field label="Typical daily activity" required><select value={form.activity_level} onChange={e=>set("activity_level",e.target.value)} required><option value="">Select</option><option>Sedentary / mostly sitting</option><option>Lightly active</option><option>Moderately active</option><option>Very active / physical work</option><option>Varies day to day</option></select></Field>
+        <Field label="Daily habits and routine" required wide><textarea rows="3" value={form.daily_habits} onChange={e=>set("daily_habits",e.target.value)} required placeholder="Typical weekday/weekend routine, work hours, movement, smoking/vaping or alcohol habits if relevant, and anything that affects consistency. Enter None if not applicable."/></Field>
         <Field label="Caregiving or family responsibilities" wide><textarea rows="2" value={form.caregiving_responsibilities} onChange={e=>set("caregiving_responsibilities",e.target.value)} placeholder="Anything that affects your schedule or energy?"/></Field>
+        <Field label="Typical daily food intake" required wide><textarea rows="4" value={form.daily_food_intake} onChange={e=>set("daily_food_intake",e.target.value)} required placeholder="Walk us through a usual day: breakfast, lunch, dinner, snacks, approximate times and portions. Include weekends if they differ."/></Field>
+        <Field label="Hydration and beverages" required wide><textarea rows="2" value={form.hydration_and_beverages} onChange={e=>set("hydration_and_beverages",e.target.value)} required placeholder="Approximate water intake, coffee/tea, energy drinks, soda and other regular beverages. Enter None if not applicable."/></Field>
+        <Field label="Dietary restrictions, food allergies or intolerances" required wide><textarea rows="2" value={form.dietary_restrictions_allergies} onChange={e=>set("dietary_restrictions_allergies",e.target.value)} required placeholder="Allergies, intolerances, dietary pattern, foods avoided or cultural/religious food needs. Enter None if not applicable."/></Field>
         <Field label="Sleep and recovery" required wide><textarea rows="3" value={form.sleep_and_recovery} onChange={e=>set("sleep_and_recovery",e.target.value)} required placeholder="Typical hours, sleep quality, recovery challenges…"/></Field>
         <Field label="Stress and lifestyle" wide><textarea rows="3" value={form.stress_and_lifestyle} onChange={e=>set("stress_and_lifestyle",e.target.value)} placeholder="Current stressors or lifestyle factors that may affect training…"/></Field>
       </div></section>
@@ -132,7 +136,11 @@ export default function PaidCoachingIntake({userId,onComplete}) {
         <Field label="Physical limitations" required wide><textarea rows="2" value={form.physical_limitations} onChange={e=>set("physical_limitations",e.target.value)} required/></Field>
         <Field label="Movement restrictions" required wide><textarea rows="2" value={form.movement_restrictions} onChange={e=>set("movement_restrictions",e.target.value)} required/></Field>
         <Field label="Movements or situations that cause discomfort" wide><textarea rows="2" value={form.discomfort_triggers} onChange={e=>set("discomfort_triggers",e.target.value)}/></Field>
-        <Field label="Medical considerations relevant to exercise" required wide><textarea rows="3" value={form.medical_considerations} onChange={e=>set("medical_considerations",e.target.value)} required placeholder="Relevant considerations, clinician guidance, or None if not applicable."/></Field>
+        <Field label="Medical considerations relevant to exercise" required wide><textarea rows="3" value={form.medical_considerations} onChange={e=>set("medical_considerations",e.target.value)} required placeholder="Clinician guidance, restrictions or other considerations. Enter None if not applicable."/></Field>
+        <Field label="Diagnosed or ongoing medical conditions" required wide><textarea rows="3" value={form.medical_conditions} onChange={e=>set("medical_conditions",e.target.value)} required placeholder="List any current or past conditions relevant to exercise, nutrition or recovery. Include None if not applicable."/></Field>
+        <Field label="Medical contraindications or exercise restrictions" required wide><textarea rows="3" value={form.medical_contraindications} onChange={e=>set("medical_contraindications",e.target.value)} required placeholder="Anything a healthcare professional has advised you not to do, warning symptoms, or activities to avoid. Enter None if not applicable."/></Field>
+        <Field label="Surgery history" required wide><textarea rows="3" value={form.surgery_history} onChange={e=>set("surgery_history",e.target.value)} required placeholder="Past or upcoming surgeries, approximate dates and any ongoing restrictions. Enter None if not applicable."/></Field>
+        <Field label="Medications and supplements" required wide><textarea rows="3" value={form.medications_and_supplements} onChange={e=>set("medications_and_supplements",e.target.value)} required placeholder="List current medications and supplements, and note anything that may affect exercise, appetite, hydration or recovery. Enter None if not applicable."/></Field>
       </div></section>
       <section className="paid-intake-section"><p className="eyebrow">05 / STARTING METRICS</p><h3>MEASUREMENTS & BODY COMPOSITION</h3><p className="paid-intake-hint">Optional. You can leave any measurement blank. Weight, body-fat percentage, and measurements are tracked separately.</p><div className="paid-intake-grid">
         {["bust","under_bust","waist","hips","thigh","bicep","neck","calf"].map(key=><Field key={key} label={key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase())+" (inches)"}><input type="number" min="0" step="0.1" value={form.measurements?.[key]??""} onChange={e=>setNested("measurements",key,e.target.value===""?"":Number(e.target.value))}/></Field>)}
