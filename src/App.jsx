@@ -13,6 +13,7 @@ import MemberMessagingPanel from "./components/MemberMessagingPanel.jsx";
 import MemberTrainerRequestPanel from "./components/MemberTrainerRequestPanel.jsx";
 import MemberCheckinsPanel from "./components/MemberCheckinsPanel.jsx";
 import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.jsx";
+import PaidCoachingIntake from "./components/PaidCoachingIntake.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
 const nav = ["The approach", "Training", "Membership", "Resources"];
@@ -31,7 +32,7 @@ const tierDisplay = (membership) => {
 
 
 
-function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {
+function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidIntake, onPaidIntakeComplete, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {
   const [showMemberAppearance,setShowMemberAppearance]=useState(false);
   const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
@@ -40,14 +41,15 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
   const planCode = String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
   const canAccessRecipeLocker = isPaidMember && ["plus","rebellion","elite","unleashed"].includes(planCode);
   const tierLabel = tierDisplay(membership);
-  const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
+  const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",training:"YOUR TRAINING.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
   const theme = memberThemes.find(option => option.id === themeColor) || memberThemes[0];
   return <main className="member-shell" style={{"--member-accent":theme.accent,"--member-glow":theme.glow,"--member-accent-soft":theme.soft}}>
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={onSignOut} disabled={busy}><LogOut size={15}/> SIGN OUT</button></div></header>
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
       <nav className="member-tabs" aria-label="Member pages">{tabs.map(([id,label,Icon])=><button key={id} className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>setMemberTab(id)}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
-      <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
+      <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{isPaidMember&&!hasPaidIntake?"COMPLETE YOUR COACHING INTAKE.":headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
+        {isPaidMember&&!hasPaidIntake?<PaidCoachingIntake onComplete={onPaidIntakeComplete}/>:<>
         {memberTab==="home"&&<div className="member-home-page"><MemberDashboard name={firstName} isPaid={isPaidMember} onNavigate={setMemberTab}/><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
         {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="membership"&&<MembershipOptions membership={membership} busy={busy} error={error} message={message} onCheckout={onCheckout} onManageBilling={onManageBilling} onRequestUpgrade={()=>setMemberTab("trainers")}/>}
@@ -70,6 +72,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
           {error&&<p className="form-error">{error}</p>}{message&&<p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:null}{hasIntake?"Update starting profile":"Save starting profile"} <ArrowUpRight size={16}/></button></form>
           <section className="member-install-card"><p className="eyebrow">ONE LAST STEP / ADD TO HOME SCREEN</p><h3>KEEP UNBOUND <em>WITH YOU.</em></h3><p>This is a website-based app, not an App Store download. Save it to your phone’s home screen for quick, app-like access.</p>{installPrompt&&<button className="button-primary" onClick={onInstall}>Install Unbound Athletics <ArrowUpRight size={15}/></button>}<div className="member-install-steps"><div><b>ANDROID / CHROME</b><span>Tap Chrome’s three-dot menu, choose “Install app” or “Add to Home screen,” and confirm.</span></div><div><b>IPHONE / IPAD / SAFARI</b><span>Tap Share, choose “Add to Home Screen,” then tap Add.</span></div></div></section><button className="signout-button" onClick={onSignOut} disabled={busy}><LogOut size={15}/> Sign out</button></div>}
+      </>}
       </section></div>
     <footer className="member-social-footer">
       <span>FIND YOUR PEOPLE / UNBOUND ATHLETICS</span>
@@ -121,6 +124,7 @@ export default function App() {
   const [membership, setMembership] = useState(null);
   const [messagingConsent, setMessagingConsent] = useState(false);
   const [hasIntake, setHasIntake] = useState(false);
+  const [hasPaidIntake, setHasPaidIntake] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -152,6 +156,7 @@ export default function App() {
         setShowMember(false);
         setMembership(null);
         setHasIntake(false);
+        setHasPaidIntake(false);
         setIntake(emptyIntake);
       }
     });
@@ -195,14 +200,22 @@ export default function App() {
     let alive = true;
     const refreshMemberAccess = async () => {
       try {
-        const [accessResult, intakeResult] = await Promise.all([
+        const [accessResult, intakeResult, paidIntakeResult] = await Promise.all([
           supabase.rpc("get_my_member_access_details"),
-          supabase.rpc("get_my_member_intake")
+          supabase.rpc("get_my_member_intake"),
+          supabase.rpc("get_my_paid_coaching_intake")
         ]);
         if (!alive) return;
         if (accessResult.error) throw accessResult.error;
         if (intakeResult.error) throw intakeResult.error;
+        if (paidIntakeResult.error) throw paidIntakeResult.error;
         setMembership(accessResult.data?.[0] ?? null);
+        const paidAccess=Boolean(accessResult.data?.[0]?.is_paid && accessResult.data?.[0]?.membership_status==="active");
+        const paidRecord=paidIntakeResult.data && typeof paidIntakeResult.data==="object" ? paidIntakeResult.data : null;
+        const paidComplete=Boolean(paidAccess && paidRecord?.status==="submitted" && paidRecord?.safety_review_acknowledged===true);
+        setHasPaidIntake(paidComplete);
+        if(paidAccess && !paidComplete) setMemberTab("paid-intake");
+        else if(paidComplete && memberTab==="paid-intake") setMemberTab("home");
         setMessagingConsent(Boolean(accessResult.data?.[0]?.messaging_consent));
         if (intakeResult.data?.[0]) {
           setIntake({ ...emptyIntake, ...intakeResult.data[0] });
@@ -383,7 +396,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); setMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
