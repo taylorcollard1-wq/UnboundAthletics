@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "npm:stripe@^22";
-const cors = {"Access-Control-Allow-Origin":"https://taylorcollard1-wq.github.io","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
+const cors = {"Access-Control-Allow-Origin":"https://unboundathletics.it.com","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
 function secretKey(){const map=Deno.env.get("SUPABASE_SECRET_KEYS");if(map)return JSON.parse(map).default as string;return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";}
 Deno.serve(async(req)=>{
@@ -32,7 +32,7 @@ Deno.serve(async(req)=>{
    const {error}=await admin.schema("private").from("member_subscriptions").upsert({user_id:user.id,stripe_customer_id:customerId,status:"free",updated_at:new Date().toISOString()},{onConflict:"user_id"});
    if(error)throw error;
   }
-  const base="https://taylorcollard1-wq.github.io/UnboundAthletics/";
+  const base="https://unboundathletics.it.com/";
   const session=await stripe.checkout.sessions.create({
    mode:"subscription",customer:customerId,line_items:[{price:plan.stripe_price_id,quantity:1}],
    client_reference_id:user.id,metadata:{supabase_user_id:user.id,plan_code:plan.plan_code},
