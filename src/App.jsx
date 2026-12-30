@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight, Utensils,
-  Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2
+  Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2, Fingerprint
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
@@ -33,7 +33,7 @@ const tierDisplay = (membership) => {
 
 
 
-function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidIntake, onPaidIntakeComplete, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {
+function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidIntake, onPaidIntakeComplete, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {\n  const [passkeyBusy,setPasskeyBusy]=useState(false); const [passkeyMessage,setPasskeyMessage]=useState(\"\"); const [passkeyError,setPasskeyError]=useState(\"\");\n  async function addPasskey(){setPasskeyBusy(true);setPasskeyMessage(\"\");setPasskeyError(\"\");try{if(!supabase.auth.registerPasskey)throw new Error(\"Passkey support is unavailable in this browser version.\");const {data,error}=await supabase.auth.registerPasskey();if(error)throw error;setPasskeyMessage(\"Passkey added. Use your device fingerprint, face unlock, or screen lock next time.\");}catch(e){setPasskeyError(e.message||\"We couldn't add your passkey. Please try again.\");}finally{setPasskeyBusy(false);}}
   const [showMemberAppearance,setShowMemberAppearance]=useState(false);
   const [pendingCheckoutPlan,setPendingCheckoutPlan]=useState("");
   const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
@@ -63,7 +63,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
         {memberTab==="profile"&&<div className="member-profile-page"><div className="member-profile-intro"><p className="eyebrow">YOUR STARTING POINT</p><h3>THE DETAILS THAT<br/><em>HELP US BUILD AROUND YOU.</em></h3><p>{hasIntake?"Your starting profile is saved. Update it whenever something changes.":"A few details help us make your starting point yours. Your goals don't have to be about weight or appearance."}</p></div>
           <div className="membership-strip"><span>MEMBERSHIP</span><strong>{tierLabel} · {membership?.membership_status??"Checking"}</strong></div>
           <section className="member-appearance-wrap"><button type="button" className="member-appearance-toggle" aria-expanded={showMemberAppearance} onClick={()=>setShowMemberAppearance(value=>!value)}><span><small>MAKE IT YOURS / APPEARANCE</small><b>CHOOSE YOUR ACCENT</b></span><ChevronDown size={18}/></button>{showMemberAppearance&&<section className="member-theme-settings"><p>Change the glow and highlight color across your member space. Your choice is saved to your account.</p><div className="member-theme-options" role="group" aria-label="Choose your member theme">{memberThemes.map(option=><button type="button" key={option.id} className={"member-theme-option "+(themeColor===option.id?"selected":"")} onClick={()=>onThemeChange(option.id)} aria-pressed={themeColor===option.id} disabled={busy}><span className="member-theme-swatch" style={{background:option.accent,boxShadow:"0 0 18px "+option.glow}}/><span>{option.label}</span>{themeColor===option.id&&<b>SELECTED</b>}</button>)}</div></section>}</section>
-          <MemberTrainingArchive isPaid={Boolean(membership?.is_paid)} />
+          <MemberTrainingArchive isPaid={Boolean(membership?.is_paid)} />\n          <section className=\"member-install-card\"><p className=\"eyebrow\">ACCOUNT SECURITY / PASSKEY</p><h3>SKIP THE PASSWORD. <em>KEEP IT SECURE.</em></h3><p>Add a passkey to sign in using your device’s fingerprint, face recognition, or screen lock. Your biometric data stays on your device.</p>{passkeyError&&<p className=\"form-error\">{passkeyError}</p>}{passkeyMessage&&<p className=\"form-success\">{passkeyMessage}</p>}<button type=\"button\" className=\"button-primary\" onClick={addPasskey} disabled={passkeyBusy}>{passkeyBusy?<LoaderCircle className=\"spin\" size={16}/>:<Fingerprint size={16}/>} Add a passkey <ArrowUpRight size={15}/></button></section>
           {!membership?.is_paid&&<label className="messaging-consent"><input type="checkbox" checked={messagingConsent} onChange={e=>onMessagingConsent(e.target.checked)} disabled={busy}/><span className="consent-copy"><b className="consent-optional">OPTIONAL / TRAINER CONTACT</b>I’m okay with Unbound Athletics trainers contacting me about coaching and membership options. You can leave this unchecked.</span></label>}
           <form className="auth-form intake-form" onSubmit={onSaveIntake}><div className="form-grid">
             <label>Age<input type="number" required min="13" max="110" value={intake.age_years} onChange={e=>setIntake({...intake,age_years:e.target.value})}/></label>
@@ -428,7 +428,7 @@ export default function App() {
     }
   }
 
-  async function updateMessagingConsent(nextValue) {
+  async function signInWithPasskey() {\n    setBusy(true); setError(\"\"); setMessage(\"\");\n    try { if (!supabase.auth.signInWithPasskey) throw new Error(\"Passkey sign-in is unavailable in this browser. Please use your password.\"); const { data, error: passkeyError } = await supabase.auth.signInWithPasskey(); if (passkeyError) throw passkeyError; setAuthRouting(true); setUser(data.user); setModal(\"\"); setMemberTab(\"home\"); setMessage(\"You are signed in.\"); } catch (e) { setError(e.message || \"Passkey sign-in failed. Please try again or use your password.\"); } finally { setBusy(false); }\n  }\n\n  async function updateMessagingConsent(nextValue) {
     setBusy(true); setError("");
     try {
       const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: nextValue });
@@ -612,7 +612,7 @@ export default function App() {
           </>}
           {error && <p className="form-error">{error}</p>}
           {message && <p className="form-success">{message}</p>}
-          <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{authMode === "signup" ? "Create free account" : "Sign in"} <ArrowUpRight size={16}/></button>
+          <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{authMode === "signup" ? "Create free account" : "Sign in with password"} <ArrowUpRight size={16}/></button>{authMode === "login" && <button type="button" className="button-outline passkey-login-button" onClick={signInWithPasskey} disabled={busy}><Fingerprint size={17}/> Sign in with passkey</button>}
         </form>
         <p className="auth-switch">{authMode === "signup" ? "Already a member?" : "New here?"} <button onClick={() => {setAuthMode(authMode === "signup" ? "login" : "signup");setError("");setMessage("");}}> {authMode === "signup" ? "Sign in" : "Create a free account"}</button></p>
         <div className="modal-note"><LockKeyhole size={16}/> Account credentials are handled by Supabase Auth.</div>
