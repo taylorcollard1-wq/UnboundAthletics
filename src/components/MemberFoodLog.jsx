@@ -3,10 +3,10 @@ import {supabase} from "../lib/supabase.js";
 import {Search,Plus,Trash2,Utensils,BookOpen,ChefHat} from "lucide-react";
 
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const emptyFood={food_name:"",brand:"",barcode:"",serving_label:"1 serving",servings:1,calories:0,protein_g:0,carbs_g:0,fat_g:0,micronutrients:emptyMicros(),source:"manual"};
 const num=(v)=>Number(v)||0;
 const microFields=[["Fiber (g)","fiber_g"],["Sugar (g)","sugars_g"],["Sodium (mg)","sodium_mg"],["Potassium (mg)","potassium_mg"],["Calcium (mg)","calcium_mg"],["Iron (mg)","iron_mg"],["Magnesium (mg)","magnesium_mg"],["Zinc (mg)","zinc_mg"],["Vitamin A (µg)","vitamin_a_ug"],["Vitamin C (mg)","vitamin_c_mg"],["Vitamin D (µg)","vitamin_d_ug"],["Vitamin E (mg)","vitamin_e_mg"],["Vitamin K (µg)","vitamin_k_ug"],["B12 (µg)","vitamin_b12_ug"],["Folate (µg)","folate_ug"]];
 const emptyMicros=()=>Object.fromEntries(microFields.map(([,key])=>[key,0]));
+const emptyFood={food_name:"",brand:"",barcode:"",serving_label:"1 serving",servings:1,calories:0,protein_g:0,carbs_g:0,fat_g:0,micronutrients:emptyMicros(),source:"manual"};
 const KNOWN_BARCODES={
  "021000026326":{food_name:"Kraft Real Mayo Creamy & Smooth",brand:"Kraft",barcode:"021000026326",serving_label:"1 tbsp (13 g)",servings:1,calories:90,protein_g:0,carbs_g:0,fat_g:10,source:"verified_barcode"}
 };
