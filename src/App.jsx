@@ -220,9 +220,9 @@ export default function App() {
         });
         if (signUpError) throw signUpError;
         if (data.session) {
+          setAuthRouting(true);
           setUser(data.user);
           setModal("");
-          setShowMember(true);
           setMemberTab("profile");
           setMessage("Your free account is ready. Complete your starting profile below.");
         } else {
