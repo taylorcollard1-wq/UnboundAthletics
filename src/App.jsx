@@ -131,6 +131,25 @@ export default function App() {
   const [showMember, setShowMember] = useState(false);
   const [showMembership, setShowMembership] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
+  const changeMemberTab = (nextTab) => {
+    if (nextTab === memberTab) return;
+    window.history.pushState({ ubaMemberSpace: true, ubaMemberTab: nextTab }, "", window.location.href);
+    setMemberTab(nextTab);
+  };
+
+  useEffect(() => {
+    if (!showMember) return;
+    window.history.replaceState({ ...(window.history.state || {}), ubaMemberSpace: true, ubaMemberTab: memberTab }, "", window.location.href);
+    const restorePreviousTab = (event) => {
+      if (event.state?.ubaMemberSpace && event.state?.ubaMemberTab) {
+        setMemberTab(event.state.ubaMemberTab);
+      } else {
+        setShowMember(false);
+      }
+    };
+    window.addEventListener("popstate", restorePreviousTab);
+    return () => window.removeEventListener("popstate", restorePreviousTab);
+  }, [showMember]);
   const [modal, setModal] = useState("");
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("signup");
@@ -424,7 +443,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); setMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
