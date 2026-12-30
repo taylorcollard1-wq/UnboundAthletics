@@ -754,3 +754,23 @@ body{font-family:Barlow,sans-serif}
     scroll-behavior:auto!important;
   }
 }
+
+/* Receipts membership preview now mirrors the real member receipts workspace. */
+.peek-receipts-screen{height:430px}
+.peek-receipts-screen .peek-app-layout>main{padding:14px 13px;overflow:hidden}
+.peek-receipt-save{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0;padding:12px 14px;background:#d8c8ff;color:#17131d;font:800 10px 'DM Mono';letter-spacing:.45px}
+.peek-receipt-save span{font-size:20px;line-height:1}
+.peek-receipt-explore{padding:12px;border:1px solid #39343d;background:#151319;margin-bottom:12px}
+.peek-receipt-explore>small,.peek-receipt-history>small{display:block;color:#d8c8ff;font:7px 'DM Mono';letter-spacing:.7px}
+.peek-receipt-explore>p{margin:6px 0 10px;color:#aaa4aa;font-size:9px;line-height:1.45}
+.peek-receipt-explore>strong{display:block;color:#eee;font:500 13px/1.35 'Barlow',sans-serif}
+.peek-receipt-history{padding:2px 0 12px;border-bottom:1px solid #39343d;margin-bottom:12px}
+.peek-receipt-history>p{margin:7px 0 0;color:#d0cbd0;font-size:10px;line-height:1.4}
+.peek-receipt-feature{padding:12px;border:1px solid #39343d;background:#17151a;margin-top:10px}
+.peek-receipt-feature>div{display:flex;align-items:center;gap:10px}
+.peek-receipt-feature>div>b{flex:none;color:#d8c8ff;font-size:23px;line-height:1}
+.peek-receipt-feature>div>span{display:grid;gap:3px;min-width:0}
+.peek-receipt-feature strong{color:#eee;font:800 16px/.95 'Barlow Condensed';letter-spacing:.4px}
+.peek-receipt-feature small{color:#aaa4aa;font-size:8px;line-height:1.4}
+.peek-receipt-feature>p{margin:9px 0 0;padding:9px 10px;border:1px dashed #51404f;color:#c2bbc5;font-size:9px;line-height:1.55}
+@media(max-width:760px){.peek-receipts-screen{height:470px}.peek-receipts-screen .peek-app-layout{grid-template-columns:66px minmax(0,1fr)}.peek-receipts-screen .peek-app-layout>main{padding:12px 10px}.peek-receipt-explore>strong{font-size:12px}.peek-receipt-feature{padding:10px}.peek-receipt-feature strong{font-size:15px}}
