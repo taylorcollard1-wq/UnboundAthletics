@@ -1,6 +1,6 @@
 # Unbound Athletics project documentation
 
-This folder records product requirements, backend decisions, and frontend integration contracts. It is the source of truth for implementation planning; it does not imply that every documented screen is already implemented.
+This folder records product requirements, backend decisions, integration contracts, and release evidence. A documented requirement is not proof that the corresponding behavior has passed runtime testing.
 
 ## Product and onboarding
 
@@ -21,27 +21,25 @@ This folder records product requirements, backend decisions, and frontend integr
 
 ## Current implementation boundary
 
-The GitHub Vite app currently contains the public-facing landing page, Supabase email/password authentication, and free-member intake. The Supabase project has a broader backend foundation for trainer workflows, workout programming/history, progress, private uploads, and member resources.
+The GitHub Vite frontend now contains public landing, membership and FAQ views; Supabase authentication and member intake; member workspace components for workouts, food, progress, receipts, messaging, resources, trainer requests, support/reviews and related tools; and a trainer workspace component. These screens are present in the current repository source.
 
-The GitHub frontend is not yet a complete mirror of the separate Floot project. Before moving Floot screens into this repository, reconcile the complete source files and verify the RPC contracts against the deployed database. Do not copy truncated source excerpts or assume the two codebases are synchronized.
+The separate Floot project is a distinct codebase and deployment target. The two projects are not automatically synchronized. Confirm the target before editing, and reconcile complete source files before moving features between them.
+
+A component being present does not prove its production configuration, authorization behavior, email delivery, payment lifecycle, or complete user journey. Use the release verification plan and record runtime evidence for each gate.
 
 ## Build and release gates
 
-1. The production build must pass in CI.
-2. Add a committed lockfile and switch CI to npm ci before treating dependency installation as reproducible.
-3. Add automated tests for auth, intake validation, role-based routing, trainer prospect workflows, workout programming, set logging, progress entries, and resource entitlement.
+1. Production build and automated tests pass in CI.
+2. Add a committed lockfile and switch CI to `npm ci` for reproducible dependency installation.
+3. Exercise auth, intake, role-based routing, trainer prospect workflows, workout programming, set logging, progress entries, and resource entitlements.
 4. Run database authorization tests with separate member, assigned-trainer, unassigned-trainer, and master-trainer accounts.
 5. Verify private storage access and signed URL expiry.
-6. Complete billing provider, webhook signature verification, subscription lifecycle, and entitlement tests before accepting payment.
-7. Complete accessibility, mobile layout, and end-to-end smoke tests before production deployment.
-
-No production deployment is authorized by this documentation.
-
-- [Automated Supabase integration test setup](../tests/README.md)
+6. Verify billing provider, webhook signature handling, subscription lifecycle, and entitlement changes before relying on paid access.
+7. Complete keyboard, screen-reader, mobile, cross-browser, and end-to-end acceptance checks before production sign-off.
 
 - [Automated Supabase integration test setup](../tests/README.md)
 - [Workout validation helpers and tests](../src/lib/workout-validation.js) and [validation test suite](../tests/workout-validation.test.js)
+- [Workout history integration tests](../tests/workout-history.test.js)
+- [Member workout interface](../src/components/MemberWorkoutPanel.jsx)
 
-- [Workout history integration tests](../tests/workout-history.test.js) — repeated-session preservation and unpublished-plan write denial.
-
-- [Member workout interface](../src/components/MemberWorkoutPanel.jsx) — published-plan viewing and set-by-set session logging.
+See [Release Verification Plan](release-verification-plan.md) for test cases and the required evidence format.
