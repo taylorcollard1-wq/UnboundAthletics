@@ -703,3 +703,8 @@ body{font-family:Barlow,sans-serif}
 .receipt-weight-unit-toggle button{padding:5px 8px;background:#242128;border:1px solid #49434d;color:#bdb9c0;font:9px 'DM Mono';cursor:pointer}
 .receipt-weight-unit-toggle button.active{background:var(--member-accent);border-color:var(--member-accent);color:#17151a}
 @media(max-width:620px){.receipt-metric-chart-heading{flex-wrap:wrap}.receipt-weight-unit-toggle{margin-left:0}}
+
+.height-entry-group{display:grid;gap:7px;min-width:0}
+.height-entry-label{font-size:10px;color:#c9c5c1;letter-spacing:.4px}
+.height-entry-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.height-entry-fields label{display:grid;gap:6px}
