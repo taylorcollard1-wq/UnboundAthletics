@@ -121,7 +121,7 @@ export default function App() {
   const [modal, setModal] = useState("");
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("signup");
-  const [auth, setAuth] = useState({ display_name: "", email: "", phone: "", password: "" });
+  const [auth, setAuth] = useState({ display_name: "", email: "", phone: "", password: "", trainer_contact_consent: false });
   const [intake, setIntake] = useState(emptyIntake);
   const [membership, setMembership] = useState(null);
   const [messagingConsent, setMessagingConsent] = useState(false);
@@ -280,9 +280,10 @@ export default function App() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: auth.email.trim(),
           password: auth.password,
-          options: { emailRedirectTo: "https://unboundathletics.it.com/", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null } }
+          options: { emailRedirectTo: "https://unboundathletics.it.com/", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent) } }
         });
         if (signUpError) throw signUpError;
+        if (data.session && auth.trainer_contact_consent) { const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: true }); if (consentError) throw consentError; setMessagingConsent(true); }
         if (data.session) {
           setAuthRouting(true);
           setUser(data.user);
@@ -298,6 +299,7 @@ export default function App() {
           password: auth.password
         });
         if (signInError) throw signInError;
+        if (data.user?.user_metadata?.trainer_contact_consent === true) { const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: true }); if (consentError) throw consentError; setMessagingConsent(true); }
         setAuthRouting(true);
         setUser(data.user);
         setModal("");
@@ -464,6 +466,7 @@ export default function App() {
           {authMode === "signup" && <><label>Display name<input required autoComplete="name" value={auth.display_name} onChange={e => setAuth({...auth,display_name:e.target.value})} placeholder="How should we address you?"/></label><label>Phone number <span className="field-optional">(optional)</span><input type="tel" autoComplete="tel" inputMode="tel" value={auth.phone} onChange={e => setAuth({...auth,phone:e.target.value})} placeholder="Your phone number"/></label></>}
           <label>Email<input required type="email" autoComplete="email" value={auth.email} onChange={e => setAuth({...auth,email:e.target.value})} placeholder="you@example.com"/></label>
           <label>Password<input required type="password" minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={auth.password} onChange={e => setAuth({...auth,password:e.target.value})} placeholder="At least 8 characters"/></label>
+          {authMode === "signup" && <label className="messaging-consent"><input type="checkbox" checked={auth.trainer_contact_consent} onChange={e => setAuth({...auth,trainer_contact_consent:e.target.checked})}/> I agree that Unbound Athletics trainers may contact me about coaching and membership options. This is optional and I can change my preference later.</label>}
           {error && <p className="form-error">{error}</p>}
           {message && <p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{authMode === "signup" ? "Create free account" : "Sign in"} <ArrowUpRight size={16}/></button>
