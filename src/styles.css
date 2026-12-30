@@ -558,9 +558,9 @@ body{font-family:Barlow,sans-serif}
 .peek-resource-source{margin:7px 0;padding:5px 7px;border-left:2px solid #d8c8ff;background:#211d29;color:#d8c8ff;font:6px 'DM Mono';letter-spacing:.35px}
 .peek-resource-article{padding:9px;border:1px solid #3b3540;background:#19171d}
 .peek-resource-article>b{display:block;color:#f0e8eb;font:700 13px 'Barlow Condensed'}
-.peek-resource-article>small{display:block;margin:4px 0 8px;color:#b7a6bb;font:6px 'DM Mono'}
+.peek-resource-article>small{display:block;margin:4px 0 8px;color:var(--peek-accent,#b7a6bb);font:6px 'DM Mono'}
 .peek-resource-article>p{margin:6px 0;color:#c9c2cb;font-size:7px;line-height:1.5}
-.peek-resource-article strong{color:#e7a0ad}
+.peek-resource-article strong{color:var(--peek-accent,#e7a0ad)}
 .peek-resource-takeaway{display:grid;gap:4px;margin-top:8px;padding:7px;border:1px solid #51404f;background:#211a24}
 .peek-resource-takeaway b{color:#d8c8ff;font:6px 'DM Mono'}
 .peek-resource-takeaway span{color:#eee;font-size:7px}
