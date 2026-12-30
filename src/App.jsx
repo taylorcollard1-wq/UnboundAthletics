@@ -46,7 +46,7 @@ const tierDisplay = (membership) => {
 
 
 
-function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidIntake, onPaidIntakeComplete, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {
+function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidIntake, onPaidIntakeComplete, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange, showPasskeyOnboarding, onPasskeyOnboardingClose }) {
   const [passkeyBusy,setPasskeyBusy]=useState(false); const [passkeyError,setPasskeyError]=useState("");
   const [passkeyRegistered,setPasskeyRegistered]=useState(false); const [passkeyStatusReady,setPasskeyStatusReady]=useState(false);
   useEffect(() => {
@@ -94,6 +94,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",rituals:"RITUALS.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",receipts:"YOUR RECEIPTS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",support:"SUPPORT & FEEDBACK.",profile:"YOUR PROFILE."};
   const theme = memberThemes.find(option => option.id === themeColor) || memberThemes[0];
   return <main className="member-shell" style={{"--member-accent":theme.accent,"--member-glow":theme.glow,"--member-accent-soft":theme.soft}}>
+    {showPasskeyOnboarding&&<div className="modal-backdrop" role="presentation"><section className="auth-modal passkey-onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="passkey-onboarding-title"><button type="button" className="modal-close" aria-label="Skip passkey setup" onClick={onPasskeyOnboardingClose}><X size={18}/></button><p className="eyebrow">WELCOME TO UNBOUND / ACCOUNT SECURITY</p><h3 id="passkey-onboarding-title">MAKE YOUR NEXT SIGN-IN <em>EASIER.</em></h3><p>Set up a passkey to sign in with your fingerprint, face recognition, or device screen lock. Your biometric data stays on your device.</p>{passkeyError&&<p className="form-error">{passkeyError}</p>}<button type="button" className="button-primary" onClick={async()=>{await addPasskey();if(!passkeyError)onPasskeyOnboardingClose();}} disabled={passkeyBusy}>{passkeyBusy?<LoaderCircle className="spin" size={16}/>:<Fingerprint size={16}/>} Set up passkey <ArrowUpRight size={15}/></button><button type="button" className="button-outline" onClick={onPasskeyOnboardingClose} disabled={passkeyBusy}>Skip for later</button></section></div>}
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={onSignOut} disabled={busy}><LogOut size={15}/> SIGN OUT</button></div></header>
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
       <nav className="member-tabs" aria-label="Member pages">{tabs.map(([id,label,Icon])=><button key={id} className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>setMemberTab(id)}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
@@ -228,6 +229,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [themeColor, setThemeColor] = useState("lavender");
+  const [showPasskeyOnboarding, setShowPasskeyOnboarding] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -244,7 +246,16 @@ export default function App() {
       setError(sessionFailure?.message || "We couldn't restore your sign-in session. Please refresh and try again.");
       setAuthRouting(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user?.id) {
+        try {
+          const key = "uba:pending-passkey-onboarding:" + session.user.id;
+          if (window.localStorage.getItem(key) === "1") {
+            window.localStorage.removeItem(key);
+            setShowPasskeyOnboarding(true);
+          }
+        } catch {}
+      }
       setUser(session?.user ?? null);
       setThemeColor(memberThemes.some(option=>option.id===session?.user?.user_metadata?.theme_color)?session.user.user_metadata.theme_color:"lavender");
       if (session?.user) setAuthRouting(true);
@@ -464,11 +475,15 @@ export default function App() {
           options: { emailRedirectTo: "https://unboundathletics.it.com/", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
         });
         if (signUpError) throw signUpError;
+        if (data.user?.id) {
+          try { window.localStorage.setItem("uba:pending-passkey-onboarding:" + data.user.id, "1"); } catch {}
+        }
         if (data.session && auth.trainer_contact_consent) { const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: true }); if (consentError) throw consentError; setMessagingConsent(true); }
         if (data.session) {
           setAuthRouting(true);
           setUser(data.user);
           setModal("");
+          setShowPasskeyOnboarding(true);
           setMemberTab("profile");
           setMessage("Your free account is ready. Complete your starting profile below.");
         } else {
@@ -586,7 +601,7 @@ export default function App() {
         <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership && !showFaq ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} /> : !showMembership && !showFaq ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
