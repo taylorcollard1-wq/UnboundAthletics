@@ -290,3 +290,22 @@ body{font-family:Barlow,sans-serif}
 .member-metric-graph-meta strong{color:var(--member-accent-soft,#e7a0ad)}
 .member-metric-graph>p{padding:15px 0;color:#aaa;font-size:12px}
 @media(max-width:480px){.member-metric-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.member-metric-graph{padding:12px}}
+
+
+/* Client home overview dashboard */
+.member-dashboard{margin-bottom:22px}
+.member-dashboard>.member-welcome{margin-bottom:22px}
+.member-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.member-dashboard-heading h3{margin:5px 0 0;color:#eee;font-size:22px}
+.member-dashboard-heading h3 em{font-style:normal;color:var(--member-accent-soft,#e7a0ad)}
+.member-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.member-dashboard-card{display:flex;min-height:160px;flex-direction:column;align-items:flex-start;padding:16px;background:linear-gradient(145deg,#1d1a20,#121115);border:1px solid #39343b;color:#eee;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.member-dashboard-card:hover{transform:translateY(-2px);border-color:var(--member-accent,#c75b72);box-shadow:0 0 20px var(--member-glow,rgba(199,91,114,.2))}
+.member-dashboard-card-top{display:flex;width:100%;justify-content:space-between;color:var(--member-accent-soft,#e7a0ad)}
+.member-dashboard-value{margin:12px 0 3px;font:600 32px Georgia,serif}
+.member-dashboard-card>strong{font:10px 'DM Mono',monospace;letter-spacing:.7px}
+.member-dashboard-card>small{margin-top:7px;color:#a6a0a6;font-size:11px;line-height:1.45}
+.member-dashboard-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #39343b}
+.member-dashboard-foot>span{color:#88818a;font:8px 'DM Mono',monospace;letter-spacing:.8px}
+.member-dashboard-foot button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--member-accent-soft,#e7a0ad);font:9px 'DM Mono',monospace;cursor:pointer}
+@media(max-width:480px){.member-dashboard-grid{gap:8px}.member-dashboard-card{min-height:145px;padding:12px}.member-dashboard-value{font-size:28px}.member-dashboard-card>strong{font-size:9px}.member-dashboard-foot{align-items:flex-start;flex-direction:column}}
