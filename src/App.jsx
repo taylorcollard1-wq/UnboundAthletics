@@ -106,7 +106,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
         {memberTab==="home"&&<div className="member-home-page"><MemberDashboard name={firstName} isPaid={isPaidMember} onNavigate={setMemberTab}/><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
         {memberTab==="rituals"&&<MemberRituals/>}\n        {memberTab==="food"&&<MemberFoodLog/>}
         {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
-        {memberTab==="membership"&&<MembershipOptions membership={membership} busy={busy} error={error} message={message} onCheckout={code=>setPendingCheckoutPlan(code)} onManageBilling={onManageBilling} onRequestUpgrade={()=>setMemberTab("trainers")} onFreeSignup={()=>setMemberTab("profile")}/>}
+        {memberTab==="membership"&&<MembershipOptions membership={membership} busy={busy} error={error} message={message} onCheckout={code=>setPendingCheckoutPlan(code)} onManageBilling={onManageBilling} onRequestUpgrade={()=>setMemberTab("trainers")} onFreeSignup={()=>setMemberTab("home")}/>}
         
         {memberTab==="receipts"&&<><MemberReceiptsPanel isPaid={isPaidMember} isUnleashed={planCode==="unleashed"||planCode==="elite"}/>{isPaidMember&&<MemberCheckinsPanel/>}</> }
         {memberTab==="messages"&&(!isPaidMember?<LockedFeatureCard kind="messages" onUpgrade={()=>setMemberTab("membership")}/>:hasIntake?<MemberMessagingPanel canSend={true}/>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
@@ -186,7 +186,7 @@ export default function App() {
   const [showMember, setShowMember] = useState(false);
   // Preserve an explicit workspace choice across Supabase auth metadata refreshes.
   const [workspaceMode, setWorkspaceMode] = useState("auto");
-  const [showMembership, setShowMembership] = useState(false);
+  const [showMembership, setShowMembership] = useState(() => window.location.hash.toLowerCase() === "#membership");
   const [showFaq, setShowFaq] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
   const changeMemberTab = (requestedTab) => {
@@ -232,6 +232,21 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [themeColor, setThemeColor] = useState("lavender");
   const [showPasskeyOnboarding, setShowPasskeyOnboarding] = useState(false);
+
+  // A customer can return from Stripe Checkout with the browser Back button.
+  // Clear the redirect loading state when the app is restored from the browser cache.
+  useEffect(() => {
+    const restoreCheckoutState = () => setBusy(false);
+    const restoreWhenVisible = () => {
+      if (document.visibilityState === "visible") setBusy(false);
+    };
+    window.addEventListener("pageshow", restoreCheckoutState);
+    document.addEventListener("visibilitychange", restoreWhenVisible);
+    return () => {
+      window.removeEventListener("pageshow", restoreCheckoutState);
+      document.removeEventListener("visibilitychange", restoreWhenVisible);
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
