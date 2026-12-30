@@ -289,6 +289,18 @@ export default function App() {
     } finally { setBusy(false); }
   }
 
+  useEffect(() => {
+    const restorePublicPage = (event) => {
+      if (event.state?.ubaPublicMembership) {
+        setShowMembership(true);
+      } else {
+        setShowMembership(false);
+      }
+    };
+    window.addEventListener("popstate", restorePublicPage);
+    return () => window.removeEventListener("popstate", restorePublicPage);
+  }, []);
+
   const openJoin = () => {
     setError("");
     setMessage("");
@@ -298,6 +310,7 @@ export default function App() {
   };
 
   const openMembership = () => {
+    window.history.pushState({ ubaPublicMembership: true }, "", window.location.href);
     setError("");
     setMessage("");
     setShowTrainer(false);
@@ -434,7 +447,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});} else {setShowMembership(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else {setShowMembership(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(false); setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) setShowTrainer(true); else { setShowMember(true); setMemberTab("home"); } setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
@@ -478,7 +491,7 @@ export default function App() {
 
       <section className="resources section" id="resources">
         <div className="section-tag">[ 03 — RESOURCES ]</div>
-        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={()=>{setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});}}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
+        <div className="resource-panel"><div><p className="eyebrow">A PLACE TO START</p><h2>KNOWLEDGE<br/>IS PART OF<br/><em>THE WORK.</em></h2></div><div className="resource-copy"><p>Useful information shouldn't be locked behind a transformation story. Free member resources will be available after you create an account and sign in.</p><button className="button-outline" onClick={openMembership}>Explore membership <ArrowUpRight size={16}/></button></div><span className="resource-stamp">U/A<br/>FIELD<br/>NOTES</span></div>
       </section>
 
       </> : null}
