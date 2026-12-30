@@ -265,6 +265,17 @@ export default function App() {
     else { setAuthMode("signup"); setModal("auth"); }
   };
 
+  const openMembership = () => {
+    setError("");
+    setMessage("");
+    setShowTrainer(false);
+    setShowMember(false);
+    setShowMembership(true);
+    setMenuOpen(false);
+    setModal("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const openLogin = () => {
     setError("");
     setMessage("");
@@ -408,7 +419,7 @@ export default function App() {
           <h1>BUILT BY<br/><em>WHAT'S</em><br/>POSSIBLE.</h1>
           <p className="hero-sub">Your body isn't a before picture.<br/>It's a capability you haven't finished discovering.</p>
           <div className="hero-actions">
-            <button className="button-primary" onClick={openJoin}>{user ? "Open your member space" : "Find your starting point"} <ArrowUpRight size={17}/></button>
+            <button className="button-primary" onClick={user ? openJoin : openMembership}>{user ? "Open your member space" : "Find your starting point"} <ArrowUpRight size={17}/></button>
             <a className="text-link" href="#the-approach">Our approach <span>↓</span></a>
           </div>
         </div>
