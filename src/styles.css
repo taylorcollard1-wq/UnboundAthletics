@@ -246,3 +246,25 @@ body{font-family:Barlow,sans-serif}
 .workout-notebook .self-history-card p,.workout-notebook .self-history-exercise{color:#464149}
 .workout-notebook-footer{padding-top:13px;border-top:1px solid #c9c7c4}
 @media(max-width:600px){.workout-notebook{grid-template-columns:17px minmax(0,1fr);padding-right:8px}.workout-notebook-paper{padding:14px 11px}.workout-notebook-top,.workout-notebook-footer{font-size:7px}.workout-day-rail button{flex-basis:38px}.workout-notebook .member-set-row{grid-template-columns:1fr 1fr}.workout-notebook .member-set-note{grid-column:1/-1}}
+
+
+/* Account settings: saved training records folder */
+.member-training-archive{margin:20px 0;border:1px solid #38343a;background:#17151a}
+.member-archive-folder{display:flex;width:100%;align-items:center;gap:12px;padding:15px 16px;background:transparent;border:0;color:#e8e5e2;text-align:left;cursor:pointer}
+.member-archive-icon{display:grid;place-items:center;width:40px;height:40px;color:var(--member-accent,#c75b72);background:var(--member-glow,rgba(199,91,114,.16));border:1px solid color-mix(in srgb,var(--member-accent,#c75b72) 45%,transparent)}
+.member-archive-folder-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.member-archive-folder-copy b{font:10px 'DM Mono',monospace;letter-spacing:1px}
+.member-archive-folder-copy small{color:#99949a;font-size:11px}
+.member-archive-count{color:var(--member-accent-soft,#e7a0ad);font:10px 'DM Mono',monospace;white-space:nowrap}
+.member-archive-folder>svg:last-child{color:#aaa}
+.member-archive-content{padding:0 16px 16px;border-top:1px solid #343038}
+.member-archive-intro{display:flex;align-items:flex-start;gap:9px;padding:12px 0;color:#aaa;font-size:11px;line-height:1.6}
+.member-archive-intro svg{flex:0 0 auto;margin-top:2px;color:var(--member-accent,#c75b72)}
+.member-archive-intro p{margin:0}
+.member-archive-empty{padding:14px;border:1px dashed #48434a;color:#aaa;font-size:12px}
+.member-archive-record{margin-top:10px;padding:13px;border:1px solid #38343a;background:#111014}
+.member-archive-record>small{display:block;margin-top:7px;color:var(--member-accent-soft,#e7a0ad);font:8px 'DM Mono',monospace;letter-spacing:1px}
+.member-archive-record>p{color:#aaa;font-size:12px}
+.member-archive-exercise{display:flex;flex-direction:column;gap:4px;margin-top:9px;color:#c7c1c5;font-size:11px}
+.member-archive-exercise b{color:#eee}
+@media(max-width:480px){.member-archive-folder{gap:8px;padding:12px}.member-archive-count{font-size:9px}.member-archive-content{padding:0 10px 12px}}
