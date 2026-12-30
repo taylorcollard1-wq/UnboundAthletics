@@ -10,6 +10,22 @@ export default function CoachWorkspace({onBack}){
  useEffect(()=>{let active=true;supabase.auth.getUser().then(({data})=>{if(active){const saved=data?.user?.user_metadata?.theme_color;setThemeColor(coachThemes.some(x=>x.id===saved)?saved:"lavender");}});return()=>{active=false};},[]);
  async function saveCoachTheme(id){if(!coachThemes.some(x=>x.id===id)||id===themeColor)return;const previous=themeColor;setThemeColor(id);setThemeSaving(true);setThemeNotice("");const {error}=await supabase.auth.updateUser({data:{theme_color:id}});if(error){setThemeColor(previous);setThemeNotice("Could not save your theme. Please try again.");}else setThemeNotice("Appearance saved.");setThemeSaving(false);}
  const [editPlanId,setEditPlanId]=useState(null),[resourceEditId,setResourceEditId]=useState(null),[selfWorkoutHistory,setSelfWorkoutHistory]=useState([]),[clientFoodLogs,setClientFoodLogs]=useState([]),[clientSupplements,setClientSupplements]=useState([]),[clientWaterLogs,setClientWaterLogs]=useState([]),[clientNutritionGoals,setClientNutritionGoals]=useState(null),[checkins,setCheckins]=useState([]),[checkinRescheduleAt,setCheckinRescheduleAt]=useState({}),[checkinAt,setCheckinAt]=useState(""),[checkinNote,setCheckinNote]=useState(""),[assignmentHistory,setAssignmentHistory]=useState([]),[handoffs,setHandoffs]=useState([]),[handoffTarget,setHandoffTarget]=useState(""),[handoffReason,setHandoffReason]=useState(""),[handoffSummary,setHandoffSummary]=useState(""),[tab,setTab]=useState("dashboard"),[dashboardMessages,setDashboardMessages]=useState([]),[inboxMessages,setInboxMessages]=useState([]),[dashboardCheckins,setDashboardCheckins]=useState([]),[dashboardError,setDashboardError]=useState(""), [dashboardInactive,setDashboardInactive]=useState([]),[dashboardProgress,setDashboardProgress]=useState([]),[dashboardVideos,setDashboardVideos]=useState([]),[videoSubmissions,setVideoSubmissions]=useState([]),[videoNotes,setVideoNotes]=useState({}),[roles,setRoles]=useState([]),[currentTrainerId,setCurrentTrainerId]=useState(null),[clients,setClients]=useState([]),[unassignedPaid,setUnassignedPaid]=useState([]),[freeSignupCount,setFreeSignupCount]=useState(0),[leads,setLeads]=useState([]),[resources,setResources]=useState([]),[chosen,setChosen]=useState(null),[profile,setProfile]=useState(null),[progress,setProgress]=useState([]),[plans,setPlans]=useState([]),[messages,setMessages]=useState([]),[message,setMessage]=useState(""),[trainers,setTrainers]=useState([]),[requests,setRequests]=useState([]),[draft,setDraft]=useState(blank),[file,setFile]=useState(null),[search,setSearch]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const trainerHistoryReady=useRef(false);
+ const changeTrainerTab=(nextTab)=>{
+  if(nextTab===tab)return;
+  window.history.pushState({ubaTrainerSpace:true,ubaTrainerTab:nextTab},"",window.location.href);
+  setTab(nextTab);
+ };
+ useEffect(()=>{
+  window.history.replaceState({...window.history.state,ubaTrainerSpace:true,ubaTrainerTab:tab},"",window.location.href);
+  trainerHistoryReady.current=true;
+  const restoreTrainerTab=(event)=>{
+   if(event.state?.ubaTrainerSpace&&event.state?.ubaTrainerTab){setTab(event.state.ubaTrainerTab);}
+   else if(trainerHistoryReady.current){onBack?.();}
+  };
+  window.addEventListener("popstate",restoreTrainerTab);
+  return()=>window.removeEventListener("popstate",restoreTrainerTab);
+ },[]);
  const [trainerInviteEmail,setTrainerInviteEmail]=useState(""),[trainerInviteName,setTrainerInviteName]=useState("");
  const [emailTo,setEmailTo]=useState(""),[emailSubject,setEmailSubject]=useState(""),[emailBody,setEmailBody]=useState("");
  const [plan,setPlan]=useState({title:"Weekly training",week_start:today(),day:"1",session_label:"Day 1",notes:"",exercises:[{exercise_name:"",sets:"3",reps:"8-12",weight:"",unit:"lb",rest:"60",coach_notes:""}]});
