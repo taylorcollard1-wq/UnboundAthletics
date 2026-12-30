@@ -291,7 +291,7 @@ export default function App() {
           setMemberTab("profile");
           setMessage("Your free account is ready. Complete your starting profile below.");
         } else {
-          setMessage("Check your email for the confirmation link. After confirming, come back and sign in to finish your member profile.");
+          setMessage("We sent your confirmation email. Please check your inbox and your spam/junk folder. If it is not there after a few minutes, check that your email address was entered correctly and try signing up again or contact support. After confirming, come back and sign in to finish your member profile.");
         }
       } else {
         const { data, error: signInError } = await supabase.auth.signInWithPassword({
