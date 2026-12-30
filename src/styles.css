@@ -577,11 +577,6 @@ body{font-family:Barlow,sans-serif}
 .membership-table tbody th{color:#d8c8ff}
 .membership-table tfoot th,.membership-table tfoot td{background:#211d29;border-top-color:#665b7b}
 .membership-table tfoot th{color:#d8c8ff}
-.membership-free-signup{border-color:#d8c8ff;color:#d8c8ff}
-.membership-free-signup:hover{background:#d8c8ff;color:#15121c}
-.membership-tier-cta{border-color:#d8c8ff;background:#d8c8ff;color:#15121c;box-shadow:4px 4px 0 #776b9e}
-.membership-tier-cta:hover{box-shadow:2px 2px 0 #776b9e}
-.membership-tier-cta.tier-cta-rebellion,.membership-tier-cta.tier-cta-unleashed{border-color:#d8c8ff;background:#d8c8ff;color:#15121c;box-shadow:4px 4px 0 #776b9e}
 .membership-scroll-cue{border-color:#665b7b;background:#211d29;color:#d8c8ff}
 .membership-scroll-arrow span{color:#d8c8ff}
 @media(max-width:760px){.membership-table-wrap{scrollbar-color:#d8c8ff #211d29}}
