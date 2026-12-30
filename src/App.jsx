@@ -17,7 +17,7 @@ import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.
 import PaidCoachingIntake from "./components/PaidCoachingIntake.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
-const nav = ["The approach", "Training", "Membership", "Resources"];
+const nav = ["The approach", "Training", "Membership", "Resources", "FAQ"];
 const memberThemes = [{id:"rose",label:"Riot Rose",accent:"#c75b72",glow:"rgba(199,91,114,.34)",soft:"#e7a0ad"},{id:"violet",label:"Afterglow",accent:"#a78bfa",glow:"rgba(167,139,250,.34)",soft:"#c4b5fd"},{id:"blue",label:"Voltage",accent:"#55b9ed",glow:"rgba(85,185,237,.34)",soft:"#9bdcf7"},{id:"green",label:"Venom",accent:"#55c49a",glow:"rgba(85,196,154,.32)",soft:"#9be3c4"},{id:"amber",label:"Wildfire",accent:"#e5a34c",glow:"rgba(229,163,76,.32)",soft:"#f2c27e"},{id:"red",label:"Bloodline",accent:"#d83a4e",glow:"rgba(216,58,78,.34)",soft:"#f08b98"},{id:"lavender",label:"Siren",accent:"#d8c8ff",glow:"rgba(216,200,255,.34)",soft:"#eee5ff"},{id:"silver",label:"Ghost",accent:"#b9c2cc",glow:"rgba(185,194,204,.30)",soft:"#e0e5eb"},{id:"seafoam",label:"Riptide",accent:"#78d6c3",glow:"rgba(120,214,195,.32)",soft:"#b2eee1"},{id:"babypink",label:"Baby pink",accent:"#f4a6c1",glow:"rgba(244,166,193,.34)",soft:"#ffd1df"},{id:"steel",label:"Midnight steel",accent:"#5f91b5",glow:"rgba(95,145,181,.34)",soft:"#a9cbe2"}];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
 const tierDisplay = (membership) => {
@@ -130,6 +130,7 @@ export default function App() {
   const [roleRetry, setRoleRetry] = useState(0);
   const [showMember, setShowMember] = useState(false);
   const [showMembership, setShowMembership] = useState(false);
+  const [showFaq, setShowFaq] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
   const changeMemberTab = (nextTab) => {
     if (nextTab === memberTab) return;
@@ -334,6 +335,12 @@ export default function App() {
     else { window.history.pushState({ ubaAuthModal: true, ubaAuthMode: "signup" }, "", window.location.pathname + window.location.search + "#signup"); setAuthMode("signup"); setModal("auth"); }
   };
 
+  const openFaq = () => {
+    window.history.pushState({ ubaPublicFaq: true }, "", window.location.pathname + window.location.search + "#faq");
+    setShowTrainer(false); setShowMember(false); setShowMembership(false); setShowFaq(true);
+    setMenuOpen(false); setModal(""); window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const openMembership = () => {
     window.history.pushState({ ubaPublicMembership: true }, "", window.location.pathname + window.location.search + "#membership");
     setError("");
@@ -341,6 +348,7 @@ export default function App() {
     setShowTrainer(false);
     setShowMember(false);
     setShowMembership(true);
+    setShowFaq(false);
     setMenuOpen(false);
     setModal("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -365,6 +373,7 @@ export default function App() {
         setModal("");
       }
       setShowMembership(hash === "#membership");
+      setShowFaq(hash === "#faq");
       if (!state.ubaMemberEntry && !state.ubaMemberSpace) setShowMember(false);
       if (!state.ubaTrainerWorkspace) setShowTrainer(false);
     };
@@ -495,7 +504,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else {setShowMembership(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(false); setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
@@ -504,7 +513,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("home"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership && !showFaq ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
@@ -544,9 +553,28 @@ export default function App() {
 
       </> : null}
 
+      {showFaq && <section className="faq-page section" id="faq">
+        <div className="section-tag">[ 04 — FREQUENTLY ASKED QUESTIONS ]</div>
+        <div className="faq-page-head"><p className="eyebrow">GOOD QUESTIONS. STRAIGHT ANSWERS.</p><h1>THE <em>FAQ.</em></h1><p>What to know about training, memberships, coaching, and getting started with Unbound Athletics.</p></div>
+        <div className="faq-list">
+          <article><p className="eyebrow">GETTING STARTED</p><h2>How do I get started?</h2><p>Choose the membership that fits what you need, create an account, and complete your starting profile. Your coach can use that information to understand your goals, schedule, and training experience.</p></article>
+          <article><h2>Do I need to be experienced to join?</h2><p>No. Training is built around your current ability, goals, and circumstances. You do not need to arrive already knowing how to do everything.</p></article>
+          <article><h2>Can I use the free membership?</h2><p>Yes. The Entry gives you an account and access to free member resources, food and water logs, and personal workout logging. It does not include an assigned coach or trainer messaging.</p></article>
+          <article><p className="eyebrow">MEMBERSHIPS & BILLING</p><h2>What is included in a paid membership?</h2><p>Paid tiers add different levels of coaching support, assigned training plans, trainer messaging, check-ins, and tracking features. Compare the membership chart for the exact features in each tier.</p></article>
+          <article><h2>How are memberships billed?</h2><p>Paid memberships are billed monthly through Stripe. You can manage your payment method and eligible subscription changes through your billing portal.</p></article>
+          <article><h2>Can I change my membership later?</h2><p>Eligible subscription changes can be managed through your billing portal. If you need help understanding which tier is right for you, contact a trainer before changing.</p></article>
+          <article><p className="eyebrow">COACHING & TRAINING</p><h2>Can I request a specific trainer?</h2><p>Yes. You can tell us which trainer you would prefer. Trainer requests are reviewed by the master trainer, who makes the final assignment.</p></article>
+          <article><h2>How do trainer messages and response times work?</h2><p>Messaging access and response targets depend on your membership tier. Your membership comparison shows the weekly messaging allowance and target response time for each paid tier.</p></article>
+          <article><h2>Do I have to follow my workout plan exactly?</h2><p>Your plan is a guide built around your goals. Record your sets, reps, loads, and notes, and communicate with your coach when something needs adjusting.</p></article>
+          <article><p className="eyebrow">ACCOUNT & SUPPORT</p><h2>Are my resources available without an account?</h2><p>Free member resources are available after you create an account and sign in. The membership comparison and this FAQ page are public.</p></article>
+          <article><h2>How do I get help with my account or membership?</h2><p>Use the coaching contact option or reach out to your assigned trainer from your member space. For billing changes, use the Stripe billing portal.</p></article>
+        </div>
+        <div className="faq-page-cta"><p className="eyebrow">STILL HAVE QUESTIONS?</p><h2>LET US GET YOU<br/><em>POINTED RIGHT.</em></h2><button className="button-primary" onClick={openJoin}>Get started <ArrowUpRight size={16}/></button><button className="button-outline" onClick={openMembership}>Compare memberships <ArrowUpRight size={16}/></button></div>
+      </section>}
+
       {showMembership && <section className="membership section" id="membership"><MembershipOptions membership={user?membership:null} busy={busy} error={error} message={message} onCheckout={code=>user?startCheckout(code):openJoin()} onManageBilling={openBillingPortal} onRequestUpgrade={openJoin} onFreeSignup={openJoin}/><button className="button-outline" onClick={()=>window.history.back()}>Back to site <ArrowUpRight size={15}/></button></section>}
 
-      {!showMembership && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
+      {!showMembership && !showFaq && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer></>}
 
       {modal === "auth" && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
