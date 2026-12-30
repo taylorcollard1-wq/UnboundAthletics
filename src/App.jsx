@@ -47,8 +47,41 @@ const tierDisplay = (membership) => {
 
 
 function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidIntake, onPaidIntakeComplete, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {
-  const [passkeyBusy,setPasskeyBusy]=useState(false); const [passkeyMessage,setPasskeyMessage]=useState(""); const [passkeyError,setPasskeyError]=useState("");
-  async function addPasskey(){setPasskeyBusy(true);setPasskeyMessage("");setPasskeyError("");try{if(!supabase.auth.registerPasskey)throw new Error("Passkey support is unavailable in this browser version.");const {data,error}=await supabase.auth.registerPasskey();if(error)throw error;setPasskeyMessage("Passkey added. Use your device fingerprint, face unlock, or screen lock next time.");}catch(e){setPasskeyError(e.message||"We couldn't add your passkey. Please try again.");}finally{setPasskeyBusy(false);}}
+  const [passkeyBusy,setPasskeyBusy]=useState(false); const [passkeyError,setPasskeyError]=useState("");
+  const [passkeyRegistered,setPasskeyRegistered]=useState(false); const [passkeyStatusReady,setPasskeyStatusReady]=useState(false);
+  useEffect(() => {
+    let active = true;
+    async function checkPasskeys() {
+      if (!user?.id) return;
+      try {
+        if (supabase.auth.passkey?.list) {
+          const { data, error } = await supabase.auth.passkey.list();
+          if (error) throw error;
+          if (active) setPasskeyRegistered(Array.isArray(data) && data.length > 0);
+        }
+      } catch (error) {
+        console.warn("Unable to check registered passkeys:", error);
+      } finally {
+        if (active) setPasskeyStatusReady(true);
+      }
+    }
+    setPasskeyStatusReady(false);
+    checkPasskeys();
+    return () => { active = false; };
+  }, [user?.id]);
+  async function addPasskey(){
+    setPasskeyBusy(true);setPasskeyError("");
+    try {
+      if (!supabase.auth.registerPasskey) throw new Error("Passkey support is unavailable in this browser version.");
+      const { error } = await supabase.auth.registerPasskey();
+      if (error) throw error;
+      setPasskeyRegistered(true);
+    } catch(e) {
+      setPasskeyError(e.message||"We couldn't add your passkey. Please try again.");
+    } finally {
+      setPasskeyBusy(false);
+    }
+  }
   const [showMemberAppearance,setShowMemberAppearance]=useState(false);
   const [pendingCheckoutPlan,setPendingCheckoutPlan]=useState("");
   const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","PROFILE",LockKeyhole]];
@@ -80,7 +113,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
           <div className="membership-strip"><span>MEMBERSHIP</span><strong>{tierLabel} · {membership?.membership_status??"Checking"}</strong></div>
           <section className="member-appearance-wrap"><button type="button" className="member-appearance-toggle" aria-expanded={showMemberAppearance} onClick={()=>setShowMemberAppearance(value=>!value)}><span><small>MAKE IT YOURS / APPEARANCE</small><b>CHOOSE YOUR ACCENT</b></span><ChevronDown size={18}/></button>{showMemberAppearance&&<section className="member-theme-settings"><p>Change the glow and highlight color across your member space. Your choice is saved to your account.</p><div className="member-theme-options" role="group" aria-label="Choose your member theme">{memberThemes.map(option=><button type="button" key={option.id} className={"member-theme-option "+(themeColor===option.id?"selected":"")} onClick={()=>onThemeChange(option.id)} aria-pressed={themeColor===option.id} disabled={busy}><span className="member-theme-swatch" style={{background:option.accent,boxShadow:"0 0 18px "+option.glow}}/><span>{option.label}</span>{themeColor===option.id&&<b>SELECTED</b>}</button>)}</div></section>}</section>
           <MemberTrainingArchive isPaid={Boolean(membership?.is_paid)} />
-          <section className="member-install-card"><p className="eyebrow">ACCOUNT SECURITY / PASSKEY</p><h3>SKIP THE PASSWORD. <em>KEEP IT SECURE.</em></h3><p>Add a passkey to sign in using your device’s fingerprint, face recognition, or screen lock. Your biometric data stays on your device.</p>{passkeyError&&<p className="form-error">{passkeyError}</p>}{passkeyMessage&&<p className="form-success">{passkeyMessage}</p>}<button type="button" className="button-primary" onClick={addPasskey} disabled={passkeyBusy}>{passkeyBusy?<LoaderCircle className="spin" size={16}/>:<Fingerprint size={16}/>} Add a passkey <ArrowUpRight size={15}/></button></section>
+          {passkeyStatusReady&&!passkeyRegistered&&<section className="member-install-card"><p className="eyebrow">OPTIONAL / ACCOUNT SECURITY</p><h3>MAKE SIGN-IN <em>EASIER.</em></h3><p>Set up a passkey now to sign in with your device’s fingerprint, face recognition, or screen lock. Your biometric data stays on your device. You can skip this and set it up later from your Profile.</p>{passkeyError&&<p className="form-error">{passkeyError}</p>}<button type="button" className="button-primary" onClick={addPasskey} disabled={passkeyBusy}>{passkeyBusy?<LoaderCircle className="spin" size={16}/>:<Fingerprint size={16}/>} Set up a passkey <ArrowUpRight size={15}/></button></section>}
           {!membership?.is_paid&&<label className="messaging-consent"><input type="checkbox" checked={messagingConsent} onChange={e=>onMessagingConsent(e.target.checked)} disabled={busy}/><span className="consent-copy"><b className="consent-optional">OPTIONAL / TRAINER CONTACT</b>I’m okay with Unbound Athletics trainers contacting me about coaching and membership options. You can leave this unchecked.</span></label>}
           <form className="auth-form intake-form" onSubmit={onSaveIntake}><div className="form-grid">
             <label>Age<input type="number" required min="13" max="110" value={intake.age_years} onChange={e=>setIntake({...intake,age_years:e.target.value})}/></label>
