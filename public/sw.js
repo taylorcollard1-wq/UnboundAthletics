@@ -1,4 +1,4 @@
-const CACHE_NAME = "unbound-shell-v4";
+const CACHE_NAME = "unbound-shell-v5";
 const APP_ROOT = new URL("./", self.location).pathname;
 const APP_SHELL = [APP_ROOT, APP_ROOT + "index.html", APP_ROOT + "manifest.webmanifest", APP_ROOT + "icon.svg"];
 
