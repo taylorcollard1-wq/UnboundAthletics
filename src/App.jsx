@@ -353,7 +353,7 @@ export default function App() {
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer workspace <ArrowUpRight size={15}/></button>}
           {user
             ? <button className="nav-login" onClick={() => { if (canAccessTrainer) setShowTrainer(true); else { setShowMember(true); setMemberTab("home"); } setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>
-            : <button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button>}
+            : <div className="nav-auth-actions"><button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button><button className="nav-signup" onClick={() => { openJoin(); setMenuOpen(false); }}>Sign up <ArrowUpRight size={15}/></button></div>}
         </nav>
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
