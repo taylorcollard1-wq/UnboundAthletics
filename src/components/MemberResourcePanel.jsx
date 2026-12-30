@@ -32,22 +32,23 @@ export default function MemberResourcePanel({ category = "resources", isPaid = f
     }
     let alive = true;
     (async () => {
-      const result = await supabase.rpc("get_member_resources");
-      if (!alive) return;
-      if (result.error) {
-        setError(result.error.message);
-        setBusy(false);
-        return;
+      try {
+        const result = await supabase.rpc("get_member_resources");
+        if (result.error) throw result.error;
+        const rows = (result.data || []).filter(row => category === "recipe" ? row.category === "recipe" : row.category !== "recipe");
+        if (!alive) return;
+        setItems(rows);
+        const pairs = await Promise.all(rows.filter(row => row.media_storage_path).map(async row => {
+          const signed = await supabase.storage.from("resource-library").createSignedUrl(row.media_storage_path, 3600);
+          return [row.id, signed.error ? null : signed.data?.signedUrl];
+        }));
+        if (!alive) return;
+        setUrls(Object.fromEntries(pairs.filter(([, url]) => url)));
+      } catch (e) {
+        if (alive) setError(e?.message || "Could not load resources.");
+      } finally {
+        if (alive) setBusy(false);
       }
-      const rows = (result.data || []).filter(row => category === "recipe" ? row.category === "recipe" : row.category !== "recipe");
-      setItems(rows);
-      const pairs = await Promise.all(rows.filter(row => row.media_storage_path).map(async row => {
-        const signed = await supabase.storage.from("resource-library").createSignedUrl(row.media_storage_path, 3600);
-        return [row.id, signed.data?.signedUrl];
-      }));
-      if (!alive) return;
-      setUrls(Object.fromEntries(pairs));
-      setBusy(false);
     })();
     return () => { alive = false; };
   }, [category, isPaid]);
