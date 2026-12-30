@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight, Utensils,
-  Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2, Fingerprint
+  Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2, Fingerprint, CalendarDays
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
@@ -16,6 +16,7 @@ import MemberCheckinsPanel from "./components/MemberCheckinsPanel.jsx";
 import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.jsx";
 import PaidCoachingIntake from "./components/PaidCoachingIntake.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
+import MemberRituals from "./components/MemberRituals.jsx";
 
 const nav = ["The approach", "Training", "Membership", "Resources", "FAQ"];
 const memberThemes = [{id:"rose",label:"Riot Rose",accent:"#c75b72",glow:"rgba(199,91,114,.34)",soft:"#e7a0ad"},{id:"violet",label:"Afterglow",accent:"#a78bfa",glow:"rgba(167,139,250,.34)",soft:"#c4b5fd"},{id:"blue",label:"Voltage",accent:"#55b9ed",glow:"rgba(85,185,237,.34)",soft:"#9bdcf7"},{id:"green",label:"Venom",accent:"#55c49a",glow:"rgba(85,196,154,.32)",soft:"#9be3c4"},{id:"amber",label:"Wildfire",accent:"#e5a34c",glow:"rgba(229,163,76,.32)",soft:"#f2c27e"},{id:"red",label:"Bloodline",accent:"#d83a4e",glow:"rgba(216,58,78,.34)",soft:"#f08b98"},{id:"lavender",label:"Siren",accent:"#d8c8ff",glow:"rgba(216,200,255,.34)",soft:"#eee5ff"},{id:"silver",label:"Ghost",accent:"#b9c2cc",glow:"rgba(185,194,204,.30)",soft:"#e0e5eb"},{id:"seafoam",label:"Riptide",accent:"#78d6c3",glow:"rgba(120,214,195,.32)",soft:"#b2eee1"},{id:"babypink",label:"Baby pink",accent:"#f4a6c1",glow:"rgba(244,166,193,.34)",soft:"#ffd1df"},{id:"steel",label:"Midnight steel",accent:"#5f91b5",glow:"rgba(95,145,181,.34)",soft:"#a9cbe2"}];
@@ -38,14 +39,14 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   async function addPasskey(){setPasskeyBusy(true);setPasskeyMessage("");setPasskeyError("");try{if(!supabase.auth.registerPasskey)throw new Error("Passkey support is unavailable in this browser version.");const {data,error}=await supabase.auth.registerPasskey();if(error)throw error;setPasskeyMessage("Passkey added. Use your device fingerprint, face unlock, or screen lock next time.");}catch(e){setPasskeyError(e.message||"We couldn't add your passkey. Please try again.");}finally{setPasskeyBusy(false);}}
   const [showMemberAppearance,setShowMemberAppearance]=useState(false);
   const [pendingCheckoutPlan,setPendingCheckoutPlan]=useState("");
-  const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
   const planCode = String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
   const canAccessRecipeLocker = isPaidMember && ["plus","rebellion","elite","unleashed"].includes(planCode);
   const tierLabel = tierDisplay(membership);
-  const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
+  const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",rituals:"RITUALS.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
   const theme = memberThemes.find(option => option.id === themeColor) || memberThemes[0];
   return <main className="member-shell" style={{"--member-accent":theme.accent,"--member-glow":theme.glow,"--member-accent-soft":theme.soft}}>
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={onSignOut} disabled={busy}><LogOut size={15}/> SIGN OUT</button></div></header>
@@ -55,7 +56,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
       <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{isPaidMember&&!hasPaidIntake?"COMPLETE YOUR COACHING INTAKE.":headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
         {pendingCheckoutPlan?<PaidCoachingIntake userId={user.id} planCode={pendingCheckoutPlan} onCheckout={onCheckout} onCancel={()=>setPendingCheckoutPlan("")}/>:isPaidMember&&!hasPaidIntake?<PaidCoachingIntake userId={user.id} onComplete={onPaidIntakeComplete}/>:<>
         {memberTab==="home"&&<div className="member-home-page"><MemberDashboard name={firstName} isPaid={isPaidMember} onNavigate={setMemberTab}/><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
-        {memberTab==="food"&&<MemberFoodLog/>}
+        {memberTab==="rituals"&&<MemberRituals/>}\n        {memberTab==="food"&&<MemberFoodLog/>}
         {memberTab==="training"&&(hasIntake?<><MemberWorkoutPanel isPaid={isPaidMember} onUpgrade={()=>setMemberTab("membership")}/><MemberVideoSubmissionPanel isPaid={isPaidMember}/></>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
         {memberTab==="membership"&&<MembershipOptions membership={membership} busy={busy} error={error} message={message} onCheckout={code=>setPendingCheckoutPlan(code)} onManageBilling={onManageBilling} onRequestUpgrade={()=>setMemberTab("trainers")} onFreeSignup={()=>setMemberTab("profile")}/>}
         {memberTab==="progress"&&(hasIntake?<><MemberProgressPanel isPaid={isPaidMember} isUnleashed={planCode==="unleashed"||planCode==="elite"}/>{isPaidMember&&<MemberCheckinsPanel/>}</>:<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>)}
