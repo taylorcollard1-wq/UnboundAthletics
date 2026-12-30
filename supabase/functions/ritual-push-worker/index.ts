@@ -10,7 +10,7 @@ Deno.serve(async (req: Request) => {
     const secrets = await sql`select name, decrypted_secret from vault.decrypted_secrets where name in ('ritual_vapid_private','ritual_cron_token')`;
     const secretMap = Object.fromEntries(secrets.map((s: {name:string;decrypted_secret:string}) => [s.name,s.decrypted_secret]));
     const expected = secretMap.ritual_cron_token;
-    const provided = req.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+    const provided = req.headers.get("x-ritual-cron-token");
     if (!expected || provided !== expected) return Response.json({ error: "Unauthorized" }, { status: 401 });
     const publicKey = "BA4MUvPmomrPG3ajXuVSOELNOoLSJL-zcnuilmranvjIl1lG4lDMLIXOsCAtnqUZkUrRhQEO_HZNwbSpN4xL2CU";
     const privateKey = secretMap.ritual_vapid_private;
