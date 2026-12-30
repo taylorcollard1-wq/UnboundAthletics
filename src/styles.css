@@ -466,3 +466,44 @@ body{font-family:Barlow,sans-serif}
 .resources{background:linear-gradient(130deg,#1b171d,#211a29 55%,#1b171d)}
 .feature{border-top-color:rgba(216,200,255,.34)}
 .section-tag{color:#c4b5fd}
+
+/* Compact member-space previews beneath the public membership comparison. */
+.membership-peek{margin:34px 0 8px;padding:clamp(18px,3vw,28px);border:1px solid #443640;background:linear-gradient(135deg,#1b181e,#121116);color:#eee}
+.membership-peek-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.membership-peek-heading h4{margin:7px 0 0;font:400 clamp(27px,4vw,39px)/1.02 'Sedgwick Ave Display',cursive}
+.membership-peek-heading h4 em{color:#e7a0ad;font-style:normal}
+.membership-peek-heading>p:last-child{max-width:310px;margin:0;color:#a9a5aa;font-size:11px;line-height:1.6}
+.membership-peek-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.membership-peek-card{min-width:0;padding:11px;border:1px solid #39333c;background:#17151a}
+.peek-window{min-height:158px;padding:11px;background:#0e0d11;border:1px solid #39313a;overflow:hidden}
+.peek-window-top{display:flex;justify-content:space-between;color:#d9a0ae;font:8px 'DM Mono';letter-spacing:.7px}
+.peek-window-top i{font-style:normal;color:#8e8790}
+.peek-plan-title{display:flex;justify-content:space-between;margin:18px 0 10px;color:#eee;font:700 12px 'Barlow Condensed';letter-spacing:.6px}
+.peek-plan-title b{color:#d99aaa;font:8px 'DM Mono'}
+.peek-exercise{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #29242c}
+.peek-exercise>span{color:#c77b8b;font:8px 'DM Mono'}
+.peek-exercise div{display:grid;gap:2px;flex:1}
+.peek-exercise b{font:600 10px 'Barlow Condensed';color:#eee}
+.peek-exercise small{font:8px 'DM Mono';color:#8f8a91}
+.peek-exercise strong{color:#d99aaa;font-size:14px}
+.peek-progress-line{height:3px;margin-top:10px;background:#39313a}
+.peek-progress-line i{display:block;width:48%;height:100%;background:#d99aaa}
+.peek-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:19px}
+.peek-stat-row>div{padding:9px 7px;border:1px solid #332c36;background:#19161d}
+.peek-stat-row small,.peek-stat-row b{display:block}
+.peek-stat-row small{font:7px 'DM Mono';color:#9b929d}
+.peek-stat-row b{margin-top:5px;font:700 10px 'Barlow Condensed';color:#e7a0ad}
+.peek-chart{height:48px;display:flex;align-items:end;gap:7px;padding:8px 5px 0;border-bottom:1px solid #4b3947}
+.peek-chart i{flex:1;background:linear-gradient(#d99aaa,#6c4658);height:25%}
+.peek-chart i:nth-child(2){height:40%}.peek-chart i:nth-child(3){height:34%}.peek-chart i:nth-child(4){height:57%}.peek-chart i:nth-child(5){height:52%}.peek-chart i:nth-child(6){height:76%}.peek-chart i:nth-child(7){height:92%}
+.peek-chart-caption{display:flex;justify-content:space-between;margin-top:5px;color:#8e8790;font:6px 'DM Mono'}
+.peek-recipe-art{display:flex;align-items:center;justify-content:space-between;min-height:94px;margin-top:13px;padding:10px;background:radial-gradient(circle at 80% 20%,#553143,#211923 62%,#151319)}
+.peek-recipe-art span{align-self:flex-start;color:#e7a0ad;font:9px 'DM Mono'}
+.peek-recipe-art b{font:400 21px/.9 'Sedgwick Ave Display',cursive;color:#f0e6e9;text-align:right}
+.peek-recipe-meta{display:grid;gap:4px;margin-top:9px}
+.peek-recipe-meta b{font:8px 'DM Mono';color:#d99aaa}
+.peek-recipe-meta small{font-size:8px;color:#a39ba4}
+.peek-card-label{display:block;margin:14px 0 7px;color:#d99aaa;font:8px 'DM Mono';letter-spacing:.8px}
+.membership-peek-card h5{margin:0 0 5px;color:#f0e8eb;font:700 15px 'Barlow Condensed'}
+.membership-peek-card>p{margin:0;color:#a9a5aa;font-size:10px;line-height:1.6}
+@media(max-width:760px){.membership-peek-heading{display:block}.membership-peek-heading>p:last-child{margin-top:10px}.membership-peek-grid{grid-template-columns:1fr}.membership-peek-card{display:grid;grid-template-columns:minmax(110px,.9fr) minmax(0,1.1fr);column-gap:12px;align-items:start}.peek-window{grid-row:1/5;min-height:150px}.peek-card-label{margin:2px 0 5px}.membership-peek-card h5{font-size:14px}.membership-peek-card>p{font-size:10px}}
