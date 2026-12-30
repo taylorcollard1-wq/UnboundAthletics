@@ -20,7 +20,7 @@ function productFood(p){
  return {food_name:name||(brand?brand+" product":"Unidentified food — please name it"),brand,barcode:code,serving_label:p.serving_size|| (servingGrams+" g"),servings:1,calories:Math.round(kcal*10)/10,protein_g:Math.round(perServing("proteins")*10)/10,carbs_g:Math.round(perServing("carbohydrates")*10)/10,fat_g:Math.round(perServing("fat")*10)/10,source:"open_food_facts"};
 }
 export default function MemberFoodLog(){
- const [day,setDay]=useState(todayKey()),[rows,setRows]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[food,setFood]=useState(emptyFood),[meal,setMeal]=useState("breakfast"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[scanning,setScanning]=useState(false),[scanFeedback,setScanFeedback]=useState(""),[torchOn,setTorchOn]=useState(false),[focusHint,setFocusHint]=useState("Autofocus enabled · hold the barcode inside the frame"),[focusPoint,setFocusPoint]=useState(null);
+ const [day,setDay]=useState(todayKey()),[rows,setRows]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[food,setFood]=useState(emptyFood),[meal,setMeal]=useState("breakfast"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[scanning,setScanning]=useState(false),[scanFeedback,setScanFeedback]=useState(""),[torchOn,setTorchOn]=useState(false),[focusHint,setFocusHint]=useState("Autofocus enabled · hold the barcode inside the frame"),[focusPoint,setFocusPoint]=useState(null),[cameraZoom,setCameraZoom]=useState(1),[zoomRange,setZoomRange]=useState(null),[focusRange,setFocusRange]=useState(null),[focusDistance,setFocusDistance]=useState(null);
  const videoRef=useRef(null),streamRef=useRef(null),scanRef=useRef(false);
  async function load(){setBusy(true);setError("");const start=new Date(day+"T00:00:00"),end=new Date(day+"T00:00:00");end.setDate(end.getDate()+1);const {data,error:e}=await supabase.from("member_food_logs").select("*").gte("logged_at",start.toISOString()).lt("logged_at",end.toISOString()).order("logged_at",{ascending:true});if(e)setError(e.message);else setRows(data||[]);setBusy(false)}
  useEffect(()=>{load()},[day]);
@@ -68,18 +68,24 @@ export default function MemberFoodLog(){
  }
  async function tapToFocus(event){
   const video=videoRef.current;const track=streamRef.current?.getVideoTracks?.()[0];if(!video||!track)return;
-  const rect=video.getBoundingClientRect();const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-  setFocusPoint({x:event.clientX-rect.left,y:event.clientY-rect.top});
+  const rect=video.getBoundingClientRect();setFocusPoint({x:event.clientX-rect.left,y:event.clientY-rect.top});
   try{
    const caps=track.getCapabilities?.()||{};
-   if(!caps.focusMode?.includes("single-shot")&&!caps.pointsOfInterest){setFocusHint("Tap-to-focus isn't supported by this camera. Continuous autofocus is still active.");return;}
-   const constraint={};
-   if(caps.pointsOfInterest)constraint.pointsOfInterest=[{x,y}];
-   if(caps.focusMode?.includes("single-shot"))constraint.focusMode="single-shot";
-   await track.applyConstraints({advanced:[constraint]});
-   setFocusHint("Focusing where you tapped…");
-   window.setTimeout(()=>setFocusHint("Tap another spot to refocus · hold the barcode steady"),900);
-  }catch{setFocusHint("Tap-to-focus isn't available on this camera. Continuous autofocus is still active.");}
+   if(caps.focusMode?.includes("continuous"))await track.applyConstraints({advanced:[{focusMode:"continuous"}]});
+   if(caps.focusDistance&&Number.isFinite(caps.focusDistance.min)){
+    const target=Math.max(caps.focusDistance.min,Math.min(caps.focusDistance.max,focusDistance??caps.focusDistance.min));
+    await track.applyConstraints({advanced:[{focusDistance:target}]});
+    setFocusHint("Camera focus adjusted · use the focus control below for fine tuning");
+   }else setFocusHint("Your browser doesn't expose manual tap focus. Continuous autofocus remains active; move the barcode slightly closer or farther until sharp.");
+  }catch{setFocusHint("Manual focus isn't exposed by this camera/browser. Continuous autofocus remains active.");}
+ }
+ async function changeZoom(value){
+  const track=streamRef.current?.getVideoTracks?.()[0];const next=Number(value);if(!track||!Number.isFinite(next))return;
+  try{await track.applyConstraints({advanced:[{zoom:next}]});setCameraZoom(next);}catch{setFocusHint("Zoom control isn't available on this camera.");}
+ }
+ async function changeFocus(value){
+  const track=streamRef.current?.getVideoTracks?.()[0];const next=Number(value);if(!track||!Number.isFinite(next))return;
+  try{await track.applyConstraints({advanced:[{focusMode:"manual",focusDistance:next}]});setFocusDistance(next);setFocusHint("Manual focus adjusted.");}catch{setFocusHint("Manual focus control isn't available on this camera.");}
  }
  async function toggleTorch(){
   const track=streamRef.current?.getVideoTracks?.()[0];if(!track)return;
@@ -96,7 +102,7 @@ export default function MemberFoodLog(){
  <div className="food-macro-strip">{[["CALORIES",fmt(totals.calories),"kcal"],["PROTEIN",fmt(totals.protein_g),"g"],["CARBS",fmt(totals.carbs_g),"g"],["FAT",fmt(totals.fat_g),"g"]].map(([label,value,unit])=><div key={label}><span>{label}</span><b>{value}<small> {unit}</small></b></div>)}</div>
  <div className="food-lookup"><form onSubmit={searchFoods}><label>SEARCH FOOD<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Greek yogurt, oats, chicken breast"/></label><button className="button-primary" disabled={busy}><Search size={15}/> Search</button></form>
  <div className="food-scan-actions"><button type="button" onClick={scanning?stopScan:startScan}><Barcode size={17}/>{scanning?"Stop scanner":"Scan barcode"}</button><span>Barcode scan uses your camera.</span></div>
- {scanning&&<div className="food-camera"><div className="food-camera-view"><video ref={videoRef} muted playsInline autoPlay onClick={tapToFocus} aria-label="Camera preview. Tap the barcode area to focus."/><span className="food-focus-reticle" style={focusPoint?{left:focusPoint.x,top:focusPoint.y}:undefined} aria-hidden="true"/><div className="food-scan-frame" aria-hidden="true"><i/><i/><i/><i/></div><span className="food-camera-tip">Center barcode · move slowly closer until sharp</span></div><p className="food-focus-hint">{focusHint}</p><div className="food-camera-controls"><button type="button" onClick={toggleTorch}><Camera size={15}/>{torchOn?"Turn flash off":"Turn flash on"}</button><button type="button" onClick={stopScan}><CameraOff size={15}/> Close camera</button></div></div>}
+ {scanning&&<div className="food-camera"><div className="food-camera-view"><video ref={videoRef} muted playsInline autoPlay onClick={tapToFocus} aria-label="Camera preview. Tap the barcode area to focus."/><span className="food-focus-reticle" style={focusPoint?{left:focusPoint.x,top:focusPoint.y}:undefined} aria-hidden="true"/><div className="food-scan-frame" aria-hidden="true"><i/><i/><i/><i/></div><span className="food-camera-tip">Center barcode · move slowly closer until sharp</span></div><p className="food-focus-hint">{focusHint}</p>{zoomRange&&zoomRange.max>zoomRange.min&&<label className="food-camera-adjust">CAMERA ZOOM <input type="range" min={zoomRange.min} max={zoomRange.max} step="0.1" value={cameraZoom} onChange={e=>changeZoom(e.target.value)}/></label>}{focusRange&&focusRange.max>focusRange.min&&<label className="food-camera-adjust">MANUAL FOCUS <input type="range" min={focusRange.min} max={focusRange.max} step="0.01" value={focusDistance??focusRange.min} onChange={e=>changeFocus(e.target.value)}/></label>}<div className="food-camera-controls"><button type="button" onClick={toggleTorch}><Camera size={15}/>{torchOn?"Turn flash off":"Turn flash on"}</button><button type="button" onClick={stopScan}><CameraOff size={15}/> Close camera</button></div></div>}
  {results.length>0&&<div className="food-search-results">{results.map((p,i)=><button type="button" key={p.code||i} onClick={()=>choose(p)}><b>{p.product_name}</b><small>{p.brands||"Brand not listed"} · {p.serving_size||"Nutrition per 100 g"}</small></button>)}</div>}</div>
  <form className="food-entry-form" onSubmit={save}><div className="food-entry-title"><Utensils size={17}/><b>ADD TO YOUR DAY</b></div>
  <label>Food name<input required maxLength="200" value={food.food_name} onChange={e=>setFood({...food,food_name:e.target.value,source:"manual"})} placeholder="Food or drink"/></label>
