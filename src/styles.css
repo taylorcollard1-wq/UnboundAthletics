@@ -728,3 +728,29 @@ body{font-family:Barlow,sans-serif}
 .support-feedback-history>p>span{font:8px 'DM Mono';color:#9e98a1}
 .support-feedback-history>p>small{grid-column:1/-1;font-size:10px;line-height:1.5;color:#c8c2ca}
 .member-support-feedback .form-success{display:flex;align-items:center;gap:8px}
+
+
+/* Accessibility: make keyboard focus unmistakable without changing the visual theme. */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid #d8c8ff;
+  outline-offset:3px;
+}
+:where(button,a):focus-visible{
+  position:relative;
+  z-index:2;
+}
+.membership-table-wrap:focus-visible{
+  outline:3px solid #d8c8ff;
+  outline-offset:4px;
+}
+
+/* Respect the visitor's reduced-motion preference across the whole experience. */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
