@@ -148,6 +148,8 @@ export default function App() {
   const [roleCheckError, setRoleCheckError] = useState("");
   const [roleRetry, setRoleRetry] = useState(0);
   const [showMember, setShowMember] = useState(false);
+  // Preserve an explicit workspace choice across Supabase auth metadata refreshes.
+  const [workspaceMode, setWorkspaceMode] = useState("auto");
   const [showMembership, setShowMembership] = useState(false);
   const [showFaq, setShowFaq] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
@@ -214,6 +216,7 @@ export default function App() {
       setThemeColor(memberThemes.some(option=>option.id===session?.user?.user_metadata?.theme_color)?session.user.user_metadata.theme_color:"lavender");
       if (session?.user) setAuthRouting(true);
       if (!session?.user) {
+        setWorkspaceMode("auto");
         setAuthRouting(false);
         setShowTrainer(false);
         setShowMember(false);
@@ -242,8 +245,9 @@ export default function App() {
         if (roleError) throw roleError;
         const isTrainer = (data || []).some(row => ["trainer","master_trainer"].includes(row.role));
         setCanAccessTrainer(isTrainer);
-        setShowTrainer(isTrainer);
-        setShowMember(!isTrainer);
+        const useMemberWorkspace = workspaceMode === "member" || (workspaceMode === "auto" && !isTrainer);
+        setShowTrainer(!useMemberWorkspace && isTrainer);
+        setShowMember(useMemberWorkspace);
         if (!isTrainer) setMemberTab(savedMemberTab(user));
         setShowMembership(false);
         setAuthRouting(false);
@@ -257,10 +261,10 @@ export default function App() {
     };
     checkRole();
     return () => { alive = false; };
-  }, [user, roleRetry]);
+  }, [user, roleRetry, workspaceMode]);
 
   useEffect(() => {
-    if (!user || canAccessTrainer) return;
+    if (!user || (canAccessTrainer && workspaceMode !== "member")) return;
     let alive = true;
     const refreshMemberAccess = async () => {
       try {
@@ -300,7 +304,7 @@ export default function App() {
       window.removeEventListener("focus", refreshMemberAccess);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
-  }, [user, canAccessTrainer]);
+  }, [user, canAccessTrainer, workspaceMode]);
 
   async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }
 
@@ -332,6 +336,7 @@ export default function App() {
   }, []);
 
   const openTrainerWorkspace = () => {
+    setWorkspaceMode("trainer");
     window.history.pushState({ ubaTrainerWorkspace: true }, "", window.location.href);
     setShowTrainer(true);
     setShowMember(false);
@@ -348,6 +353,7 @@ export default function App() {
   }, []);
 
   const openMemberWorkspace = () => {
+    setWorkspaceMode("member");
     window.history.pushState({ ubaMemberEntry: true, ubaMemberSpace: true, ubaMemberTab: "home" }, "", window.location.href);
     setShowMember(true);
     setShowTrainer(false);
