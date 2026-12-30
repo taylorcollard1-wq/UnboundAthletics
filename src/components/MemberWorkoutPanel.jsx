@@ -192,15 +192,19 @@ export default function MemberWorkoutPanel({ isPaid = false, onUpgrade = () => {
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
-    const [selfResult,planResult]=await Promise.all([
-      supabase.rpc("get_my_self_workout_history_v1"),
-      isPaid ? supabase.rpc("get_workout_history_v1",{p_client_id:null}) : Promise.resolve({data:[],error:null})
-    ]);
-    if(selfResult.error){setError(selfResult.error.message||"Your workout history could not be loaded.");setSelfHistory([]);}
-    else setSelfHistory(Array.isArray(selfResult.data)?selfResult.data:[]);
-    if(planResult.error){setError(planResult.error.message||"Your trainer program could not be loaded.");setPlans([]);}
-    else setPlans(Array.isArray(planResult.data)?planResult.data:[]);
-    setLoading(false);
+    try {
+      const [selfResult,planResult]=await Promise.all([
+        supabase.rpc("get_my_self_workout_history_v1"),
+        isPaid ? supabase.rpc("get_workout_history_v1",{p_client_id:null}) : Promise.resolve({data:[],error:null})
+      ]);
+      if(selfResult.error)throw selfResult.error;
+      if(planResult.error)throw planResult.error;
+      setSelfHistory(Array.isArray(selfResult.data)?selfResult.data:[]);
+      setPlans(Array.isArray(planResult.data)?planResult.data:[]);
+    } catch(e) {
+      setError(e?.message||"Your workout history could not be loaded. Please try again.");
+      setSelfHistory([]);setPlans([]);
+    } finally { setLoading(false); }
   }, [isPaid]);
 
   useEffect(() => { load(); }, [load]);
