@@ -565,3 +565,23 @@ body{font-family:Barlow,sans-serif}
 .peek-resource-takeaway b{color:#d8c8ff;font:6px 'DM Mono'}
 .peek-resource-takeaway span{color:#eee;font-size:7px}
 .peek-resource-link{margin-top:7px;color:#d8c8ff;font:6px 'DM Mono'}
+
+/* Keep the entire public membership comparison in the Siren lavender theme. */
+.membership-current{border-color:#665b7b;background:#1b1822}
+.membership-current strong{color:#d8c8ff}
+.membership-table-wrap{border-color:#514960;scrollbar-color:#d8c8ff #211d29}
+.membership-table{background:#17151d}
+.membership-table th,.membership-table td{border-bottom-color:#393442;border-right-color:#393442}
+.membership-table thead th{color:#e5dcfa;background:#211d29}
+.membership-table thead th strong{color:#d8c8ff}
+.membership-table tbody th{color:#d8c8ff}
+.membership-table tfoot th,.membership-table tfoot td{background:#211d29;border-top-color:#665b7b}
+.membership-table tfoot th{color:#d8c8ff}
+.membership-free-signup{border-color:#d8c8ff;color:#d8c8ff}
+.membership-free-signup:hover{background:#d8c8ff;color:#15121c}
+.membership-tier-cta{border-color:#d8c8ff;background:#d8c8ff;color:#15121c;box-shadow:4px 4px 0 #776b9e}
+.membership-tier-cta:hover{box-shadow:2px 2px 0 #776b9e}
+.membership-tier-cta.tier-cta-rebellion,.membership-tier-cta.tier-cta-unleashed{border-color:#d8c8ff;background:#d8c8ff;color:#15121c;box-shadow:4px 4px 0 #776b9e}
+.membership-scroll-cue{border-color:#665b7b;background:#211d29;color:#d8c8ff}
+.membership-scroll-arrow span{color:#d8c8ff}
+@media(max-width:760px){.membership-table-wrap{scrollbar-color:#d8c8ff #211d29}}
