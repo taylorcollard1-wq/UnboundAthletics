@@ -294,7 +294,7 @@ export default function App() {
         const useMemberWorkspace = workspaceMode === "member" || (workspaceMode === "auto" && !isTrainer);
         setShowTrainer(!useMemberWorkspace && isTrainer);
         setShowMember(useMemberWorkspace);
-        if (!isTrainer) setMemberTab(savedMemberTab(user));
+        if (!isTrainer) setMemberTab(showPasskeyOnboarding ? "profile" : savedMemberTab(user));
         setShowMembership(false);
         setAuthRouting(false);
       } catch (roleFailure) {
@@ -307,7 +307,7 @@ export default function App() {
     };
     checkRole();
     return () => { alive = false; };
-  }, [user, roleRetry, workspaceMode]);
+  }, [user, roleRetry, workspaceMode, showPasskeyOnboarding]);
 
   useEffect(() => {
     if (!user || (canAccessTrainer && workspaceMode !== "member")) return;
