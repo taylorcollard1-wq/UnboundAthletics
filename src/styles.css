@@ -344,3 +344,36 @@ body{font-family:Barlow,sans-serif}
 .trainer-menu .trainer-theme-settings{margin:12px;border:1px solid var(--trainer-accent);padding:18px}
 .trainer-menu .trainer-theme-settings h2{margin:8px 0}
 @media(max-width:760px){.trainer-menu .trainer-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.trainer-menu .trainer-theme-options button{min-width:0}}
+
+/* Persistent workspace navigation: desktop rail, mobile horizontal scroller */
+.member-tabs{display:flex;flex-direction:column;gap:6px;margin:18px 0 0}
+.member-tabs button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;background:transparent;border:1px solid transparent;color:#a5a79c;text-align:left;font:10px 'DM Mono';letter-spacing:.5px;white-space:nowrap}
+.member-tabs button.active{background:color-mix(in srgb,var(--member-accent) 13%,#17151a);border-color:var(--member-accent);color:#fff}
+.member-tabs button.active svg:last-child{margin-left:auto;color:var(--member-accent)}
+.member-tabs button.locked{color:var(--member-accent-soft)}
+.member-tabs button.locked svg:last-child{margin-left:auto;color:var(--member-accent)}
+.member-menu{display:none}
+.trainer-workspace-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;align-items:start}
+.trainer-workspace-nav{min-width:0;position:sticky;top:14px;align-self:start;border:1px solid var(--trainer-accent);background:#17151a}
+.trainer-workspace-nav-inner{display:flex;flex-direction:column;padding:12px}
+.trainer-workspace-nav .trainer-appearance-toggle{width:100%;margin:0}
+.trainer-workspace-nav .trainer-theme-settings{margin:10px 0 0;padding:14px}
+.trainer-workspace-nav .trainer-tabs{display:flex;flex-direction:column;flex-wrap:nowrap;gap:5px;margin:12px 0 0;padding:0}
+.trainer-workspace-nav .trainer-tabs button{width:100%;justify-content:flex-start;text-align:left}
+.trainer-workspace-content{min-width:0}
+@media(max-width:760px){
+ .member-layout{display:block}
+ .member-sidebar{padding:10px 0 0;border-right:0;border-bottom:1px solid #34362f}
+ .member-sidebar .eyebrow,.member-sidebar>h1,.member-sidebar-account{display:none}
+ .member-tabs{display:flex;flex-direction:row;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;gap:7px;margin:0;padding:0 14px 10px;scrollbar-width:thin}
+ .member-tabs button{width:auto;min-width:max-content;flex:0 0 auto;padding:11px 13px;font-size:9px}
+ .member-tabs button.active svg:last-child{display:none}
+ .member-page{padding:25px 18px 55px}
+ .trainer-workspace-layout{display:block}
+ .trainer-workspace-nav{position:sticky;top:0;z-index:8;margin:0 -18px 20px;border-left:0;border-right:0}
+ .trainer-workspace-nav-inner{padding:9px 12px}
+ .trainer-workspace-nav .trainer-appearance-toggle{padding:11px 12px}
+ .trainer-workspace-nav .trainer-tabs{display:flex;flex-direction:row;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;padding:4px 0 7px;margin:8px 0 0;scrollbar-width:thin}
+ .trainer-workspace-nav .trainer-tabs button{width:auto;min-width:max-content;flex:0 0 auto}
+ .trainer-workspace-content{min-width:0}
+}
