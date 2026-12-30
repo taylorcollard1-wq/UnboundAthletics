@@ -602,3 +602,11 @@ body{font-family:Barlow,sans-serif}
 .faq-page-cta h2{margin:10px 0 20px;color:#eee;font:800 clamp(32px,5vw,48px)/.95 'Barlow Condensed'}
 .faq-page-cta .button-outline{margin-left:12px}
 @media(max-width:760px){.faq-page{padding-top:24px}.faq-page-head{margin:22px 0 30px}.faq-list{grid-template-columns:1fr}.faq-list article{padding:20px 0}.faq-page-cta{padding:20px}.faq-page-cta .button-outline{margin:12px 0 0}}
+
+.inline-terms-link{display:inline;padding:0;border:0;background:none;color:var(--acid,#d8c8ff);font:inherit;text-decoration:underline;cursor:pointer}
+.terms-panel{max-height:42vh;overflow:auto;margin:10px 0 16px;padding:16px;border:1px solid #625779;background:#17151d;color:#c7c0ce}
+.terms-panel h3{margin:0 0 8px;color:#d8c8ff;font:700 17px 'Barlow Condensed';letter-spacing:.5px}
+.terms-panel .terms-version{margin:0 0 16px;color:#9d93ad;font:10px 'DM Mono'}
+.terms-panel h4{margin:16px 0 5px;color:#d8c8ff;font:700 14px 'Barlow Condensed'}
+.terms-panel p{margin:0;color:#bdb7c4;font-size:12px;line-height:1.65}
+.terms-panel .terms-disclaimer{margin-top:18px;padding-top:12px;border-top:1px solid #514960;color:#e5a34c}
