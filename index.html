@@ -19,7 +19,21 @@
   <body>
     <div id="root"><div class="boot-message">UNBOUND ATHLETICS / STARTING</div></div>
     <script type="module">
-      import("./src/main.jsx").catch((error) => {
+      // Recover automatically when a browser or installed PWA holds an older
+      // HTML shell that points at a hashed CSS/JS asset from a previous deploy.
+      window.addEventListener("vite:preloadError", (event) => {
+        event.preventDefault();
+        const retryKey = "uba-vite-preload-retry";
+        if (!sessionStorage.getItem(retryKey)) {
+          sessionStorage.setItem(retryKey, "1");
+          window.location.reload();
+        } else {
+          sessionStorage.removeItem(retryKey);
+        }
+      });
+      import("./src/main.jsx").then(() => {
+        sessionStorage.removeItem("uba-vite-preload-retry");
+      }).catch((error) => {
         const root = document.getElementById("root");
         const panel = document.createElement("pre");
         panel.className = "boot-error";
