@@ -29,27 +29,20 @@ export default function MemberFoodLog(){
  async function searchFoods(e){
   e?.preventDefault();const term=query.trim();if(!term)return;
   setBusy(true);setError("");setNotice("");setResults([]);
-  const fields="code,product_name,product_name_en,generic_name,generic_name_en,brands,quantity,serving_size,serving_quantity,nutriments";
-  const hosts=["https://world.openfoodfacts.net","https://world.openfoodfacts.org"];
-  let lastError=null;
   try{
-   for(const host of hosts){
-    try{
-     const url=host+"/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=15&fields="+fields;
-     const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),10000);
-     let response;
-     try{response=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});}finally{window.clearTimeout(timeout);}
-     if(response.status===429||response.status===503){lastError=new Error("Food database is temporarily busy.");continue;}
-     if(!response.ok){lastError=new Error("Food database returned error "+response.status+".");continue;}
-     const data=await response.json();
-     const products=(data.products||[]).filter(p=>(p.product_name||p.product_name_en||p.generic_name||p.generic_name_en||p.brands)&&p.nutriments);
-     setResults(products);
-     if(products.length){setNotice(products.length+" matching products found. Choose the closest label match.");return;}
-     lastError=new Error("No matching products found.");
-    }catch(err){lastError=err?.name==="AbortError"?new Error("Food search timed out. Try again in a moment."):err;}
-   }
-   if(lastError?.message==="No matching products found.")setNotice("No matching products found. Try the brand name or enter nutrition manually.");
-   else setError("Food search is temporarily unavailable. The product database may be rate-limiting requests. Please wait a moment and try again, or enter the food manually.");
+   const params=new URLSearchParams({q:term,langs:"en",page:"1",page_size:"15",fields:"code,product_name,product_name_en,generic_name,generic_name_en,brands,quantity,serving_size,serving_quantity,nutriments",sort_by:"-unique_scans_n"});
+   const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),12000);
+   let response;
+   try{response=await fetch("https://search.openfoodfacts.org/search?"+params.toString(),{signal:controller.signal,headers:{Accept:"application/json"}});}finally{window.clearTimeout(timeout);}
+   if(!response.ok)throw new Error("Food search service returned "+response.status+".");
+   const data=await response.json();
+   const hits=Array.isArray(data.hits)?data.hits:Array.isArray(data.products)?data.products:[];
+   const products=hits.map(hit=>hit._source||hit.product||hit).filter(p=>(p.product_name||p.product_name_en||p.generic_name||p.generic_name_en||p.brands)&&p.nutriments);
+   setResults(products);
+   if(products.length)setNotice(products.length+" matching products found. Choose the closest product and serving label.");
+   else setNotice("No matching products found. Try a brand name or enter nutrition manually.");
+  }catch(err){
+   setError(err?.name==="AbortError"?"Food search timed out. Please try again.":"Food search is temporarily unavailable. Please try again in a moment or enter nutrition manually.");
   }finally{setBusy(false);}
  }
  function choose(p){setFood(productFood(p));setResults([]);setQuery("");setNotice("Nutrition values loaded. Check the serving size and values before saving.");}
