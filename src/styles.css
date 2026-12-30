@@ -215,3 +215,34 @@ body{font-family:Barlow,sans-serif}
 .trainer-shell .trainer-theme-settings small{display:block;margin-top:8px;color:var(--trainer-accent-soft)}
 .trainer-shell button.active,.trainer-shell button[aria-current="page"]{border-color:var(--trainer-accent)}
 .trainer-shell a:hover,.trainer-shell button:hover{--trainer-hover:var(--trainer-glow)}
+
+
+/* Personal workout notebook — tactile paper and horizontal day flipping */
+.workout-notebook{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);max-width:980px;margin:22px 0 30px;padding:13px 14px 13px 0;background:#252126;border:1px solid #4b4145;box-shadow:0 18px 45px rgba(0,0,0,.32);transform:rotate(-.25deg)}
+.workout-notebook-binding{display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:18px 0;background:linear-gradient(90deg,#171419,#393139,#19161b)}
+.workout-notebook-binding span{width:12px;height:12px;border:2px solid #8e8588;border-radius:50%;background:#242126;box-shadow:inset 0 1px 3px #000}
+.workout-notebook-paper{min-width:0;position:relative;padding:20px clamp(14px,3vw,30px);color:#29272a;background:repeating-linear-gradient(to bottom,#f0eee8 0,#f0eee8 30px,#d9dce0 31px,#f0eee8 32px);box-shadow:inset 5px 0 10px rgba(0,0,0,.12)}
+.workout-notebook-top,.workout-notebook-footer{display:flex;justify-content:space-between;gap:10px;color:#777078;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.workout-day-rail{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:13px 2px 15px;border-bottom:1px solid #c9c7c4;scrollbar-color:#8b858a transparent;scrollbar-width:thin}
+.workout-day-rail button{display:flex;flex:0 0 43px;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 5px;border:1px solid transparent;background:transparent;color:#69656b;scroll-snap-align:center;cursor:pointer}
+.workout-day-rail button small{font:9px 'DM Mono',monospace;text-transform:uppercase}
+.workout-day-rail button b{font:600 17px Georgia,serif}
+.workout-day-rail button i{height:7px;font-size:7px;color:#a13f58;font-style:normal}
+.workout-day-rail button.active{background:#ded9d8;border-color:#a69da0;color:#29272a;box-shadow:0 2px 5px #0001}
+.workout-notebook-date{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid #c9c7c4}
+.workout-notebook-date>button{width:34px;height:34px;border:1px solid #a7a1a0;background:#e6e2dc;color:#333;font-size:20px;cursor:pointer}
+.workout-notebook-date>div{text-align:center}
+.workout-notebook-date span,.workout-notebook-section-title{color:#8c3f55;font:9px 'DM Mono',monospace;letter-spacing:1.2px}
+.workout-notebook-date h4{margin:5px 0 0;color:#302d31;font:600 clamp(17px,3vw,24px) Georgia,serif}
+.workout-notebook .self-log-form{margin:0;padding:16px 0 10px;background:transparent;border:0;box-shadow:none}
+.workout-notebook .self-log-form label{color:#49444a}
+.workout-notebook .self-log-form input,.workout-notebook .self-log-form select,.workout-notebook .self-log-form textarea{background:rgba(255,255,255,.78);border:1px solid #c5c0c0;color:#28252a}
+.workout-notebook .self-log-exercise{border-color:#c6c0bf;background:rgba(255,255,255,.36)}
+.workout-notebook .self-log-exercise-head b,.workout-notebook .self-log-form .member-add-set{color:#8c3f55}
+.workout-notebook .workout-notebook-section-title{display:flex;justify-content:space-between;margin:0 0 13px;padding-bottom:8px;border-bottom:1px solid #c9c7c4}
+.workout-day-entries{padding:14px 0 0;border-bottom:1px solid #c9c7c4}
+.workout-day-entries>.eyebrow{color:#8c3f55}
+.workout-notebook .self-history-card{margin:8px 0;padding:12px;border:1px solid #c6c0bf;background:rgba(255,255,255,.45)}
+.workout-notebook .self-history-card p,.workout-notebook .self-history-exercise{color:#464149}
+.workout-notebook-footer{padding-top:13px;border-top:1px solid #c9c7c4}
+@media(max-width:600px){.workout-notebook{grid-template-columns:17px minmax(0,1fr);padding-right:8px}.workout-notebook-paper{padding:14px 11px}.workout-notebook-top,.workout-notebook-footer{font-size:7px}.workout-day-rail button{flex-basis:38px}.workout-notebook .member-set-row{grid-template-columns:1fr 1fr}.workout-notebook .member-set-note{grid-column:1/-1}}
