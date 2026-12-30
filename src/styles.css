@@ -450,3 +450,5 @@ body{font-family:Barlow,sans-serif}
 }
 @keyframes membership-swipe-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.membership-scroll-arrow span{animation:none}}
+
+.trainer-account-actions{display:flex;flex-direction:column;align-items:stretch;gap:4px}.trainer-account-actions .trainer-logout-link{opacity:.82;font-size:.85em}
