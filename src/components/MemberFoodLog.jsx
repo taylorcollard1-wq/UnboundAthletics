@@ -29,7 +29,13 @@ export default function MemberFoodLog(){
  async function searchFoods(e){
   e?.preventDefault();const term=query.trim();if(!term)return;
   setBusy(true);setError("");setNotice("");setResults([]);
+  let saved=[];
   try{
+   const {data:{user}}=await supabase.auth.getUser();
+   if(user){
+    const {data:prior,error:priorError}=await supabase.from("member_food_logs").select("food_name,brand,barcode,serving_label,servings,calories,protein_g,carbs_g,fat_g,source").eq("user_id",user.id).ilike("food_name","%"+term.replace(/[%_]/g,"\\$&")+"%").order("created_at",{ascending:false}).limit(12);
+    if(!priorError)saved=(prior||[]).map(p=>({...p,_local:true}));
+   }
    const params=new URLSearchParams({q:term,langs:"en",page:"1",page_size:"15",fields:"code,product_name,product_name_en,generic_name,generic_name_en,brands,quantity,serving_size,serving_quantity,nutriments",sort_by:"-unique_scans_n"});
    const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),12000);
    let response;
@@ -38,11 +44,12 @@ export default function MemberFoodLog(){
    const data=await response.json();
    const hits=Array.isArray(data.hits)?data.hits:Array.isArray(data.products)?data.products:[];
    const products=hits.map(hit=>hit._source||hit.product||hit).filter(p=>(p.product_name||p.product_name_en||p.generic_name||p.generic_name_en||p.brands)&&p.nutriments);
-   setResults(products);
-   if(products.length)setNotice(products.length+" matching products found. Choose the closest product and serving label.");
+   setResults([...saved,...products]);
+   if(saved.length||products.length)setNotice((saved.length?saved.length+" from your food history · ":"")+products.length+" database matches. Choose an entry.");
    else setNotice("No matching products found. Try a brand name or enter nutrition manually.");
   }catch(err){
-   setError(err?.name==="AbortError"?"Food search timed out. Please try again.":"Food search is temporarily unavailable. Please try again in a moment or enter nutrition manually.");
+   if(saved.length){setResults(saved);setNotice(saved.length+" matching entries from your food history. The public database is temporarily unavailable.");}
+   else setError(err?.name==="AbortError"?"Food search timed out. Please try again.":"Food search is temporarily unavailable. Please try again in a moment or enter nutrition manually.");
   }finally{setBusy(false);}
  }
  function choose(p){if(p._local){setFood({...p,servings:1,source:p.source||"saved_manual"});setNotice("Your previous entry was restored. Check the serving and macros.");}else{setFood(productFood(p));setNotice("Nutrition values loaded. Check the serving size and values before saving.");}setResults([]);setQuery("");}
