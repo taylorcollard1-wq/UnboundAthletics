@@ -624,3 +624,42 @@ body{font-family:Barlow,sans-serif}
 
 
 .ritual-push-setup{border:1px solid #49433f;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111116}.ritual-push-setup>div{display:flex;flex-direction:column;gap:5px}.ritual-push-setup b{font:9px 'DM Mono';letter-spacing:.8px;color:var(--member-accent,var(--acid))}.ritual-push-setup span{font:10px/1.5 Barlow;color:#a5a79c}.ritual-push-button{background:transparent;border:1px solid var(--member-accent,var(--acid));color:#eee;padding:10px 12px;font:8px 'DM Mono';letter-spacing:.5px;white-space:nowrap}.ritual-push-button:disabled{opacity:.55;cursor:default}@media(max-width:520px){.ritual-push-setup{align-items:stretch;flex-direction:column}.ritual-push-button{width:100%}}
+
+
+/* Receipts / dated member measurement and private photo history */
+.member-receipts{display:grid;gap:18px;color:#e8e8df}
+.member-receipts>h3{font:800 clamp(42px,6vw,68px)/.9 'Barlow Condensed';letter-spacing:-1px;margin:0}
+.member-receipts>h3 em{font-style:normal;color:var(--member-accent)}
+.receipt-intro{max-width:720px;color:#a5a79c;font-size:13px;line-height:1.8;margin:0 0 8px}
+.receipt-section{padding:22px;background:#17151a;border:1px solid #39363a;display:grid;gap:16px}
+.receipt-section-title{display:flex;align-items:center;gap:13px}
+.receipt-section-title>svg{color:var(--member-accent);width:22px;height:22px;flex:0 0 auto}
+.receipt-section-title h4{font:700 17px 'Barlow Condensed';letter-spacing:.8px;margin:0}
+.receipt-section-title p{font-size:11px;color:#9fa096;margin:4px 0 0}
+.receipt-form{display:grid;gap:13px}
+.receipt-form label{display:grid;gap:6px;color:#a5a79c;font:9px 'DM Mono';letter-spacing:.4px}
+.receipt-form input,.receipt-form select,.receipt-form textarea{width:100%;box-sizing:border-box;background:#101014;border:1px solid #45483d;color:#eee;padding:11px;font:12px Barlow;min-width:0}
+.receipt-input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.receipt-unit-label{display:flex;align-items:center;gap:8px;color:var(--member-accent);font:9px 'DM Mono';letter-spacing:.8px;margin:4px 0 0}
+.receipt-locked-note{padding:12px;border:1px dashed #51404a;color:#aaa;font-size:11px;line-height:1.7;margin:0}
+.receipt-history{display:grid;gap:10px}
+.receipt-history h5{font:9px 'DM Mono';letter-spacing:1px;color:var(--member-accent);margin:8px 0 0}
+.receipt-history>article{padding:13px 0;border-bottom:1px solid #39363a;display:grid;gap:8px}
+.receipt-history>article>b{font:10px 'DM Mono';color:#e5e3da}
+.receipt-history-values{display:flex;flex-wrap:wrap;gap:7px}
+.receipt-history-values span{padding:6px 8px;background:#222026;border:1px solid #38343b;color:#c9c8c0;font-size:10px}
+.receipt-history>article p{margin:0;color:#a5a79c;font-size:11px;line-height:1.6}
+.receipt-view-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.receipt-view-tabs button{padding:9px 13px;background:#101014;border:1px solid #45483d;color:#aaa;font:9px 'DM Mono';letter-spacing:.6px}
+.receipt-view-tabs button.active{border-color:var(--member-accent);color:#fff;background:color-mix(in srgb,var(--member-accent) 14%,#17151a)}
+.receipt-comparisons{display:grid;gap:14px}
+.receipt-compare-card{padding:13px;background:#101014;border:1px solid #39363a;min-width:0}
+.receipt-compare-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.receipt-compare-heading b{font:9px 'DM Mono';letter-spacing:.6px;color:#e8e8df}
+.receipt-compare-heading span{font:8px 'DM Mono';color:var(--member-accent)}
+.receipt-compare-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.receipt-compare-images figure{margin:0;min-width:0}
+.receipt-compare-images img{display:block;width:100%;height:clamp(190px,30vw,360px);object-fit:contain;background:#09090b;border:1px solid #343139}
+.receipt-compare-images figcaption{font:8px 'DM Mono';color:#a5a79c;margin-top:8px;text-align:center}
+.receipt-report-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #39363a;color:#ccc;font-size:11px}
+@media(max-width:620px){.receipt-section{padding:15px}.receipt-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt-compare-images{gap:6px}.receipt-compare-images img{height:220px}.receipt-compare-heading{align-items:flex-start;flex-direction:column}.receipt-report-row{align-items:flex-start;flex-direction:column}}
