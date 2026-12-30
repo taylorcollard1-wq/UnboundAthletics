@@ -309,3 +309,25 @@ body{font-family:Barlow,sans-serif}
 .member-dashboard-foot>span{color:#88818a;font:8px 'DM Mono',monospace;letter-spacing:.8px}
 .member-dashboard-foot button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--member-accent-soft,#e7a0ad);font:9px 'DM Mono',monospace;cursor:pointer}
 @media(max-width:480px){.member-dashboard-grid{gap:8px}.member-dashboard-card{min-height:145px;padding:12px}.member-dashboard-value{font-size:28px}.member-dashboard-card>strong{font-size:9px}.member-dashboard-foot{align-items:flex-start;flex-direction:column}}
+
+
+/* Workspace accent colors: every pink detail follows the saved selection. */
+.trainer-shell{--acid:var(--trainer-accent);--trainer-pink:var(--trainer-accent)}
+.trainer-shell .trainer-brand b:after,.trainer-shell .trainer-brand span,.trainer-shell .trainer-demo,.trainer-shell .trainer-eyebrow,.trainer-shell .trainer-heading h1 em,.trainer-shell .trainer-panel h2 em,.trainer-shell .trainer-tabs button.active,.trainer-shell .trainer-stats article strong,.trainer-shell .trainer-icon-button,.trainer-shell .trainer-add,.trainer-shell .trainer-client.selected,.trainer-shell .trainer-status.attention,.trainer-shell .trainer-exercise-title>span,.trainer-shell .trainer-days button.active,.trainer-shell .trainer-days button i,.trainer-shell .trainer-small-button,.trainer-shell .trainer-lead:hover{color:var(--trainer-accent)!important}
+.trainer-shell .trainer-demo,.trainer-shell .trainer-icon-button,.trainer-shell .trainer-add,.trainer-shell .trainer-tabs button.active,.trainer-shell .trainer-client.selected,.trainer-shell .trainer-days button.active,.trainer-shell .trainer-small-button{border-color:var(--trainer-accent)!important}
+.trainer-shell .trainer-tabs button.active,.trainer-shell .trainer-client.selected,.trainer-shell .trainer-days button.active{background:var(--trainer-accent-soft)!important}
+.trainer-shell .trainer-tabs button.active,.trainer-shell .trainer-heading h1 em,.trainer-shell .trainer-panel h2 em{ text-shadow:0 0 18px var(--trainer-glow)}
+.trainer-menu{margin:18px 0 24px;border:1px solid var(--trainer-accent);background:#17151a}
+.trainer-menu>summary,.member-menu>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font:10px 'DM Mono';letter-spacing:1px;color:var(--trainer-accent)}
+.trainer-menu>summary::-webkit-details-marker,.member-menu>summary::-webkit-details-marker{display:none}
+.trainer-menu .trainer-tabs{margin:0;padding:12px;display:flex;flex-wrap:wrap;gap:8px}
+.trainer-menu .trainer-tabs button{margin:0}
+.member-shell{--acid:var(--member-accent);--member-pink:var(--member-accent)}
+.member-shell .member-page-heading h2 em,.member-shell .member-page h2 em,.member-shell .member-page h3 em,.member-shell .member-sidebar h1 em,.member-shell .member-status,.member-shell .member-theme-settings h3 em,.member-shell .member-profile-intro h3 em{color:var(--member-accent)!important}
+.member-shell .member-sidebar nav button.active,.member-shell .member-quick-grid button:hover,.member-shell .member-theme-option.selected{border-color:var(--member-accent)!important;color:var(--member-accent)!important;background:var(--member-accent-soft,#292029)!important}
+.member-shell .member-theme-settings,.member-shell .member-profile-intro,.member-shell .member-progress-card,.member-shell .member-dashboard-card{--acid:var(--member-accent)}
+.member-menu{margin:18px 0;border:1px solid var(--member-accent);background:#17151a}
+.member-menu>summary{color:var(--member-accent)}
+.member-menu nav{display:flex;flex-direction:column;padding:8px}
+.member-menu nav button{width:100%}
+@media(max-width:760px){.trainer-menu .trainer-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.trainer-menu .trainer-tabs button{min-width:0}.member-menu nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}}
