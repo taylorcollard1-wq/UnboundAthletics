@@ -38,6 +38,7 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
   const [recordedDate, setRecordedDate] = useState(dateInputValue());
   const [weight, setWeight] = useState("");
   const [weightUnit, setWeightUnit] = useState("lb");
+  const [weightDisplayUnit, setWeightDisplayUnit] = useState("lb");
   const [bodyFat, setBodyFat] = useState("");
   const [measurements, setMeasurements] = useState(blankMeasures);
   const [notes, setNotes] = useState("");
@@ -89,11 +90,11 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
     .sort((a,b) => new Date(a.captured_at) - new Date(b.captured_at)), [photos, photoUrls, selectedView]);
 
   const metricOptions = useMemo(() => {
-    const options = [{ key: "weight", label: "Weight", unit: entries.find(row => row.weight !== null)?.weight_unit || "lb" }];
+    const options = [{ key: "weight", label: "Weight", unit: weightDisplayUnit }];
     if (entries.some(row => row.body_fat_percent !== null && row.body_fat_percent !== undefined)) options.push({ key: "body_fat_percent", label: "Body fat", unit: "%" });
     measurementFields.forEach(([key, label]) => { if (entries.some(row => row[key] !== null && row[key] !== undefined)) options.push({ key, label, unit: "in" }); });
     return options.filter(option => option.key !== "weight" || entries.some(row => row.weight !== null && row.weight !== undefined));
-  }, [entries]);
+  }, [entries, weightDisplayUnit]);
   const activeMetric = metricOptions.find(option => option.key === selectedMetric) || metricOptions[0];
   const metricSeries = useMemo(() => {
     if (!activeMetric) return [];
@@ -209,7 +210,8 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
         <label>Entry date<input type="date" value={recordedDate} onChange={e=>setRecordedDate(e.target.value)} /></label>
         <div className="receipt-input-grid">
           <label>Weight<input type="number" min="0" step=".1" value={weight} onChange={e=>setWeight(e.target.value)} placeholder="—"/></label>
-          <label>Weight unit<select value={weightUnit} onChange={e=>setWeightUnit(e.target.value)}><option value="lb">Pounds</option><option value="kg">Kilograms</option></select></label>
+          <label>Record weight in<select value={weightUnit} onChange={e=>setWeightUnit(e.target.value)}><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
+          {weight.trim() && Number(weight)>0 && <p className="receipt-weight-conversion">ALSO EQUALS · {weightUnit==="lb"?(Number(weight)/2.2046226218).toFixed(1)+" kg":(Number(weight)*2.2046226218).toFixed(1)+" lb"}</p>}
           {isPaid && <label>Body fat %<input type="number" min="0" max="100" step=".1" value={bodyFat} onChange={e=>setBodyFat(e.target.value)} placeholder="—"/></label>}
         </div>
         {isPaid ? <><p className="receipt-unit-label"><Ruler size={14}/> BODY MEASUREMENTS · INCHES</p><div className="receipt-input-grid">{measurementFields.map(([key,label])=><label key={key}>{label}<input type="number" min="0" step=".1" value={measurements[key]} onChange={e=>setMeasurements(old=>({...old,[key]:e.target.value}))} placeholder="—"/></label>)}</div></> : <p className="receipt-locked-note">Body measurements and body composition unlock with a paid coaching membership.</p>}
@@ -221,7 +223,7 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
         {metricOptions.length ? <>
           <div className="receipt-metric-buttons">{metricOptions.map(option=><button type="button" key={option.key} className={activeMetric?.key===option.key?"active":""} aria-pressed={activeMetric?.key===option.key} onClick={()=>setSelectedMetric(option.key)}><span>{option.label}</span><b>{(()=>{const row=entries.find(item=>item[option.key]!==null&&item[option.key]!==undefined);return row?Number(row[option.key]).toFixed(1).replace(/\\.0$/,""):"—"})()} {option.unit}</b><small>VIEW GRAPH ↗</small></button>)}</div>
           <div className="receipt-metric-chart">
-            <div className="receipt-metric-chart-heading"><div><span>HISTORY GRAPH</span><strong>{activeMetric?.label}</strong></div><b>{metricSeries.length} ENTRIES</b></div>
+            <div className="receipt-metric-chart-heading"><div><span>HISTORY GRAPH</span><strong>{activeMetric?.label}</strong></div><div className="receipt-weight-unit-toggle"><button type="button" className={weightDisplayUnit==="lb"?"active":""} onClick={()=>setWeightDisplayUnit("lb")}>LB</button><button type="button" className={weightDisplayUnit==="kg"?"active":""} onClick={()=>setWeightDisplayUnit("kg")}>KG</button></div><b>{metricSeries.length} ENTRIES</b></div>
             {metricSeries.length>1 ? <><svg viewBox="0 0 320 120" role="img" aria-label={activeMetric.label+" measurement history graph"}><line x1="12" y1="94" x2="308" y2="94" stroke="currentColor" opacity=".2"/><polyline fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={graphPolyline}/>{graphCoordinates.map((point,index)=><circle key={metricSeries[index].date+"-"+index} cx={point.x} cy={point.y} r="3.5" fill="currentColor"><title>{new Date(metricSeries[index].date).toLocaleDateString()+": "+metricSeries[index].value.toFixed(1)+" "+metricSeries[index].unit}</title></circle>)}</svg><div className="receipt-metric-chart-meta"><span>{new Date(metricSeries[0].date).toLocaleDateString()}</span><strong>{graphMin.toFixed(1)}–{graphMax.toFixed(1)} {activeMetric.unit}</strong><span>{new Date(metricSeries[metricSeries.length-1].date).toLocaleDateString()}</span></div></> : <p>{metricSeries.length===1?"One entry saved. Add another recorded value to see your trend line.":"No recorded values for this measurement yet."}</p>}
             <div className="receipt-metric-data">{metricSeries.slice().reverse().map((point,index)=><span key={point.date+"-"+index}><b>{new Date(point.date).toLocaleDateString()}</b>{point.value.toFixed(1).replace(/\\.0$/,"")} {point.unit}</span>)}</div>
           </div>
@@ -231,7 +233,7 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
         <h5>YOUR HISTORY</h5>
         {entries.length ? entries.map(row=><article key={row.id}>
           <b>{new Date(row.recorded_at).toLocaleDateString()}</b>
-          <div className="receipt-history-values">{row.weight !== null && <span>Weight: {row.weight} {row.weight_unit}</span>}{row.body_fat_percent !== null && <span>Body fat: {row.body_fat_percent}%</span>}{measurementFields.map(([key,label])=>row[key] !== null && <span key={key}>{label}: {row[key]} in</span>)}</div>
+          <div className="receipt-history-values">{row.weight !== null && <span>Weight: {row.weight} {row.weight_unit} · {row.weight_unit==="lb"?(Number(row.weight)/2.2046226218).toFixed(1)+" kg":(Number(row.weight)*2.2046226218).toFixed(1)+" lb"}</span>}{row.body_fat_percent !== null && <span>Body fat: {row.body_fat_percent}%</span>}{measurementFields.map(([key,label])=>row[key] !== null && <span key={key}>{label}: {row[key]} in</span>)}</div>
           {row.notes && <p>{row.notes}</p>}
         </article>) : <p>No measurement entries yet. Your first snapshot starts here.</p>}
       </div>
