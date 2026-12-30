@@ -631,17 +631,17 @@ body{font-family:Barlow,sans-serif}
 .member-receipts>h3{font:800 clamp(42px,6vw,68px)/.9 'Barlow Condensed';letter-spacing:-1px;margin:0}
 .member-receipts>h3 em{font-style:normal;color:var(--member-accent)}
 .receipt-intro{max-width:720px;color:#a5a79c;font-size:13px;line-height:1.8;margin:0 0 8px}
-.receipt-section{padding:22px;background:#17151a;border:1px solid #39363a;display:grid;gap:16px}
-.receipt-section-title{display:flex;align-items:center;gap:13px}
-.receipt-section-title>svg{color:var(--member-accent);width:22px;height:22px;flex:0 0 auto}
-.receipt-section-title h4{font:700 17px 'Barlow Condensed';letter-spacing:.8px;margin:0}
-.receipt-section-title p{font-size:11px;color:#9fa096;margin:4px 0 0}
+.receipt-section{padding:26px;background:#17151a;border:1px solid #39363a;display:grid;gap:20px}
+.receipt-section-title{display:flex;align-items:center;gap:15px}
+.receipt-section-title>svg{color:var(--member-accent);width:26px;height:26px;flex:0 0 auto}
+.receipt-section-title h4{font:800 27px/.95 'Barlow Condensed';letter-spacing:.7px;margin:0}
+.receipt-section-title p{font:400 15px/1.45 Barlow,sans-serif;color:#9fa096;margin:5px 0 0}
 .receipt-form{display:grid;gap:13px}
 .receipt-form label{display:grid;gap:6px;color:#a5a79c;font:9px 'DM Mono';letter-spacing:.4px}
 .receipt-form input,.receipt-form select,.receipt-form textarea{width:100%;box-sizing:border-box;background:#101014;border:1px solid #45483d;color:#eee;padding:11px;font:12px Barlow;min-width:0}
 .receipt-input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .receipt-unit-label{display:flex;align-items:center;gap:8px;color:var(--member-accent);font:9px 'DM Mono';letter-spacing:.8px;margin:4px 0 0}
-.receipt-locked-note{padding:12px;border:1px dashed #51404a;color:#aaa;font-size:11px;line-height:1.7;margin:0}
+.receipt-locked-note{padding:18px 20px;border:1px dashed #51404a;color:#aaa;font:400 15px/1.8 Barlow,sans-serif;margin:0;background:rgba(12,11,14,.16)}
 .receipt-history{display:grid;gap:10px}
 .receipt-history h5{font:9px 'DM Mono';letter-spacing:1px;color:var(--member-accent);margin:8px 0 0}
 .receipt-history>article{padding:13px 0;border-bottom:1px solid #39363a;display:grid;gap:8px}
@@ -662,7 +662,7 @@ body{font-family:Barlow,sans-serif}
 .receipt-compare-images img{display:block;width:100%;height:clamp(190px,30vw,360px);object-fit:contain;background:#09090b;border:1px solid #343139}
 .receipt-compare-images figcaption{font:8px 'DM Mono';color:#a5a79c;margin-top:8px;text-align:center}
 .receipt-report-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #39363a;color:#ccc;font-size:11px}
-@media(max-width:620px){.receipt-section{padding:15px}.receipt-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt-compare-images{gap:6px}.receipt-compare-images img{height:220px}.receipt-compare-heading{align-items:flex-start;flex-direction:column}.receipt-report-row{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){.receipt-section{padding:20px}.receipt-section-title{gap:12px}.receipt-section-title>svg{width:24px;height:24px}.receipt-section-title h4{font-size:25px}.receipt-section-title p{font-size:14px}.receipt-locked-note{padding:16px;font-size:14px}.receipt-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.receipt-compare-images{gap:6px}.receipt-compare-images img{height:220px}.receipt-compare-heading{align-items:flex-start;flex-direction:column}.receipt-report-row{align-items:flex-start;flex-direction:column}}
 
 
 /* Trainer-side Receipts review */
