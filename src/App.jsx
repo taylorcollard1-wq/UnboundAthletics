@@ -131,7 +131,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
-  const [themeColor, setThemeColor] = useState("rose");
+  const [themeColor, setThemeColor] = useState("lavender");
 
   useEffect(() => {
     let alive = true;
@@ -141,7 +141,7 @@ export default function App() {
       const signedInUser = data.session?.user ?? null;
       if (signedInUser) setAuthRouting(true);
       setUser(signedInUser);
-      setThemeColor(memberThemes.some(option=>option.id===signedInUser?.user_metadata?.theme_color)?signedInUser.user_metadata.theme_color:"rose");
+      setThemeColor(memberThemes.some(option=>option.id===signedInUser?.user_metadata?.theme_color)?signedInUser.user_metadata.theme_color:"lavender");
       if (!signedInUser) setAuthRouting(false);
     }).catch((sessionFailure) => {
       if (!alive) return;
@@ -150,7 +150,7 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-      setThemeColor(memberThemes.some(option=>option.id===session?.user?.user_metadata?.theme_color)?session.user.user_metadata.theme_color:"rose");
+      setThemeColor(memberThemes.some(option=>option.id===session?.user?.user_metadata?.theme_color)?session.user.user_metadata.theme_color:"lavender");
       if (session?.user) setAuthRouting(true);
       if (!session?.user) {
         setAuthRouting(false);
