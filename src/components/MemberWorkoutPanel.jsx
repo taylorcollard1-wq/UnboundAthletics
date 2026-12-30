@@ -142,12 +142,23 @@ function ExerciseCard({ exercise, onSaved }) {
   );
 }
 
+function localDay(date) {
+  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+  return y+"-"+m+"-"+d;
+}
+function shiftDay(value,amount){const date=new Date(value+"T12:00:00");date.setDate(date.getDate()+amount);return localDay(date);}
 function SelfWorkoutLogger({ history, onSaved }) {
+  const today=localDay(new Date());
+  const [selectedDay,setSelectedDay]=useState(today);
   const [title,setTitle]=useState("");
   const [notes,setNotes]=useState("");
   const [exercises,setExercises]=useState([{exercise_name:"",sets:[blankSet(1),blankSet(2),blankSet(3)]}]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const dayPages=Array.from({length:29},(_,i)=>shiftDay(today,i-14));
+  const dayHistory=history.filter(session=>localDay(new Date(session.performed_at))===selectedDay);
+  const selectedDate=new Date(selectedDay+"T12:00:00");
+  const dayLabel=selectedDate.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
   function updateExercise(index,field,value){setExercises(rows=>rows.map((row,i)=>i===index?{...row,[field]:value}:row));}
   function updateSet(exIndex,setIndex,field,value){setExercises(rows=>rows.map((row,i)=>i===exIndex?{...row,sets:row.sets.map((s,j)=>j===setIndex?{...s,[field]:value}:s)}:row));}
   function addExercise(){if(exercises.length<40)setExercises(rows=>[...rows,{exercise_name:"",sets:[blankSet(1),blankSet(2),blankSet(3)]}]);}
@@ -157,33 +168,41 @@ function SelfWorkoutLogger({ history, onSaved }) {
     try{
       const payload=exercises.map(ex=>({exercise_name:ex.exercise_name.trim(),sets:ex.sets.map(s=>({reps_completed:Number(s.reps_completed),actual_weight:Number(s.actual_weight),weight_unit:s.weight_unit,notes:s.notes.trim()||null}))}));
       if(!title.trim()||payload.some(ex=>!ex.exercise_name||!ex.sets.length||ex.sets.some(s=>!Number.isInteger(s.reps_completed)||s.reps_completed<0||!Number.isFinite(s.actual_weight)||s.actual_weight<0)))throw new Error("Add a workout name, exercise names, and valid reps and weights for each set.");
-      const {error:saveError}=await supabase.rpc("save_self_workout_session_v1",{p_title:title.trim(),p_notes:notes.trim()||null,p_performed_at:new Date().toISOString(),p_exercises:payload});
+      const performedAt=new Date(selectedDay+"T12:00:00").toISOString();
+      const {error:saveError}=await supabase.rpc("save_self_workout_session_v1",{p_title:title.trim(),p_notes:notes.trim()||null,p_performed_at:performedAt,p_exercises:payload});
       if(saveError)throw saveError;
       setTitle("");setNotes("");setExercises([{exercise_name:"",sets:[blankSet(1),blankSet(2),blankSet(3)]}]);
       await onSaved();
     }catch(e){setError(e.message||"Workout could not be saved.");}finally{setBusy(false);}
   }
   return <section className="self-workout-log">
-    <div className="member-workouts-heading"><div><p className="eyebrow">YOUR OWN TRAINING / OPEN TO EVERY MEMBER</p><h3>LOG YOUR <em>OWN WORK.</em></h3><p>Record workouts you do on your own. Your entries stay in your private history and can be reviewed by your assigned coaching team.</p></div></div>
-    <form className="member-log-form self-log-form" onSubmit={save}>
-      <label>Workout name<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Lower body / home workout"/></label>
-      {exercises.map((ex,i)=><section className="self-log-exercise" key={i}>
-        <div className="self-log-exercise-head"><b>EXERCISE {String(i+1).padStart(2,"0")}</b>{exercises.length>1&&<button type="button" className="member-remove-set" onClick={()=>setExercises(rows=>rows.filter((_,j)=>j!==i))}>Remove</button>}</div>
-        <label>Exercise<input required value={ex.exercise_name} onChange={e=>updateExercise(i,"exercise_name",e.target.value)} placeholder="Exercise name"/></label>
-        {ex.sets.map((s,j)=><div className="member-set-row" key={j}><strong>Set {j+1}</strong><label>Reps<input required type="number" min="0" max="1000" value={s.reps_completed} onChange={e=>updateSet(i,j,"reps_completed",e.target.value)}/></label><label>Weight<input required type="number" min="0" step="0.1" value={s.actual_weight} onChange={e=>updateSet(i,j,"actual_weight",e.target.value)}/></label><label>Unit<select value={s.weight_unit} onChange={e=>updateSet(i,j,"weight_unit",e.target.value)}><option value="lb">lb</option><option value="kg">kg</option></select></label><label className="member-set-note">Set note<input value={s.notes} onChange={e=>updateSet(i,j,"notes",e.target.value)} placeholder="Optional"/></label></div>)}
-        <button type="button" className="member-add-set" onClick={()=>addSet(i)} disabled={ex.sets.length>=50}>+ Add set</button>
-      </section>)}
-      <button type="button" className="member-add-set" onClick={addExercise} disabled={exercises.length>=40}>+ Add another exercise</button>
-      <label className="member-session-note">Workout notes<textarea rows="2" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="How did the workout feel?"/></label>
-      {error&&<p className="form-error">{error}</p>}
-      <button className="button-primary" type="submit" disabled={busy}>{busy?"Saving…":"Save to my workout history"}</button>
-    </form>
-    <div className="self-workout-history"><p className="eyebrow">YOUR LOG / HISTORY</p><h3>THE WORK <em>YOU PUT IN.</em></h3>
-      {!history.length?<p>Your saved independent workouts will appear here.</p>:history.map(session=><article className="self-history-card" key={session.session_id}><div className="member-history-meta"><strong>{session.title}</strong><span>{formatDate(session.performed_at)}</span></div>{session.notes&&<p>{session.notes}</p>}{(session.exercises||[]).map((ex,i)=><div className="self-history-exercise" key={i}><b>{ex.exercise_name}</b><div className="member-set-history">{(ex.sets||[]).map(s=><span key={s.set_number}>Set {s.set_number}: {s.reps_completed} reps × {s.actual_weight} {s.weight_unit}</span>)}</div></div>)}</article>)}
-    </div>
+    <div className="member-workouts-heading"><div><p className="eyebrow">YOUR OWN TRAINING / OPEN TO EVERY MEMBER</p><h3>YOUR TRAINING <em>NOTEBOOK.</em></h3><p>A page for every day. Swipe or scroll sideways to turn back through your training or ahead to plan what's next.</p></div></div>
+    <section className="workout-notebook" aria-label="Daily workout notebook">
+      <div className="workout-notebook-binding"><span/><span/><span/><span/><span/><span/></div>
+      <div className="workout-notebook-paper">
+        <div className="workout-notebook-top"><span>UNBOUND ATHLETICS / TRAINING JOURNAL</span><span>FIELD NOTES · 01</span></div>
+        <div className="workout-day-rail" aria-label="Choose a day">{dayPages.map(day=>{const date=new Date(day+"T12:00:00");const active=day===selectedDay;return <button type="button" key={day} className={active?"active":""} aria-current={active?"date":undefined} onClick={()=>setSelectedDay(day)}><small>{date.toLocaleDateString(undefined,{weekday:"short"})}</small><b>{date.getDate()}</b><i>{history.some(item=>localDay(new Date(item.performed_at))===day)?"●":" "}</i></button>})}</div>
+        <div className="workout-notebook-date"><button type="button" onClick={()=>setSelectedDay(shiftDay(selectedDay,-1))} aria-label="Previous day">←</button><div><span>{selectedDay===today?"CURRENT DAY":selectedDay<today?"LOOKING BACK":"UP NEXT"}</span><h4>{dayLabel}</h4></div><button type="button" onClick={()=>setSelectedDay(shiftDay(selectedDay,1))} aria-label="Next day">→</button></div>
+        {dayHistory.length>0&&<div className="workout-day-entries"><p className="eyebrow">ON THIS PAGE</p>{dayHistory.map(session=><article className="self-history-card" key={session.session_id}><div className="member-history-meta"><strong>{session.title}</strong><span>{formatDate(session.performed_at)}</span></div>{session.notes&&<p>{session.notes}</p>}{(session.exercises||[]).map((ex,i)=><div className="self-history-exercise" key={i}><b>{ex.exercise_name}</b><div className="member-set-history">{(ex.sets||[]).map(set=><span key={set.set_number}>Set {set.set_number}: {set.reps_completed} reps × {set.actual_weight} {set.weight_unit}</span>)}</div></div>)}</article>)}</div>}
+        <form className="member-log-form self-log-form" onSubmit={save}>
+          <div className="workout-notebook-section-title"><span>DAILY ENTRY</span><span>{selectedDay>today?"PLAN AHEAD":selectedDay<today?"PAST SESSION":"TODAY'S WORK"}</span></div>
+          <label>Workout name<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Lower body / home workout"/></label>
+          {exercises.map((ex,i)=><section className="self-log-exercise" key={i}>
+            <div className="self-log-exercise-head"><b>EXERCISE {String(i+1).padStart(2,"0")}</b>{exercises.length>1&&<button type="button" className="member-remove-set" onClick={()=>setExercises(rows=>rows.filter((_,j)=>j!==i))}>Remove</button>}</div>
+            <label>Exercise<input required value={ex.exercise_name} onChange={e=>updateExercise(i,"exercise_name",e.target.value)} placeholder="Exercise name"/></label>
+            {ex.sets.map((set,j)=><div className="member-set-row" key={j}><strong>Set {j+1}</strong><label>Reps<input required type="number" min="0" max="1000" value={set.reps_completed} onChange={e=>updateSet(i,j,"reps_completed",e.target.value)}/></label><label>Weight<input required type="number" min="0" step="0.1" value={set.actual_weight} onChange={e=>updateSet(i,j,"actual_weight",e.target.value)}/></label><label>Unit<select value={set.weight_unit} onChange={e=>updateSet(i,j,"weight_unit",e.target.value)}><option value="lb">lb</option><option value="kg">kg</option></select></label><label className="member-set-note">Set note<input value={set.notes} onChange={e=>updateSet(i,j,"notes",e.target.value)} placeholder="Optional"/></label></div>)}
+            <button type="button" className="member-add-set" onClick={()=>addSet(i)} disabled={ex.sets.length>=50}>+ Add set</button>
+          </section>)}
+          <button type="button" className="member-add-set" onClick={addExercise} disabled={exercises.length>=40}>+ Add another exercise</button>
+          <label className="member-session-note">Workout notes<textarea rows="2" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="How did the workout feel?"/></label>
+          {error&&<p className="form-error">{error}</p>}
+          <button className="button-primary" type="submit" disabled={busy}>{busy?"Saving…":selectedDay>today?"Save planned workout": "Save to this day's page"}</button>
+        </form>
+        <div className="workout-notebook-footer"><span>UNBOUND / KEEP SHOWING UP</span><span>PAGE {dayPages.indexOf(selectedDay)+1}</span></div>
+      </div>
+    </section>
   </section>;
 }
-
 export default function MemberWorkoutPanel({ isPaid = false, onUpgrade = () => {} }) {
   const [plans, setPlans] = useState([]);
   const [selfHistory,setSelfHistory]=useState([]);
