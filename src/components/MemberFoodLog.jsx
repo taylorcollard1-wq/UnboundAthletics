@@ -20,7 +20,7 @@ function productFood(p){
  return {food_name:name||(brand?brand+" product":"Unidentified food — please name it"),brand,barcode:code,serving_label:p.serving_size|| (servingGrams+" g"),servings:1,calories:Math.round(kcal*10)/10,protein_g:Math.round(perServing("proteins")*10)/10,carbs_g:Math.round(perServing("carbohydrates")*10)/10,fat_g:Math.round(perServing("fat")*10)/10,source:"open_food_facts"};
 }
 export default function MemberFoodLog(){
- const [day,setDay]=useState(todayKey()),[rows,setRows]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[food,setFood]=useState(emptyFood),[meal,setMeal]=useState("breakfast"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[scanning,setScanning]=useState(false),[scanFeedback,setScanFeedback]=useState("");
+ const [day,setDay]=useState(todayKey()),[rows,setRows]=useState([]),[query,setQuery]=useState(""),[results,setResults]=useState([]),[food,setFood]=useState(emptyFood),[meal,setMeal]=useState("breakfast"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[scanning,setScanning]=useState(false),[scanFeedback,setScanFeedback]=useState(""),[torchOn,setTorchOn]=useState(false),[focusHint,setFocusHint]=useState("Autofocus enabled · hold the barcode inside the frame");
  const videoRef=useRef(null),streamRef=useRef(null),scanRef=useRef(false);
  async function load(){setBusy(true);setError("");const start=new Date(day+"T00:00:00"),end=new Date(day+"T00:00:00");end.setDate(end.getDate()+1);const {data,error:e}=await supabase.from("member_food_logs").select("*").gte("logged_at",start.toISOString()).lt("logged_at",end.toISOString()).order("logged_at",{ascending:true});if(e)setError(e.message);else setRows(data||[]);setBusy(false)}
  useEffect(()=>{load()},[day]);
@@ -34,8 +34,43 @@ export default function MemberFoodLog(){
  const fields="code,product_name,product_name_en,generic_name,generic_name_en,brands,quantity,serving_size,serving_quantity,nutriments";const r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(scanned)+".json?fields="+fields);if(!r.ok)throw new Error("Barcode lookup is unavailable right now.");const j=await r.json();let p=j.status===1?j.product:null;let returned=String(p?.code||p?._id||"").replace(/\\D/g,"");if(!p||!returned||normalizedBarcode(returned)!==normalizedBarcode(scanned)){const fallback=await fetch("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(scanned)+"&search_simple=1&action=process&json=1&page_size=20&fields="+fields);if(fallback.ok){const fj=await fallback.json();p=(fj.products||[]).find(x=>normalizedBarcode(x.code||x._id)===normalizedBarcode(scanned))||null;}}if(!p)throw new Error("No exact product match was found for barcode "+scanned+". The scanner did read the code, but the product database may not contain it.");const name=p.product_name||p.product_name_en||p.generic_name||p.generic_name_en;const brand=String(p.brands||"").split(",")[0].trim();if(!name&&!brand)throw new Error("The barcode matched a database record, but its product name is missing. Nothing was added. Search the product name once to identify it.");const selected=productFood({...p,code:scanned});choose({...p,code:scanned});setNotice("Matched "+(brand?brand+" ":"")+(name||"product")+" · "+selected.serving_label+". Review the serving and nutrition before adding.");}catch(x){setError(x.message||"Barcode lookup failed.");}finally{setBusy(false)}}
  function choose(p){setFood(productFood(p));setResults([]);setQuery("");setNotice("Nutrition values loaded. Check the serving size and values before saving.");}
  async function rateScan(status){const {data:{user}}=await supabase.auth.getUser();if(!user||!food.barcode){setError("Scan a barcode and sign in to verify this product.");return}const payload={user_id:user.id,barcode:food.barcode,status,food_name:food.food_name,brand:food.brand,serving_label:food.serving_label,calories:food.calories,protein_g:food.protein_g,carbs_g:food.carbs_g,fat_g:food.fat_g,updated_at:new Date().toISOString()};const {error:e}=await supabase.from("food_product_scan_feedback").upsert(payload,{onConflict:"user_id,barcode"});if(e){setError("Couldn't save product feedback: "+e.message);return}setScanFeedback(status);setNotice(status==="verified"?"Thanks — this product is saved as verified for your future scans.":"Thanks — this barcode is marked as a mismatch and won't be reused for you.");}
- async function startScan(){setError("");if(!("BarcodeDetector" in window)){setError("Barcode scanning isn't supported in this browser. Use product search or enter the barcode manually.");return;}try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});streamRef.current=stream;setScanning(true);requestAnimationFrame(async function tick(){if(!streamRef.current||scanRef.current)return;const video=videoRef.current;if(video?.readyState>=2){try{const detector=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});const found=await detector.detect(video);if(found.length){scanRef.current=true;await stopScan();await lookupBarcode(found[0].rawValue);return;}}catch{} }if(streamRef.current)requestAnimationFrame(tick);});}catch{setError("Camera access was blocked. Allow camera access or search by product name.");}}
- async function stopScan(){streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;scanRef.current=false;setScanning(false)}
+ async function startScan(){
+ setError("");setNotice("");setFocusHint("Starting rear camera…");
+ if(!("BarcodeDetector" in window)){setError("Barcode scanning isn't supported in this browser. Use product search or enter the barcode manually.");return;}
+ if(!navigator.mediaDevices?.getUserMedia){setError("This browser cannot access the camera. Open the secure app address or use product search.");return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}}});
+  streamRef.current=stream;setScanning(true);setTorchOn(false);
+  const track=stream.getVideoTracks()[0];
+  try{
+   const caps=track.getCapabilities?.()||{};const advanced={};
+   if(caps.focusMode?.includes("continuous"))advanced.focusMode="continuous";
+   if(caps.exposureMode?.includes("continuous"))advanced.exposureMode="continuous";
+   if(caps.whiteBalanceMode?.includes("continuous"))advanced.whiteBalanceMode="continuous";
+   if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]});
+   const settings=track.getSettings?.()||{};
+   setFocusHint((settings.width||0)>=1280?"HD rear camera · continuous autofocus":"Rear camera · autofocus where supported");
+  }catch{setFocusHint("Rear camera active · keep the barcode steady and well lit");}
+  const detector=new window.BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128"]});
+  let lastScan=0,detecting=false;
+  const tick=async(now)=>{
+   if(!streamRef.current||scanRef.current)return;
+   const video=videoRef.current;
+   if(video?.readyState>=2&&!detecting&&now-lastScan>140){
+    lastScan=now;detecting=true;
+    try{const found=await detector.detect(video);if(found.length&&found[0].rawValue){scanRef.current=true;await stopScan();await lookupBarcode(found[0].rawValue);return;}}catch{}
+    finally{detecting=false;}
+   }
+   if(streamRef.current)requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(()=>{if(streamRef.current)requestAnimationFrame(tick);});
+ }catch(e){setFocusHint("");setError(e?.name==="NotAllowedError"?"Camera access was blocked. Allow camera access in your browser settings.":e?.name==="NotFoundError"?"No camera was found on this device.":"Couldn't start the rear camera. Close other camera apps and try again.");}
+ }
+ async function toggleTorch(){
+  const track=streamRef.current?.getVideoTracks?.()[0];if(!track)return;
+  try{const caps=track.getCapabilities?.()||{};if(!caps.torch){setNotice("Flashlight control isn't supported by this camera/browser.");return;}const next=!torchOn;await track.applyConstraints({advanced:[{torch:next}]});setTorchOn(next);}catch{setNotice("This camera doesn't allow flashlight control right now.");}
+ }
+ async function stopScan(){const track=streamRef.current?.getVideoTracks?.()[0];if(track&&torchOn){try{await track.applyConstraints({advanced:[{torch:false}]});}catch{}}streamRef.current?.getTracks().forEach(t=>t.stop());streamRef.current=null;scanRef.current=false;setTorchOn(false);setScanning(false)}
  useEffect(()=>{if(scanning&&videoRef.current&&streamRef.current){videoRef.current.srcObject=streamRef.current;videoRef.current.play().catch(()=>{})}},[scanning]);
  async function save(e){e.preventDefault();setBusy(true);setError("");const {data:{user}}=await supabase.auth.getUser();if(!user){setError("Please sign in again.");setBusy(false);return}const logged=new Date(day+"T12:00:00").toISOString();const {error:e2}=await supabase.from("member_food_logs").insert({...food,user_id:user.id,meal_type:meal,logged_at:logged});if(e2)setError(e2.message);else{setFood(emptyFood);setNotice("Food added to your log.");await load()}setBusy(false)}
  async function remove(id){const {error:e}=await supabase.from("member_food_logs").delete().eq("id",id);if(e)setError(e.message);else setRows(r=>r.filter(x=>x.id!==id))}
@@ -46,7 +81,7 @@ export default function MemberFoodLog(){
  <div className="food-macro-strip">{[["CALORIES",fmt(totals.calories),"kcal"],["PROTEIN",fmt(totals.protein_g),"g"],["CARBS",fmt(totals.carbs_g),"g"],["FAT",fmt(totals.fat_g),"g"]].map(([label,value,unit])=><div key={label}><span>{label}</span><b>{value}<small> {unit}</small></b></div>)}</div>
  <div className="food-lookup"><form onSubmit={searchFoods}><label>SEARCH FOOD<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Greek yogurt, oats, chicken breast"/></label><button className="button-primary" disabled={busy}><Search size={15}/> Search</button></form>
  <div className="food-scan-actions"><button type="button" onClick={scanning?stopScan:startScan}><Barcode size={17}/>{scanning?"Stop scanner":"Scan barcode"}</button><span>Barcode scan uses your camera.</span></div>
- {scanning&&<div className="food-camera"><video ref={videoRef} muted playsInline/><button type="button" onClick={stopScan}><CameraOff size={15}/> Close camera</button></div>}
+ {scanning&&<div className="food-camera"><div className="food-camera-view"><video ref={videoRef} muted playsInline autoPlay/><div className="food-scan-frame" aria-hidden="true"><i/><i/><i/><i/></div><span className="food-camera-tip">Center barcode · move slowly closer until sharp</span></div><p className="food-focus-hint">{focusHint}</p><div className="food-camera-controls"><button type="button" onClick={toggleTorch}><Camera size={15}/>{torchOn?"Turn flash off":"Turn flash on"}</button><button type="button" onClick={stopScan}><CameraOff size={15}/> Close camera</button></div></div>}
  {results.length>0&&<div className="food-search-results">{results.map((p,i)=><button type="button" key={p.code||i} onClick={()=>choose(p)}><b>{p.product_name}</b><small>{p.brands||"Brand not listed"} · {p.serving_size||"Nutrition per 100 g"}</small></button>)}</div>}</div>
  <form className="food-entry-form" onSubmit={save}><div className="food-entry-title"><Utensils size={17}/><b>ADD TO YOUR DAY</b></div>
  <label>Food name<input required maxLength="200" value={food.food_name} onChange={e=>setFood({...food,food_name:e.target.value,source:"manual"})} placeholder="Food or drink"/></label>
