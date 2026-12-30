@@ -166,3 +166,35 @@ body{font-family:Barlow,sans-serif}
 
 .membership-page{max-width:1100px}.membership-page .membership-head{text-align:left;margin:0 0 24px}.membership-page .membership-head h3{font:400 clamp(38px,6vw,62px)/1.08 'Sedgwick Ave Display',cursive;margin:12px 0;color:#eee}.membership-page .membership-head h3 em{color:#c75b72;font-style:normal}.membership-current{display:flex;justify-content:space-between;gap:12px;padding:15px 17px;margin-bottom:18px;border:1px solid #59404a;background:#19171b;font:9px 'DM Mono';letter-spacing:1px;color:#aaa}.membership-current strong{color:#e7a0ad}.membership-table-wrap{overflow-x:auto;border:1px solid #40383e}.membership-table{width:100%;min-width:760px;border-collapse:collapse;background:#17151a}.membership-table th,.membership-table td{padding:15px 13px;text-align:left;vertical-align:top;border-bottom:1px solid #39343a;border-right:1px solid #39343a;font-size:11px;line-height:1.5}.membership-table thead th{font:10px 'DM Mono';letter-spacing:.5px;color:#e8dce0;background:#211a20}.membership-table thead th strong{display:block;margin-top:9px;color:#d77b8d;font-size:13px}.membership-table tbody th{width:145px;color:#d7a0ac;font:10px 'DM Mono'}.membership-table td{color:#c9c8bf}.membership-footnote{margin-top:18px;color:#96969c;font:9px 'DM Mono';line-height:1.8}.member-locked-copy .button-primary{margin-top:16px;align-self:flex-start}@media(max-width:760px){.membership-current{align-items:flex-start;flex-direction:column}.membership-table th,.membership-table td{padding:12px 10px}}
 .nav-auth-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px}.nav-auth-actions .nav-login,.nav-signup{justify-content:center;width:100%;min-width:132px}.nav-signup{display:flex;align-items:center;justify-content:center;gap:10px;background:#c75b72;border:1px solid #c75b72;color:#101014;padding:11px 16px;font-size:10px;font-weight:700;letter-spacing:.5px}.nav-signup:hover{background:#d9778a;border-color:#d9778a}
+
+
+/* Member-selected accent theme: affects the member workspace only. */
+.member-shell{--member-accent:#c75b72;--member-glow:rgba(199,91,114,.34);--member-accent-soft:#e7a0ad}
+.member-shell .member-sidebar>h1 em,.member-shell .member-welcome h3 em,.member-shell .member-profile-intro h3 em,
+.member-shell .member-sidebar-account,.member-shell .member-sidebar nav button.active svg:last-child,
+.member-shell .member-quick-grid button svg:first-child,.member-shell .member-notice>b,
+.member-shell .member-status,.member-shell .member-locked-copy>span{color:var(--member-accent)}
+.member-shell .member-sidebar nav button.active{border-color:var(--member-accent);box-shadow:0 0 18px var(--member-glow)}
+.member-shell .member-welcome{background:radial-gradient(ellipse at 100% 0,var(--member-glow),#19171b 65%)}
+.member-shell .member-quick-grid button:hover,.member-shell .member-back:hover{border-color:var(--member-accent);box-shadow:0 0 14px var(--member-glow)}
+.member-shell .member-status{border-color:var(--member-accent)}
+.member-shell .member-theme-settings{margin:22px 0 26px;padding:20px;border:1px solid #39363a;background:#17151a}
+.member-shell .member-theme-settings h3{margin:8px 0;font:400 clamp(25px,4vw,36px)/1.1 'Sedgwick Ave Display',cursive;color:#eee}
+.member-shell .member-theme-settings h3 em{font-style:normal;color:var(--member-accent)}
+.member-shell .member-theme-settings>p:not(.eyebrow){max-width:600px;color:#a5a79c;font-size:12px;line-height:1.7}
+.member-shell .member-theme-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:17px}
+.member-shell .member-theme-option{display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 11px;background:#111115;border:1px solid #39363a;color:#e8e8df;text-align:left;font:10px 'DM Mono';cursor:pointer}
+.member-shell .member-theme-option.selected{border-color:var(--member-accent);box-shadow:0 0 14px var(--member-glow)}
+.member-shell .member-theme-option:disabled{opacity:.7;cursor:wait}
+.member-shell .member-theme-swatch{width:19px;height:19px;flex:0 0 19px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+.member-shell .member-theme-option b{margin-left:auto;color:var(--member-accent);font-size:7px;letter-spacing:.6px}
+.member-shell .member-sidebar nav button.active{background:color-mix(in srgb,var(--member-accent) 13%,#17151a)}
+.member-shell .member-sidebar nav button.active svg:last-child,.member-shell .member-sidebar nav button.locked svg:last-child{color:var(--member-accent)}
+.member-shell .member-sidebar nav button.locked{color:var(--member-accent-soft)}
+.member-shell .member-locked-preview{background:radial-gradient(ellipse at 85% 10%,var(--member-glow),#19171b 65%)}
+.member-shell .member-locked-copy>span{color:var(--member-accent)}
+.member-shell .member-message-thread article.from-member{border-color:var(--member-accent)}
+.member-shell .member-message-thread b,.member-shell .member-message-thread small{color:var(--member-accent-soft)}
+.member-shell .member-progress-chart{border-color:var(--member-accent);color:var(--member-accent)}
+.member-shell .member-progress-history article{border-color:color-mix(in srgb,var(--member-accent) 35%,#37362f)}
+@media(max-width:640px){.member-shell .member-theme-options{grid-template-columns:repeat(2,minmax(0,1fr))}.member-shell .member-theme-settings{padding:15px}}
