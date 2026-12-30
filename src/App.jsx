@@ -374,7 +374,7 @@ export default function App() {
         </a>
         <nav className={menuOpen ? "nav open" : "nav"}>
           {nav.map(item => <a key={item} href={item==="Membership"?"#membership":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowTrainer(false);setShowMember(false);setShowMembership(true);window.scrollTo({top:0,behavior:"smooth"});} else {setShowMembership(false);} }}>{item}</a>)}
-          {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(true); setMenuOpen(false); }}>Trainer workspace <ArrowUpRight size={15}/></button>}
+          {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { setShowTrainer(false); setShowMember(true); setMemberTab("home"); setMenuOpen(false); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <button className="nav-login" onClick={() => { if (canAccessTrainer) setShowTrainer(true); else { setShowMember(true); setMemberTab("home"); } setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>
             : <div className="nav-auth-actions"><button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button><button className="nav-signup" onClick={() => { openJoin(); setMenuOpen(false); }}>Sign up <ArrowUpRight size={15}/></button></div>}
