@@ -331,3 +331,16 @@ body{font-family:Barlow,sans-serif}
 .member-menu nav{display:flex;flex-direction:column;padding:8px}
 .member-menu nav button{width:100%}
 @media(max-width:760px){.trainer-menu .trainer-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.trainer-menu .trainer-tabs button{min-width:0}.member-menu nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}}
+
+
+/* Compact, click-to-open appearance controls */
+.member-appearance-wrap{margin:24px 0}
+.member-appearance-toggle,.trainer-appearance-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#17151a;border:1px solid var(--member-accent,var(--trainer-accent,#c75b72));color:var(--member-accent,var(--trainer-accent,#c75b72));text-align:left;cursor:pointer}
+.member-appearance-toggle span{display:flex;flex-direction:column;gap:6px}
+.member-appearance-toggle small{font:10px 'DM Mono',monospace;letter-spacing:1.4px}
+.member-appearance-toggle b{font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:1px}
+.member-appearance-toggle+ .member-theme-settings{margin-top:10px}
+.trainer-appearance-toggle{margin:12px 12px 0;width:calc(100% - 24px);font:10px 'DM Mono',monospace;letter-spacing:1.2px}
+.trainer-menu .trainer-theme-settings{margin:12px;border:1px solid var(--trainer-accent);padding:18px}
+.trainer-menu .trainer-theme-settings h2{margin:8px 0}
+@media(max-width:760px){.trainer-menu .trainer-theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.trainer-menu .trainer-theme-options button{min-width:0}}
