@@ -14,6 +14,7 @@ import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 
 const nav = ["The approach", "Training", "Membership", "Resources"];
+const memberThemes = [{id:"rose",label:"Rose",accent:"#c75b72",glow:"rgba(199,91,114,.34)",soft:"#e7a0ad"},{id:"violet",label:"Violet",accent:"#a78bfa",glow:"rgba(167,139,250,.34)",soft:"#c4b5fd"},{id:"blue",label:"Electric blue",accent:"#55b9ed",glow:"rgba(85,185,237,.34)",soft:"#9bdcf7"},{id:"green",label:"Emerald",accent:"#55c49a",glow:"rgba(85,196,154,.32)",soft:"#9be3c4"},{id:"amber",label:"Amber",accent:"#e5a34c",glow:"rgba(229,163,76,.32)",soft:"#f2c27e"},{id:"red",label:"Crimson red",accent:"#d83a4e",glow:"rgba(216,58,78,.34)",soft:"#f08b98"},{id:"lavender",label:"Light lavender",accent:"#d8c8ff",glow:"rgba(216,200,255,.34)",soft:"#eee5ff"},{id:"silver",label:"Silver",accent:"#b9c2cc",glow:"rgba(185,194,204,.30)",soft:"#e0e5eb"},{id:"seafoam",label:"Seafoam",accent:"#78d6c3",glow:"rgba(120,214,195,.32)",soft:"#b2eee1"}];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
 const tierDisplay = (membership) => {
   const code = String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
@@ -28,7 +29,7 @@ const tierDisplay = (membership) => {
 
 
 
-function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack }) {
+function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, error, message, memberTab, setMemberTab, onSaveIntake, onSignOut, messagingConsent, onMessagingConsent, onCheckout, onManageBilling, installPrompt, onInstall, onBack, themeColor, onThemeChange }) {
   const tabs = [["home","HOME",Activity],["training","MY TRAINING",Dumbbell],["progress","PROGRESS",MoveUpRight],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
@@ -37,7 +38,8 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
   const canAccessRecipeLocker = isPaidMember && ["plus","rebellion","elite","unleashed"].includes(planCode);
   const tierLabel = tierDisplay(membership);
   const headings = {home:"WELCOME BACK.",training:"YOUR TRAINING.",membership:"MEMBERSHIP OPTIONS.",progress:"YOUR PROGRESS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",profile:"YOUR PROFILE."};
-  return <main className="member-shell">
+  const theme = memberThemes.find(option => option.id === themeColor) || memberThemes[0];
+  return <main className="member-shell" style={{"--member-accent":theme.accent,"--member-glow":theme.glow,"--member-accent-soft":theme.soft}}>
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={onSignOut} disabled={busy}><LogOut size={15}/> SIGN OUT</button></div></header>
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
       <nav aria-label="Member pages">{tabs.map(([id,label,Icon])=><button key={id} className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>setMemberTab(id)}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
@@ -52,6 +54,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, busy, er
         {memberTab==="trainers"&&<MemberTrainerRequestPanel/>}
         {memberTab==="profile"&&<div className="member-profile-page"><div className="member-profile-intro"><p className="eyebrow">YOUR STARTING POINT</p><h3>THE DETAILS THAT<br/><em>HELP US BUILD AROUND YOU.</em></h3><p>{hasIntake?"Your starting profile is saved. Update it whenever something changes.":"A few details help us make your starting point yours. Your goals don't have to be about weight or appearance."}</p></div>
           <div className="membership-strip"><span>MEMBERSHIP</span><strong>{tierLabel} · {membership?.membership_status??"Checking"}</strong></div>
+          <section className="member-theme-settings"><p className="eyebrow">MAKE IT YOURS / APPEARANCE</p><h3>CHOOSE YOUR <em>ACCENT.</em></h3><p>Change the glow and highlight color across your member space. Your choice is saved to your account.</p><div className="member-theme-options" role="group" aria-label="Choose your member theme">{memberThemes.map(option=><button type="button" key={option.id} className={"member-theme-option "+(themeColor===option.id?"selected":"")} onClick={()=>onThemeChange(option.id)} aria-pressed={themeColor===option.id} disabled={busy}><span className="member-theme-swatch" style={{background:option.accent,boxShadow:"0 0 18px "+option.glow}}/><span>{option.label}</span>{themeColor===option.id&&<b>SELECTED</b>}</button>)}</div></section>
           {!membership?.is_paid&&<label className="messaging-consent"><input type="checkbox" checked={messagingConsent} onChange={e=>onMessagingConsent(e.target.checked)} disabled={busy}/> I’m okay with Unbound Athletics trainers contacting me about coaching and membership options.</label>}
           <form className="auth-form intake-form" onSubmit={onSaveIntake}><div className="form-grid">
             <label>Age<input type="number" required min="13" max="110" value={intake.age_years} onChange={e=>setIntake({...intake,age_years:e.target.value})}/></label>
@@ -118,6 +121,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [themeColor, setThemeColor] = useState("rose");
 
   useEffect(() => {
     let alive = true;
@@ -127,6 +131,7 @@ export default function App() {
       const signedInUser = data.session?.user ?? null;
       if (signedInUser) setAuthRouting(true);
       setUser(signedInUser);
+      setThemeColor(memberThemes.some(option=>option.id===signedInUser?.user_metadata?.theme_color)?signedInUser.user_metadata.theme_color:"rose");
       if (!signedInUser) setAuthRouting(false);
     }).catch((sessionFailure) => {
       if (!alive) return;
@@ -135,6 +140,7 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      setThemeColor(memberThemes.some(option=>option.id===session?.user?.user_metadata?.theme_color)?session.user.user_metadata.theme_color:"rose");
       if (session?.user) setAuthRouting(true);
       if (!session?.user) {
         setAuthRouting(false);
@@ -216,6 +222,21 @@ export default function App() {
   }, [user, canAccessTrainer]);
 
   async function installApp() { if (!installPrompt) return; await installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }
+
+  async function updateThemeColor(nextColor) {
+    if (!memberThemes.some(option=>option.id===nextColor) || nextColor===themeColor) return;
+    const previousColor=themeColor;
+    setThemeColor(nextColor); setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: themeError } = await supabase.auth.updateUser({ data: { theme_color: nextColor } });
+      if (themeError) throw themeError;
+      if (data?.user) setUser(data.user);
+      setMessage("Your appearance preference has been saved.");
+    } catch (themeFailure) {
+      setThemeColor(previousColor);
+      setError(themeFailure?.message || "We could not save your appearance preference. Please try again.");
+    } finally { setBusy(false); }
+  }
 
   const openJoin = () => {
     setError("");
@@ -358,7 +379,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} /> : !showMembership ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} themeColor={themeColor} onThemeChange={updateThemeColor} /> : !showMembership ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
