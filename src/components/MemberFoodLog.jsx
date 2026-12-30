@@ -85,7 +85,7 @@ export default function MemberFoodLog(){
  }
  async function changeFocus(value){
   const track=streamRef.current?.getVideoTracks?.()[0];const next=Number(value);if(!track||!Number.isFinite(next))return;
-  try{await track.applyConstraints({advanced:[{focusMode:"manual",focusDistance:next}]});setFocusDistance(next);setFocusHint("Manual focus adjusted.");}catch{setFocusHint("Manual focus control isn't available on this camera.");}
+  try{const caps=track.getCapabilities?.()||{};const constraint={focusDistance:next};if(caps.focusMode?.includes("manual"))constraint.focusMode="manual";await track.applyConstraints({advanced:[constraint]});setFocusDistance(next);setFocusHint("Manual focus adjusted.");}catch{setFocusHint("Manual focus control isn't available on this camera.");}
  }
  async function toggleTorch(){
   const track=streamRef.current?.getVideoTracks?.()[0];if(!track)return;
