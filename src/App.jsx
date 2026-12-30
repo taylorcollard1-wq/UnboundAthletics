@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight, Utensils,
   Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2, Fingerprint, CalendarDays, LifeBuoy
@@ -220,6 +220,8 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authMode, setAuthMode] = useState("signup");
   const [showTerms, setShowTerms] = useState(false);
+  const authSubmitLock = useRef(false);
+  const [signupRequestedEmail, setSignupRequestedEmail] = useState("");
     const [auth, setAuth] = useState({ display_name: "", email: "", phone: "", password: "", trainer_contact_consent: false, terms_accepted: false });
   const [intake, setIntake] = useState(emptyIntake);
   const [membership, setMembership] = useState(null);
@@ -483,6 +485,10 @@ export default function App() {
 
   async function submitAuth(event) {
     event.preventDefault();
+    if (authSubmitLock.current) return;
+    const normalizedSignupEmail = auth.email.trim().toLowerCase();
+    if (authMode === "signup" && signupRequestedEmail === normalizedSignupEmail) return;
+    authSubmitLock.current = true;
     setBusy(true); setError(""); setMessage("");
     try {
       if (authMode === "signup") {
@@ -493,6 +499,7 @@ export default function App() {
         });
         if (signUpError) throw signUpError;
         if (data.user?.id) {
+          setSignupRequestedEmail(normalizedSignupEmail);
           try { window.localStorage.setItem("uba:pending-passkey-onboarding:" + data.user.id, "1"); } catch {}
         }
         if (data.session && auth.trainer_contact_consent) { const { error: consentError } = await supabase.rpc("set_my_messaging_consent", { p_consent: true }); if (consentError) throw consentError; setMessagingConsent(true); }
@@ -522,6 +529,7 @@ export default function App() {
     } catch (e) {
       setError(e.message || "Something went wrong. Please try again.");
     } finally {
+      authSubmitLock.current = false;
       setBusy(false);
     }
   }
@@ -715,7 +723,7 @@ export default function App() {
           </>}
           {error && <p className="form-error">{error}</p>}
           {message && <p className="form-success">{message}</p>}
-          <button className="button-primary" type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{authMode === "signup" ? "Create free account" : "Sign in with password"} <ArrowUpRight size={16}/></button>{authMode === "login" && <button type="button" className="button-outline passkey-login-button" onClick={signInWithPasskey} disabled={busy}><Fingerprint size={17}/> Sign in with passkey</button>}
+          <button className="button-primary" type="submit" disabled={busy || (authMode === "signup" && signupRequestedEmail === auth.email.trim().toLowerCase())}>{busy ? <LoaderCircle className="spin" size={16}/> : null}{authMode === "signup" ? (signupRequestedEmail === auth.email.trim().toLowerCase() ? "Confirmation email requested" : "Create free account") : "Sign in with password"} <ArrowUpRight size={16}/></button>{authMode === "login" && <button type="button" className="button-outline passkey-login-button" onClick={signInWithPasskey} disabled={busy}><Fingerprint size={17}/> Sign in with passkey</button>}
         </form>
         <p className="auth-switch">{authMode === "signup" ? "Already a member?" : "New here?"} <button onClick={() => {setAuthMode(authMode === "signup" ? "login" : "signup");setError("");setMessage("");}}> {authMode === "signup" ? "Sign in" : "Create a free account"}</button></p>
         <div className="modal-note"><LockKeyhole size={16}/> Account credentials are handled by Supabase Auth.</div>
