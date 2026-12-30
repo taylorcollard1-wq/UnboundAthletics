@@ -47,6 +47,7 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
   const [dexa, setDexa] = useState(null);
   const [dexaDate, setDexaDate] = useState("");
   const [selectedView, setSelectedView] = useState("front");
+  const [selectedMetric, setSelectedMetric] = useState("weight");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -86,6 +87,31 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
     .filter(row => row.view_type === selectedView && photoUrls[row.id])
     .map(row => ({ ...row, url: photoUrls[row.id] }))
     .sort((a,b) => new Date(a.captured_at) - new Date(b.captured_at)), [photos, photoUrls, selectedView]);
+
+  const metricOptions = useMemo(() => {
+    const options = [{ key: "weight", label: "Weight", unit: entries.find(row => row.weight !== null)?.weight_unit || "lb" }];
+    if (entries.some(row => row.body_fat_percent !== null && row.body_fat_percent !== undefined)) options.push({ key: "body_fat_percent", label: "Body fat", unit: "%" });
+    measurementFields.forEach(([key, label]) => { if (entries.some(row => row[key] !== null && row[key] !== undefined)) options.push({ key, label, unit: "in" }); });
+    return options.filter(option => option.key !== "weight" || entries.some(row => row.weight !== null && row.weight !== undefined));
+  }, [entries]);
+  const activeMetric = metricOptions.find(option => option.key === selectedMetric) || metricOptions[0];
+  const metricSeries = useMemo(() => {
+    if (!activeMetric) return [];
+    const targetUnit = activeMetric.unit;
+    return entries.map(row => {
+      let value = row[activeMetric.key];
+      const unit = activeMetric.key === "weight" ? (row.weight_unit || targetUnit) : targetUnit;
+      if (value === null || value === undefined || value === "") return null;
+      value = Number(value);
+      if (activeMetric.key === "weight" && unit !== targetUnit) value = unit === "kg" ? value * 2.2046226218 : value / 2.2046226218;
+      return { date: row.recorded_at, value, unit: targetUnit };
+    }).filter(Boolean).sort((a,b) => new Date(a.date) - new Date(b.date));
+  }, [entries, activeMetric]);
+  const graphMin = metricSeries.length ? Math.min(...metricSeries.map(point => point.value)) : 0;
+  const graphMax = metricSeries.length ? Math.max(...metricSeries.map(point => point.value)) : 1;
+  const graphRange = Math.max(0.1, graphMax - graphMin);
+  const graphCoordinates = metricSeries.map((point,index) => ({ x: metricSeries.length === 1 ? 160 : 18 + index * (284 / (metricSeries.length - 1)), y: 94 - ((point.value - graphMin) / graphRange) * 76 }));
+  const graphPolyline = graphCoordinates.map(point => point.x + "," + point.y).join(" ");
 
   async function saveMeasurement(event) {
     event.preventDefault();
@@ -190,6 +216,17 @@ export default function MemberReceiptsPanel({ isPaid = false, isUnleashed = fals
         <label>Notes (optional)<textarea rows="2" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Strength, energy, milestones, or anything you want to remember."/></label>
         <button className="button-primary" disabled={busy}>SAVE MEASUREMENTS <Activity size={15}/></button>
       </form>
+      <section className="receipt-trends">
+        <div><h5>EXPLORE YOUR MEASUREMENTS</h5><p>Choose any measurement to see every recorded entry over time.</p></div>
+        {metricOptions.length ? <>
+          <div className="receipt-metric-buttons">{metricOptions.map(option=><button type="button" key={option.key} className={activeMetric?.key===option.key?"active":""} aria-pressed={activeMetric?.key===option.key} onClick={()=>setSelectedMetric(option.key)}><span>{option.label}</span><b>{(()=>{const row=entries.find(item=>item[option.key]!==null&&item[option.key]!==undefined);return row?Number(row[option.key]).toFixed(1).replace(/\\.0$/,""):"—"})()} {option.unit}</b><small>VIEW GRAPH ↗</small></button>)}</div>
+          <div className="receipt-metric-chart">
+            <div className="receipt-metric-chart-heading"><div><span>HISTORY GRAPH</span><strong>{activeMetric?.label}</strong></div><b>{metricSeries.length} ENTRIES</b></div>
+            {metricSeries.length>1 ? <><svg viewBox="0 0 320 120" role="img" aria-label={activeMetric.label+" measurement history graph"}><line x1="12" y1="94" x2="308" y2="94" stroke="currentColor" opacity=".2"/><polyline fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={graphPolyline}/>{graphCoordinates.map((point,index)=><circle key={metricSeries[index].date+"-"+index} cx={point.x} cy={point.y} r="3.5" fill="currentColor"><title>{new Date(metricSeries[index].date).toLocaleDateString()+": "+metricSeries[index].value.toFixed(1)+" "+metricSeries[index].unit}</title></circle>)}</svg><div className="receipt-metric-chart-meta"><span>{new Date(metricSeries[0].date).toLocaleDateString()}</span><strong>{graphMin.toFixed(1)}–{graphMax.toFixed(1)} {activeMetric.unit}</strong><span>{new Date(metricSeries[metricSeries.length-1].date).toLocaleDateString()}</span></div></> : <p>{metricSeries.length===1?"One entry saved. Add another recorded value to see your trend line.":"No recorded values for this measurement yet."}</p>}
+            <div className="receipt-metric-data">{metricSeries.slice().reverse().map((point,index)=><span key={point.date+"-"+index}><b>{new Date(point.date).toLocaleDateString()}</b>{point.value.toFixed(1).replace(/\\.0$/,"")} {point.unit}</span>)}</div>
+          </div>
+        </> : <p>Save your first measurement snapshot to start building your graphs.</p>}
+      </section>
       <div className="receipt-history">
         <h5>YOUR HISTORY</h5>
         {entries.length ? entries.map(row=><article key={row.id}>
