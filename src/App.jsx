@@ -101,6 +101,8 @@ export default function App() {
   const [showTrainer, setShowTrainer] = useState(false);
   const [canAccessTrainer, setCanAccessTrainer] = useState(false);
   const [authRouting, setAuthRouting] = useState(false);
+  const [roleCheckError, setRoleCheckError] = useState("");
+  const [roleRetry, setRoleRetry] = useState(0);
   const [showMember, setShowMember] = useState(false);
   const [showMembership, setShowMembership] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
@@ -148,19 +150,31 @@ export default function App() {
   useEffect(() => {
     let alive = true;
     setCanAccessTrainer(false);
+    setRoleCheckError("");
     if (!user) { setAuthRouting(false); return () => { alive = false; }; }
     setAuthRouting(true);
-    supabase.rpc("get_my_app_roles").then(({data,error:roleError}) => {
-      if (!alive) return;
-      const isTrainer = !roleError && (data || []).some(row => ["trainer","master_trainer"].includes(row.role));
-      setCanAccessTrainer(isTrainer);
-      setShowTrainer(isTrainer);
-      setShowMember(!isTrainer);
-      setShowMembership(false);
-      setAuthRouting(false);
-    });
+    const checkRole = async () => {
+      try {
+        const { data, error: roleError } = await supabase.rpc("get_my_app_roles");
+        if (!alive) return;
+        if (roleError) throw roleError;
+        const isTrainer = (data || []).some(row => ["trainer","master_trainer"].includes(row.role));
+        setCanAccessTrainer(isTrainer);
+        setShowTrainer(isTrainer);
+        setShowMember(!isTrainer);
+        setShowMembership(false);
+        setAuthRouting(false);
+      } catch (roleFailure) {
+        if (!alive) return;
+        setShowTrainer(false);
+        setShowMember(false);
+        setRoleCheckError(roleFailure?.message || "Your account role could not be verified. Please try again.");
+        setAuthRouting(false);
+      }
+    };
+    checkRole();
     return () => { alive = false; };
-  }, [user]);
+  }, [user, roleRetry]);
 
   useEffect(() => {
     if (!user || canAccessTrainer) return;
@@ -328,7 +342,7 @@ export default function App() {
         <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} /> : !showMembership ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={setMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={() => setShowMember(false)} /> : !showMembership ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
