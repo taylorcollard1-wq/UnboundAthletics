@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowUpRight, Menu, X, Activity, Dumbbell, MoveUpRight, Utensils,
   Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2, Fingerprint, CalendarDays, LifeBuoy
@@ -21,7 +21,7 @@ import CoachWorkspace from "./components/CoachWorkspace.jsx";
 import MemberRituals from "./components/MemberRituals.jsx";
 import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
 
-const nav = ["The approach", "Training", "Membership", "My profile", "FAQ"];
+const nav = ["The approach", "Training", "Membership", "My Profile", "FAQ"];
 const MEMBER_TABS = new Set(["home","rituals","training","food","membership","receipts","messages","recipes","resources","trainers","support","profile"]);
 function savedMemberTab(user) {
   if (!user?.id) return "home";
@@ -89,8 +89,10 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const [pendingCheckoutPlan,setPendingCheckoutPlan]=useState("");
   const memberTabsRef=useRef(null);
   const memberTabsScrollLeft=useRef(0);
-  useEffect(()=>{const menu=memberTabsRef.current;if(menu)menu.scrollLeft=memberTabsScrollLeft.current;},[memberTab]);
-  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","PROFILE",LockKeyhole]];
+  const memberTabsScrollKey="uba:member-tabs-scroll:"+user.id;
+  useLayoutEffect(()=>{const menu=memberTabsRef.current;if(!menu)return;let saved=memberTabsScrollLeft.current;try{const stored=window.localStorage.getItem(memberTabsScrollKey);if(stored!==null)saved=Number(stored)||0;}catch{}menu.scrollLeft=saved;memberTabsScrollLeft.current=saved;},[memberTab,memberTabsScrollKey]);
+  const saveMemberTabsScroll=e=>{const left=e.currentTarget.scrollLeft;memberTabsScrollLeft.current=left;try{window.localStorage.setItem(memberTabsScrollKey,String(left));}catch{}};
+  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","MY PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
@@ -104,7 +106,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={previewMode ? onBack : onSignOut} disabled={busy}>{previewMode ? <><Users size={15}/> BACK TO TRAINER PORTAL</> : <><LogOut size={15}/> SIGN OUT</>}</button></div></header>{previewMode&&<div role="status" className="member-preview-banner"><strong>TRAINER PREVIEW</strong><span>You are viewing the member-side interface using your own trainer account. Member records remain private; this preview does not open another client’s information.</span></div>}
     {(!hasIntake || (isPaidMember && !hasPaidIntake)) && <aside className="member-history-reminder" role="status"><div><p className="eyebrow">ONE IMPORTANT NEXT STEP</p><strong>YOUR MEMBER HISTORY IS WAITING.</strong><p>{isPaidMember ? "Complete your starting profile and detailed coaching history so your coach can understand your goals, routine, training experience and needs." : "Complete your starting profile so your training team can understand your goals, routine and starting point."} You can do this now or later — all your member tabs remain available.</p></div><button type="button" onClick={()=>setMemberTab("profile")}>COMPLETE MY HISTORY <ArrowUpRight size={15}/></button></aside>}
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
-      <nav ref={memberTabsRef} className="member-tabs" aria-label="Member pages" onScroll={e=>{memberTabsScrollLeft.current=e.currentTarget.scrollLeft;}}>{tabs.map(([id,label,Icon])=><button key={id} className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={e=>{memberTabsScrollLeft.current=e.currentTarget.parentElement?.scrollLeft||0;setMemberTab(id);}}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
+      <nav ref={memberTabsRef} className="member-tabs" aria-label="Member pages" onScroll={saveMemberTabsScroll} onPointerDown={saveMemberTabsScroll}>{tabs.map(([id,label,Icon])=><button key={id} type="button" className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>{saveMemberTabsScroll({currentTarget:memberTabsRef.current});setMemberTab(id);}}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
       <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
         {pendingCheckoutPlan?<PaidCoachingIntake userId={user.id} planCode={pendingCheckoutPlan} onCheckout={onCheckout} onCancel={()=>setPendingCheckoutPlan("")}/>:<>
@@ -633,7 +635,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav id="primary-navigation" aria-label="Primary navigation" className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else if(item==="My profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My Profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else if(item==="My Profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { openMemberWorkspace(); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{!canAccessTrainer && <button className="nav-login" onClick={openMemberProfile}>My profile <UserRound size={15}/></button>}{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
