@@ -53,8 +53,14 @@
         }
       });
       if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!sessionStorage.getItem("uba-sw-refresh-v7")) {
+            sessionStorage.setItem("uba-sw-refresh-v7", "1");
+            window.location.reload();
+          }
+        });
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js?v=6", { scope: "./", updateViaCache: "none" }).then((registration) => registration.update()).catch((error) => {
+          navigator.serviceWorker.register("./sw.js?v=7", { scope: "./", updateViaCache: "none" }).then((registration) => registration.update()).catch((error) => {
             console.error("Unbound install support could not register:", error);
           });
         });
