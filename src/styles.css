@@ -796,3 +796,6 @@ body{font-family:Barlow,sans-serif}
 .height-wheel-option.selected{color:#fff;font-size:21px;font-weight:800;text-shadow:0 0 12px var(--member-glow,rgba(216,200,255,.34))}
 .height-picker-help{display:block;margin-top:9px}
 @media(max-width:520px){.height-wheel-picker{gap:9px}.height-wheel-shell,.height-wheel{height:132px}}
+
+/* Keep selected member-tab labels high-contrast while preserving the accent glow. */
+.member-shell .member-sidebar nav.member-tabs button.active{color:#fff!important;font-weight:700!important;text-shadow:0 0 7px rgba(255,255,255,.24)}
