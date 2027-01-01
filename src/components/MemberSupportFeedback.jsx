@@ -38,20 +38,23 @@ export default function MemberSupportFeedback() {
     if(busy) return;
     setBusy(kind);setError("");setNotice("");
     try {
+      const {data:{user},error:authError}=await supabase.auth.getUser();
+      if(authError) throw authError;
+      if(!user) throw new Error("Please sign in again before sending feedback.");
       let table,payload,success;
       if(kind==="support") {
         table="member_support_requests";
-        payload={category,subject:subject.trim(),message:message.trim()};
+        payload={member_id:user.id,category,subject:subject.trim(),message:message.trim()};
         success="Your support request has been sent to the Unbound team.";
       } else if(kind==="client") {
         if(!clientRating) throw new Error("Choose a star rating first.");
         table="member_client_reviews";
-        payload={rating:clientRating,comment:clientComment.trim(),allow_public_display:publicConsent};
+        payload={member_id:user.id,rating:clientRating,comment:clientComment.trim(),allow_public_display:publicConsent};
         success="Your coaching review has been submitted. Thank you.";
       } else {
         if(!appRating) throw new Error("Choose a star rating first.");
         table="member_app_reviews";
-        payload={rating:appRating,comment:appComment.trim()};
+        payload={member_id:user.id,rating:appRating,comment:appComment.trim()};
         success="Your app review has been submitted. Thank you.";
       }
       const {error:saveError}=await supabase.from(table).insert(payload);
