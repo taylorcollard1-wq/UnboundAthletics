@@ -23,14 +23,10 @@ import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
 
 const nav = ["The approach", "Training", "Membership", "Resources", "FAQ"];
 const MEMBER_TABS = new Set(["home","rituals","training","food","membership","receipts","messages","recipes","resources","trainers","support","profile"]);
-function savedMemberTab(user) {
-  if (!user?.id) return "home";
-  try {
-    const local = window.localStorage.getItem("uba:last-member-tab:" + user.id);
-    if (MEMBER_TABS.has(local)) return local;
-  } catch {}
-  const remote = user.user_metadata?.last_member_tab;
-  return MEMBER_TABS.has(remote) ? remote : "home";
+function savedMemberTab(_user) {
+  // A full app restart begins at Home. Backgrounding the app does not reload
+  // this component, so the current tab remains in memory when the user returns.
+  return "home";
 }
 const memberThemes = [{id:"rose",label:"Riot Rose",accent:"#c75b72",glow:"rgba(199,91,114,.34)",soft:"#e7a0ad"},{id:"violet",label:"Afterglow",accent:"#a78bfa",glow:"rgba(167,139,250,.34)",soft:"#c4b5fd"},{id:"blue",label:"Voltage",accent:"#55b9ed",glow:"rgba(85,185,237,.34)",soft:"#9bdcf7"},{id:"green",label:"Venom",accent:"#55c49a",glow:"rgba(85,196,154,.32)",soft:"#9be3c4"},{id:"amber",label:"Wildfire",accent:"#e5a34c",glow:"rgba(229,163,76,.32)",soft:"#f2c27e"},{id:"red",label:"Bloodline",accent:"#d83a4e",glow:"rgba(216,58,78,.34)",soft:"#f08b98"},{id:"lavender",label:"Siren",accent:"#d8c8ff",glow:"rgba(216,200,255,.34)",soft:"#eee5ff"},{id:"silver",label:"Ghost",accent:"#b9c2cc",glow:"rgba(185,194,204,.30)",soft:"#e0e5eb"},{id:"seafoam",label:"Riptide",accent:"#78d6c3",glow:"rgba(120,214,195,.32)",soft:"#b2eee1"},{id:"babypink",label:"Baby pink",accent:"#f4a6c1",glow:"rgba(244,166,193,.34)",soft:"#ffd1df"},{id:"steel",label:"Midnight steel",accent:"#5f91b5",glow:"rgba(95,145,181,.34)",soft:"#a9cbe2"}];
 const emptyIntake = { age_years: "", gender: "", current_weight: "", weight_unit: "lb", height_inches: "", goals: "" };
@@ -193,10 +189,6 @@ export default function App() {
   const changeMemberTab = (requestedTab) => {
     const nextTab = requestedTab === "progress" ? "receipts" : requestedTab;
     if (!MEMBER_TABS.has(nextTab)) return;
-    try { if (user?.id) window.localStorage.setItem("uba:last-member-tab:" + user.id, nextTab); } catch {}
-    if (user?.id) supabase.auth.updateUser({ data: { last_member_tab: nextTab } }).then(({ error: saveError }) => {
-      if (saveError) console.warn("Could not sync the last member page to the account:", saveError.message);
-    });
     if (nextTab === memberTab) return;
     window.history.pushState({ ubaMemberSpace: true, ubaMemberTab: nextTab }, "", window.location.href);
     setMemberTab(nextTab);
