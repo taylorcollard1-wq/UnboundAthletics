@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
 
 const ITEM_HEIGHT = 44;
-const AGES = Array.from({ length: 98 }, (_, index) => index + 13);
+const AGES = Array.from({ length: 137 }, (_, index) => index + 14);
 
 export default function AgePicker({ value, onChange, required = false }) {
   const wheelRef = useRef(null);
   const settleRef = useRef(null);
-  const age = value === "" || value == null ? 30 : Math.max(13, Math.min(110, Number(value)));
+  const age = value === "" || value == null ? 30 : Math.max(14, Math.min(150, Number(value)));
 
   useEffect(() => {
     if (wheelRef.current) wheelRef.current.scrollTo({ top: AGES.indexOf(age) * ITEM_HEIGHT, behavior: "auto" });
@@ -40,7 +40,7 @@ export default function AgePicker({ value, onChange, required = false }) {
             onKeyDown={event => {
               if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
               event.preventDefault();
-              select(Math.max(13, Math.min(110, age + (event.key === "ArrowDown" ? 1 : -1))));
+              select(Math.max(14, Math.min(150, age + (event.key === "ArrowDown" ? 1 : -1))));
             }}>
             <div className="height-wheel-spacer" />
             {AGES.map(item => <button type="button" role="option" aria-selected={item === age} className={`height-wheel-option ${item === age ? "selected" : ""}`} key={item} onClick={() => select(item)}>{item} <span>yrs</span></button>)}
