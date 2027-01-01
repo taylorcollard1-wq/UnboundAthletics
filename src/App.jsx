@@ -200,7 +200,6 @@ export default function App() {
     const restorePreviousTab = (event) => {
       if (event.state?.ubaMemberSpace && event.state?.ubaMemberTab) {
         const restoredTab = event.state.ubaMemberTab === "progress" ? "receipts" : event.state.ubaMemberTab;
-        try { if (user?.id) window.localStorage.setItem("uba:last-member-tab:" + user.id, restoredTab); } catch {}
         setMemberTab(restoredTab);
       } else {
         setShowMember(false);
