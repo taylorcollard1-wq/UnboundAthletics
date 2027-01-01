@@ -21,7 +21,7 @@ import CoachWorkspace from "./components/CoachWorkspace.jsx";
 import MemberRituals from "./components/MemberRituals.jsx";
 import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
 
-const nav = ["The approach", "Training", "Membership", "Resources", "FAQ"];
+const nav = ["The approach", "Training", "Membership", "My profile", "FAQ"];
 const MEMBER_TABS = new Set(["home","rituals","training","food","membership","receipts","messages","recipes","resources","trainers","support","profile"]);
 function savedMemberTab(user) {
   if (!user?.id) return "home";
@@ -631,7 +631,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav id="primary-navigation" aria-label="Primary navigation" className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else if(item==="My profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { openMemberWorkspace(); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{!canAccessTrainer && <button className="nav-login" onClick={openMemberProfile}>My profile <UserRound size={15}/></button>}{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
