@@ -799,3 +799,7 @@ body{font-family:Barlow,sans-serif}
 
 /* Keep selected member-tab labels high-contrast while preserving the accent glow. */
 .member-shell .member-sidebar nav.member-tabs button.active{color:#fff!important;font-weight:700!important;text-shadow:0 0 7px rgba(255,255,255,.24)}
+
+/* Selected member tabs use a deep shade of the active theme so the label stays readable inside the glow. */
+.member-shell .member-sidebar nav.member-tabs button.active{background:color-mix(in srgb,var(--member-accent) 34%,#101014)!important;border-color:var(--member-accent)!important;color:#fff!important;font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.8)!important;box-shadow:0 0 18px var(--member-glow)!important}
+.member-shell .member-sidebar nav.member-tabs button.active svg{color:#fff!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
