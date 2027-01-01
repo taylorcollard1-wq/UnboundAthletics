@@ -426,6 +426,16 @@ export default function App() {
     setMenuOpen(false);
   };
 
+  const openMemberProfile = () => {
+    setWorkspaceMode("member");
+    window.history.pushState({ ubaMemberEntry: true, ubaMemberSpace: true, ubaMemberTab: "profile" }, "", window.location.href);
+    setShowMember(true);
+    setShowTrainer(false);
+    setShowMembership(false);
+    setMemberTab("profile");
+    setMenuOpen(false);
+  };
+
   const openJoin = () => {
     setError("");
     setMessage("");
@@ -621,7 +631,7 @@ export default function App() {
           {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { openMemberWorkspace(); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
-            ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
+            ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{!canAccessTrainer && <button className="nav-login" onClick={openMemberProfile}>My profile <UserRound size={15}/></button>}{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
             : <div className="nav-auth-actions"><button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button><button className="nav-signup" onClick={() => { openJoin(); setMenuOpen(false); }}>Sign up <ArrowUpRight size={15}/></button></div>}
         </nav>
         <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
