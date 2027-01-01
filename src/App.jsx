@@ -86,8 +86,10 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
-  const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
-  const planCode = String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  // Trainer and master-trainer previews use Unleashed-level feature visibility
+  // without changing the account's real subscription or exposing another member's data.
+  const isPaidMember = Boolean(previewMode || (membership?.is_paid && membership?.membership_status === "active"));
+  const planCode = previewMode ? "unleashed" : String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
   const canAccessRecipeLocker = isPaidMember && ["plus","rebellion","elite","unleashed"].includes(planCode);
   const tierLabel = tierDisplay(membership);
   const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",rituals:"RITUALS.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",receipts:"YOUR RECEIPTS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",support:"SUPPORT & FEEDBACK.",profile:"YOUR PROFILE."};
