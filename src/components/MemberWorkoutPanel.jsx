@@ -238,7 +238,8 @@ export default function MemberWorkoutPanel({ isPaid = false, onUpgrade = () => {
         </div>
         <button className="member-refresh" onClick={load} disabled={loading}>Refresh</button>
       </div>
-      {loading && <p className="member-workout-state">Loading your workouts...</p>}\n      {!loading&&<SelfWorkoutLogger history={selfHistory} onSaved={load}/>} 
+      {loading && <p className="member-workout-state">Loading your workouts...</p>}
+      {!loading&&<SelfWorkoutLogger history={selfHistory} onSaved={load}/>} 
       {error && <p className="form-error">{error}</p>}
       {!loading && !error && plans.length === 0 && isPaid && (
         <div className="member-workout-empty">
