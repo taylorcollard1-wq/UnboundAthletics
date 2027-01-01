@@ -808,3 +808,8 @@ body{font-family:Barlow,sans-serif}
 
 /* Hard-hide the recipe library whenever the recipe builder is mounted. This also covers stale/duplicate render paths. */
 .member-food-log:has(.recipe-builder) .food-recipe-library{display:none!important}
+
+
+/* Keep Coach Workspace navigation visible; the dashboard also has a direct Support & Reviews tile. */
+.trainer-shell .trainer-workspace-nav .trainer-tabs{display:flex!important;}
+@media(max-width:760px){.trainer-shell .trainer-workspace-nav .trainer-tabs{display:flex!important;flex-direction:row!important;overflow-x:auto!important;white-space:nowrap!important;}}
