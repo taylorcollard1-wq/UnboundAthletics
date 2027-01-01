@@ -16,6 +16,7 @@ import MemberTrainerRequestPanel from "./components/MemberTrainerRequestPanel.js
 import MemberCheckinsPanel from "./components/MemberCheckinsPanel.jsx";
 import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.jsx";
 import PaidCoachingIntake from "./components/PaidCoachingIntake.jsx";
+import HeightPicker from "./components/HeightPicker.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 import MemberRituals from "./components/MemberRituals.jsx";
 import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
@@ -123,7 +124,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
             <label>Gender<select required value={intake.gender} onChange={e=>setIntake({...intake,gender:e.target.value})}><option value="">Select</option><option>Female</option><option>Male</option><option>Transgender / transitioning</option><option>Nonbinary</option><option>Self-describe</option></select></label>
             <label>Current weight<input type="number" required min="1" step="0.1" value={intake.current_weight} onChange={e=>setIntake({...intake,current_weight:e.target.value})}/></label>
             <label>Unit<select value={intake.weight_unit} onChange={e=>setIntake({...intake,weight_unit:e.target.value})}><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
-            <div className="height-entry-group"><span className="height-entry-label">Height</span><div className="height-entry-fields"><label>Feet<input type="number" required min="1" max="8" step="1" value={intake.height_inches ? Math.floor(Number(intake.height_inches)/12) : ""} onChange={e=>{const feet=e.target.value;const inches=Number(intake.height_inches||0)%12;setIntake({...intake,height_inches:feet===""?"":String(Number(feet)*12+inches)});}} placeholder="5"/></label><label>Inches<input type="number" required min="0" max="11.9" step="0.1" value={intake.height_inches ? (Number(intake.height_inches)%12).toFixed(1).replace(/\\.0$/,"") : ""} onChange={e=>{const feet=Math.floor(Number(intake.height_inches||0)/12);const inches=e.target.value;setIntake({...intake,height_inches:inches===""?"":String(feet*12+Number(inches))});}} placeholder="6"/></label></div></div>
+            <HeightPicker required value={intake.height_inches} onChange={value=>setIntake({...intake,height_inches:value})}/>
           </div><label>What are you working toward?<textarea required rows="3" value={intake.goals} onChange={e=>setIntake({...intake,goals:e.target.value})} placeholder="Your goals don't have to be about weight or appearance."/></label>
           {error&&<p className="form-error">{error}</p>}{message&&<p className="form-success">{message}</p>}
           <button className="button-primary" type="submit" disabled={busy}>{busy?<LoaderCircle className="spin" size={16}/>:null}{hasIntake?"Update starting profile":"Save starting profile"} <ArrowUpRight size={16}/></button></form>
@@ -742,7 +743,7 @@ export default function App() {
             <label>Gender<select required value={intake.gender} onChange={e => setIntake({...intake,gender:e.target.value})}><option value="">Select</option><option>Female</option><option>Male</option><option>Transgender / transitioning</option><option>Nonbinary</option><option>Self-describe</option></select></label>
             <label>Current weight<input type="number" required min="1" step="0.1" value={intake.current_weight} onChange={e => setIntake({...intake,current_weight:e.target.value})}/></label>
             <label>Unit<select value={intake.weight_unit} onChange={e => setIntake({...intake,weight_unit:e.target.value})}><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
-            <div className="height-entry-group"><span className="height-entry-label">Height</span><div className="height-entry-fields"><label>Feet<input type="number" required min="1" max="8" step="1" value={intake.height_inches ? Math.floor(Number(intake.height_inches)/12) : ""} onChange={e =>{const feet=e.target.value;const inches=Number(intake.height_inches||0)%12;setIntake({...intake,height_inches:feet===""?"":String(Number(feet)*12+inches)});}} placeholder="5"/></label><label>Inches<input type="number" required min="0" max="11.9" step="0.1" value={intake.height_inches ? (Number(intake.height_inches)%12).toFixed(1).replace(/\\.0$/,"") : ""} onChange={e =>{const feet=Math.floor(Number(intake.height_inches||0)/12);const inches=e.target.value;setIntake({...intake,height_inches:inches===""?"":String(feet*12+Number(inches))});}} placeholder="6"/></label></div></div>
+            <HeightPicker required value={intake.height_inches} onChange={value=>setIntake({...intake,height_inches:value})}/>
           </div>
           <label>What are you working toward?<textarea required rows="3" value={intake.goals} onChange={e => setIntake({...intake,goals:e.target.value})} placeholder="Your goals don't have to be about weight or appearance."/></label>
           {error && <p className="form-error">{error}</p>}
