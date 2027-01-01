@@ -1,4 +1,4 @@
-const CACHE_NAME = "unbound-shell-v6";
+const CACHE_NAME = "unbound-shell-v7";
 const APP_ROOT = new URL("./", self.location).pathname;
 const APP_SHELL = [APP_ROOT, APP_ROOT + "index.html", APP_ROOT + "manifest.webmanifest", APP_ROOT + "icon.svg"];
 
@@ -25,7 +25,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).then((response) => {
+      fetch(request, { cache: "no-store" }).then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(APP_ROOT + "index.html", copy));
