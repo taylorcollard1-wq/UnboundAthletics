@@ -21,15 +21,23 @@ export default function MemberSupportFeedback() {
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
-  const [history,setHistory]=useState({support:[],client:[],app:[]});
+  const [history,setHistory]=useState({support:[],client:[],app:[],published:[]});
 
   async function loadHistory() {
-    const [support,client,app]=await Promise.all([
+    const [support,client,app,publishedClient,publishedApp]=await Promise.all([
       supabase.from("member_support_requests").select("id,subject,status,created_at").order("created_at",{ascending:false}).limit(5),
-      supabase.from("member_client_reviews").select("id,rating,comment,created_at").order("created_at",{ascending:false}).limit(5),
-      supabase.from("member_app_reviews").select("id,rating,comment,created_at").order("created_at",{ascending:false}).limit(5)
+      supabase.from("member_client_reviews").select("id,rating,comment,created_at,is_approved,published_to_members").order("created_at",{ascending:false}).limit(5),
+      supabase.from("member_app_reviews").select("id,rating,comment,created_at,is_approved,published_to_members").order("created_at",{ascending:false}).limit(5),
+      supabase.from("member_client_reviews").select("id,rating,comment,created_at").eq("is_approved",true).eq("published_to_members",true).order("created_at",{ascending:false}).limit(30),
+      supabase.from("member_app_reviews").select("id,rating,comment,created_at").eq("is_approved",true).eq("published_to_members",true).order("created_at",{ascending:false}).limit(30)
     ]);
-    if(!support.error&&!client.error&&!app.error) setHistory({support:support.data||[],client:client.data||[],app:app.data||[]});
+    if(!support.error&&!client.error&&!app.error&&!publishedClient.error&&!publishedApp.error) {
+      const published=[
+        ...(publishedClient.data||[]).map(x=>({...x,kind:"CLIENT REVIEW"})),
+        ...(publishedApp.data||[]).map(x=>({...x,kind:"APP REVIEW"}))
+      ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      setHistory({support:support.data||[],client:client.data||[],app:app.data||[],published});
+    }
   }
   useEffect(()=>{loadHistory();},[]);
 
@@ -87,9 +95,10 @@ export default function MemberSupportFeedback() {
         <label className="support-feedback-consent"><input type="checkbox" checked={publicConsent} onChange={e=>setPublicConsent(e.target.checked)}/>I give Unbound Athletics permission to feature this review publicly. My review stays private unless I check this box.</label>
         <button className="button-primary" disabled={!!busy}>{busy==="client"?"SUBMITTING...":"SUBMIT CLIENT REVIEW"} <Star size={15}/></button>
       </form>
-      {history.client.length>0&&<div className="support-feedback-history"><h5>YOUR RECENT CLIENT REVIEWS</h5>{history.client.map(item=><p key={item.id}><b>{"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</b><span>{new Date(item.created_at).toLocaleDateString()}</span><small>{item.comment}</small></p>)}</div>}
+      {history.client.length>0&&<div className="support-feedback-history"><h5>YOUR RECENT CLIENT REVIEWS</h5>{history.client.map(item=><p key={item.id}><b>{"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</b><span>{new Date(item.created_at).toLocaleDateString()} · {item.is_approved?"APPROVED":"AWAITING APPROVAL"}{item.published_to_members?" · SHARED WITH MEMBERS":""}</span><small>{item.comment}</small></p>)}</div>}
     </section>
 
+    {history.published.length>0&&<section className="receipt-section support-feedback-section"><div className="receipt-section-title"><MessageSquareText/><div><h4>MEMBER REVIEWS</h4><p>Reviews approved and shared by Unbound Athletics.</p></div></div><div className="support-feedback-history">{history.published.map(item=><p key={item.kind+"-"+item.id}><b>{item.kind} · {"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</b><span>{new Date(item.created_at).toLocaleDateString()}</span><small>{item.comment}</small></p>)}</div></section>}
     <section className="receipt-section support-feedback-section">
       <div className="receipt-section-title"><Star/><div><h4>REVIEW THE APP</h4><p>Rate the Unbound Athletics app itself.</p></div></div>
       <form className="receipt-form" onSubmit={e=>submit("app",e)}>
@@ -97,7 +106,7 @@ export default function MemberSupportFeedback() {
         <label>Your comments<textarea required minLength={3} maxLength={3000} rows={4} value={appComment} onChange={e=>setAppComment(e.target.value)} placeholder="Tell us what you like or what needs work..."/></label>
         <button className="button-primary" disabled={!!busy}>{busy==="app"?"SUBMITTING...":"SUBMIT APP REVIEW"} <Star size={15}/></button>
       </form>
-      {history.app.length>0&&<div className="support-feedback-history"><h5>YOUR RECENT APP REVIEWS</h5>{history.app.map(item=><p key={item.id}><b>{"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</b><span>{new Date(item.created_at).toLocaleDateString()}</span><small>{item.comment}</small></p>)}</div>}
+      {history.app.length>0&&<div className="support-feedback-history"><h5>YOUR RECENT APP REVIEWS</h5>{history.app.map(item=><p key={item.id}><b>{"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</b><span>{new Date(item.created_at).toLocaleDateString()} · {item.is_approved?"APPROVED":"AWAITING APPROVAL"}{item.published_to_members?" · SHARED WITH MEMBERS":""}</span><small>{item.comment}</small></p>)}</div>}
     </section>
   </div>;
 }
