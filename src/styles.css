@@ -378,7 +378,7 @@ body{font-family:Barlow,sans-serif}
  .trainer-workspace-content{min-width:0}
 }
 
-.trainer-workspace-nav .trainer-tabs{display:none!important}
+/* Keep the trainer navigation visible on desktop and mobile. */
 .trainer-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
 .trainer-dashboard-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:150px;padding:17px;background:#201b22;border:1px solid #45404a;color:#e8e8df;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
 .trainer-dashboard-card:hover,.trainer-dashboard-card:focus-visible{border-color:var(--trainer-accent);box-shadow:0 0 18px var(--trainer-glow);transform:translateY(-2px);outline:none}
