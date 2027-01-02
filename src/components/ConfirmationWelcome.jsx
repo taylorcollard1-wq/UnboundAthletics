@@ -26,7 +26,7 @@ export default function ConfirmationWelcome({ onContinue }) {
       <section style={{ width: "min(100%, 560px)" }}>
         {!artworkUnavailable ? (
           <img
-            src="/confirmation-welcome.webp"
+            src="/confirmation-welcome.jpg"
             alt="Unbound Athletics welcome note on torn notebook paper, surrounded by purple graffiti, crowns, and skull artwork. The note welcomes the member and confirms their email."
             style={{
               display: "block",
