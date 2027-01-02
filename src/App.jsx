@@ -190,7 +190,7 @@ export default function App() {
   const [roleRetry, setRoleRetry] = useState(0);
   const [showMember, setShowMember] = useState(false);
   const [showConfirmationWelcome, setShowConfirmationWelcome] = useState(false);
-  const emailConfirmationCallbackRef = useRef(new URLSearchParams(window.location.search).get("email_confirmed") === "1");
+  const emailConfirmationCallbackRef = useRef(new URLSearchParams(window.location.hash.slice(1)).get("type") === "signup" || new URLSearchParams(window.location.search).has("code"));
   const emailConfirmationHandledRef = useRef(false);
   // Preserve an explicit workspace choice across Supabase auth metadata refreshes.
   const [workspaceMode, setWorkspaceMode] = useState("auto");
@@ -265,7 +265,7 @@ export default function App() {
       if (!alreadyWelcomed) window.localStorage.setItem(welcomeKey, "1");
       window.localStorage.removeItem("uba:pending-passkey-onboarding:" + confirmedUser.id);
     } catch {}
-    window.history.replaceState(window.history.state || {}, "", window.location.pathname + window.location.hash);
+    window.history.replaceState(window.history.state || {}, "", window.location.pathname);
     if (alreadyWelcomed) return;
     setWorkspaceMode("member");
     setMemberTab("home");
@@ -535,7 +535,7 @@ export default function App() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: auth.email.trim(),
           password: auth.password,
-          options: { emailRedirectTo: "https://unboundathletics.it.com/?email_confirmed=1", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
+          options: { emailRedirectTo: "https://unboundathletics.it.com/", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
         });
         if (signUpError) throw signUpError;
         if (data.user?.id) {
