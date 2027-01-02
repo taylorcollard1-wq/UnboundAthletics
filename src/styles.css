@@ -819,3 +819,26 @@ body{font-family:Barlow,sans-serif}
 .trainer-shell .trainer-tabs button.active svg {
   color: #fff !important;
 }
+
+
+/* Restore the original coach header placement; keep the corrected scrolling tabs unchanged. */
+@media(max-width:760px){
+ .trainer-shell .trainer-top{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;grid-template-columns:none!important;
+  grid-template-areas:none!important;column-gap:14px!important;row-gap:0!important;
+  min-height:68px!important;height:auto!important;padding:10px 4vw!important;
+ }
+ .trainer-shell .trainer-back{grid-area:auto!important;flex:0 0 auto!important}
+ .trainer-shell .trainer-brand{grid-area:auto!important;flex:0 1 auto!important;justify-self:auto!important}
+ .trainer-shell .trainer-demo-wrap{
+  grid-area:auto!important;display:flex!important;flex:0 0 auto!important;
+  flex-direction:column!important;align-items:flex-end!important;
+  justify-content:center!important;gap:6px!important;width:auto!important;
+  min-width:max-content!important;
+ }
+ .trainer-shell .trainer-demo-wrap .trainer-demo,
+ .trainer-shell .trainer-demo-wrap .trainer-small-button{
+  display:block!important;white-space:nowrap!important;
+ }
+}
