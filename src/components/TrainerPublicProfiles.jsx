@@ -20,7 +20,7 @@ export function TrainerProfileOnboarding({user,onSignOut,onRefresh}) {
 }
 
 export function TrainerProfileReview({user}) {
- const [rows,setRows]=useState([]),[notes,setNotes]=useState({}),[busy,setBusy]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [rows,setRows]=useState([]),[notes,setNotes]=useState({}),[busy,setBusy]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState(""),[actorId,setActorId]=useState(user?.id||null);
  async function load(){setBusy(true);setError("");const {data,error:loadError}=await supabase.from("trainer_public_profiles").select("*").order("submitted_at",{ascending:false});if(loadError)setError(loadError.message);else setRows(data||[]);setBusy(false)}
  useEffect(()=>{load()},[]);
  async function review(row,status,noteOverride=""){setBusy(true);setError("");setNotice("");const note=(noteOverride||notes[row.user_id]||"").trim();if(status==="changes_requested"&&!note){setError("Add a note explaining what the trainer should change.");setBusy(false);return;}const {error:updateError}=await supabase.from("trainer_public_profiles").update({status,reviewed_by:user?.id||null,reviewed_at:new Date().toISOString(),review_note:status==="approved"?"Approved for public display.":note}).eq("user_id",row.user_id);if(updateError)setError(updateError.message);else{setNotice(status==="approved"?row.display_name+" is now published on Meet Your Trainers.":"Changes requested for "+row.display_name+".");await load()}setBusy(false)}
