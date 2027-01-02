@@ -17,7 +17,6 @@ create table if not exists public.trainer_public_profiles (
 alter table public.trainer_public_profiles enable row level security;
 revoke all on public.trainer_public_profiles from anon, authenticated;
 grant select, insert, update on public.trainer_public_profiles to authenticated;
-grant insert, update on public.trainer_public_profiles to authenticated;
 drop policy if exists trainer_public_profiles_public_approved_read on public.trainer_public_profiles;
 drop policy if exists trainer_public_profiles_owner_read on public.trainer_public_profiles;
 create policy trainer_public_profiles_owner_read on public.trainer_public_profiles
