@@ -1,6 +1,12 @@
-const CACHE_NAME = "unbound-shell-v9";
+const CACHE_NAME = "unbound-shell-v10";
 const APP_ROOT = new URL("./", self.location).pathname;
-const APP_SHELL = [APP_ROOT, APP_ROOT + "index.html", APP_ROOT + "manifest.webmanifest", APP_ROOT + "icon.svg"];
+const APP_SHELL = [
+  APP_ROOT,
+  APP_ROOT + "index.html",
+  APP_ROOT + "manifest.webmanifest",
+  APP_ROOT + "icon.svg",
+  APP_ROOT + "confirmation-welcome.jpg"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
