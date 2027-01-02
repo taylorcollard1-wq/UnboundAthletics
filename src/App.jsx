@@ -682,7 +682,7 @@ export default function App() {
         <div className="trainer-directory-grid">
           {[1,2].map(number=><article className="trainer-directory-card" key={number}>
             <div className="trainer-photo-placeholder" role="img" aria-label={`Trainer photo placeholder ${number}`}><Users size={38}/><span>TRAINER PHOTO {number}</span></div>
-            <div className="trainer-directory-bio"><p className="eyebrow">UNBOUND ATHLETICS / TRAINER</p><h2>TRAINER ${number}</h2><p>Biography coming soon.</p></div>
+            <div className="trainer-directory-bio"><p className="eyebrow">UNBOUND ATHLETICS / TRAINER</p><h2>TRAINER {number}</h2><p>Biography coming soon.</p></div>
           </article>)}
         </div>
         <button className="button-outline" onClick={()=>{setShowTrainerDirectory(false);window.location.hash="home";}}>Back to site <ArrowUpRight size={16}/></button>
