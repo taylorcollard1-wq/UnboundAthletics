@@ -21,7 +21,7 @@ import CoachWorkspace from "./components/CoachWorkspace.jsx";
 import MemberRituals from "./components/MemberRituals.jsx";
 import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
 
-const nav = ["The approach", "Training", "Membership", "My Profile", "FAQ"];
+const nav = ["The approach", "Meet the trainers", "Membership", "My Profile", "FAQ"];
 const MEMBER_TABS = new Set(["home","rituals","training","food","membership","receipts","messages","recipes","resources","trainers","support","profile"]);
 function savedMemberTab(user) {
   if (!user?.id) return "home";
@@ -92,7 +92,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const memberTabsScrollKey="uba:member-tabs-scroll:"+user.id;
   useLayoutEffect(()=>{const menu=memberTabsRef.current;if(!menu)return;let saved=memberTabsScrollLeft.current;try{const stored=window.localStorage.getItem(memberTabsScrollKey);if(stored!==null)saved=Number(stored)||0;}catch{}menu.scrollLeft=saved;memberTabsScrollLeft.current=saved;},[memberTab,memberTabsScrollKey]);
   const saveMemberTabsScroll=e=>{const left=e.currentTarget.scrollLeft;memberTabsScrollLeft.current=left;try{window.localStorage.setItem(memberTabsScrollKey,String(left));}catch{}};
-  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","MY PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","REQUEST A TRAINER",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","MY PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
@@ -197,6 +197,7 @@ export default function App() {
   const [workspaceMode, setWorkspaceMode] = useState("auto");
   const [showMembership, setShowMembership] = useState(() => window.location.hash.toLowerCase() === "#membership");
   const [showFaq, setShowFaq] = useState(false);
+  const [showTrainerDirectory, setShowTrainerDirectory] = useState(false);
   const [memberTab, setMemberTab] = useState("home");
   const changeMemberTab = (requestedTab) => {
     const nextTab = requestedTab === "progress" ? "receipts" : requestedTab;
@@ -635,7 +636,7 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav id="primary-navigation" aria-label="Primary navigation" className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My Profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();openMembership();} else if(item==="FAQ"){e.preventDefault();openFaq();} else if(item==="My Profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else {setShowMembership(false);setShowFaq(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My Profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowTrainerDirectory(false);openMembership();} else if(item==="FAQ"){e.preventDefault();setShowTrainerDirectory(false);openFaq();} else if(item==="My Profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else if(item==="Meet the trainers"){e.preventDefault();setShowMembership(false);setShowFaq(false);setShowTrainerDirectory(true);} else {setShowMembership(false);setShowFaq(false);setShowTrainerDirectory(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { openMemberWorkspace(); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{!canAccessTrainer && <button className="nav-login" onClick={openMemberProfile}>My profile <UserRound size={15}/></button>}{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
@@ -644,7 +645,7 @@ export default function App() {
         <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq && !showTrainerDirectory ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
@@ -684,6 +685,18 @@ export default function App() {
 
       </> : null}
 
+      {showTrainerDirectory && <section className="faq-page section meet-trainers-page" id="meet-the-trainers">
+        <div className="section-tag">[ 04 — MEET THE TRAINERS ]</div>
+        <div className="faq-page-head"><p className="eyebrow">THE PEOPLE BEHIND THE PROGRAMMING</p><h1>MEET YOUR<br/><em>TRAINERS.</em></h1><p>Get to know the coaches who help make Unbound Athletics personal. Trainer profiles and biographies are being prepared.</p></div>
+        <div className="trainer-directory-grid">
+          {[1,2].map(number=><article className="trainer-directory-card" key={number}>
+            <div className="trainer-photo-placeholder" role="img" aria-label={`Trainer photo placeholder ${number}`}><Users size={38}/><span>TRAINER PHOTO {number}</span></div>
+            <div className="trainer-directory-bio"><p className="eyebrow">UNBOUND ATHLETICS / TRAINER</p><h2>TRAINER {number}</h2><p>Biography coming soon.</p></div>
+          </article>)}
+        </div>
+        <button className="button-outline" onClick={()=>{setShowTrainerDirectory(false);window.location.hash="home";}}>Back to site <ArrowUpRight size={16}/></button>
+      </section>}
+
       {showFaq && <section className="faq-page section" id="faq">
         <div className="section-tag">[ 04 — FREQUENTLY ASKED QUESTIONS ]</div>
         <div className="faq-page-head"><p className="eyebrow">GOOD QUESTIONS. STRAIGHT ANSWERS.</p><h1>THE <em>FAQ.</em></h1><p>What to know about training, memberships, coaching, and getting started with Unbound Athletics.</p></div>
@@ -705,7 +718,7 @@ export default function App() {
 
       {showMembership && <section className="membership section" id="membership"><MembershipOptions membership={user?membership:null} busy={busy} error={error} message={message} onCheckout={code=>user?startCheckout(code):openJoin()} onManageBilling={openBillingPortal} onRequestUpgrade={openJoin} onFreeSignup={openJoin}/><button className="button-outline" onClick={()=>window.history.back()}>Back to site <ArrowUpRight size={15}/></button></section>}
 
-      {!showMembership && !showFaq && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
+      {!showMembership && !showFaq && !showTrainerDirectory && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer></>}
 
       {modal === "auth" && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
