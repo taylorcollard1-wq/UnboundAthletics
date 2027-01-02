@@ -845,3 +845,49 @@ body{font-family:Barlow,sans-serif}
   width:15px!important;height:15px!important;flex:0 0 15px!important;
  }
 }
+
+
+/* Trainer mobile shell: use the same compact tab treatment and safe header wrapping as the member portal. */
+@media(max-width:760px){
+ .trainer-shell .trainer-top{
+  height:auto!important;min-height:76px!important;padding:12px 18px!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"back brand" "access access";
+  align-items:center!important;column-gap:12px!important;row-gap:12px!important;
+ }
+ .trainer-shell .trainer-back{grid-area:back;min-width:0;white-space:nowrap;font-size:10px}
+ .trainer-shell .trainer-brand{grid-area:brand;justify-self:end;min-width:0}
+ .trainer-shell .trainer-demo-wrap{
+  grid-area:access;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:10px!important;min-width:0;width:100%;
+ }
+ .trainer-shell .trainer-demo{
+  display:inline-flex;align-items:center;min-width:0;max-width:60%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;
+ }
+ .trainer-shell .trainer-small-button{flex:0 0 auto;white-space:nowrap}
+ .trainer-shell .trainer-workspace-nav{width:calc(100% + 36px)!important;margin-left:-18px!important;margin-right:-18px!important}
+ .trainer-shell .trainer-workspace-nav-inner{padding:9px 0 7px!important}
+ .trainer-shell .trainer-workspace-nav .trainer-tabs{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  white-space:nowrap!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+  padding:0 14px 10px!important;margin:8px 0 0!important;
+ }
+ .trainer-shell .trainer-workspace-nav .trainer-tabs button{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:max-content!important;flex:0 0 auto!important;
+  min-height:40px;padding:11px 13px!important;gap:7px!important;
+  background:transparent!important;border:1px solid transparent!important;
+  border-radius:0!important;color:#a5a79c!important;
+  font:10px 'DM Mono',monospace!important;letter-spacing:.5px!important;
+  text-align:left!important;white-space:nowrap!important;text-transform:none!important;
+ }
+ .trainer-shell .trainer-workspace-nav .trainer-tabs button.active{
+  background:color-mix(in srgb,var(--trainer-accent) 13%,#17151a)!important;
+  border-color:var(--trainer-accent)!important;color:#fff!important;
+  box-shadow:0 0 18px var(--trainer-glow)!important;
+ }
+ .trainer-shell .trainer-workspace-nav .trainer-tabs button.active svg{color:#fff!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+ .trainer-shell .trainer-workspace-nav .trainer-tabs button svg{width:14px!important;height:14px!important;flex:0 0 14px!important}
+}
