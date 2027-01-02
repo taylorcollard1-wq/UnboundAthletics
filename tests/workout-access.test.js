@@ -111,3 +111,24 @@ test("master trainer can read member history", {
   assert.ifError(error);
   assert.ok(Array.isArray(data));
 });
+
+test("regular trainer cannot approve or edit a trainer handoff", {
+  skip: !(configured && trainerEmail && trainerPassword)
+}, async () => {
+  const supabase = client();
+  const { error: authError } = await supabase.auth.signInWithPassword({
+    email: trainerEmail,
+    password: trainerPassword
+  });
+  assert.ifError(authError);
+
+  // A fixed, non-existent UUID keeps this negative permission test non-mutating:
+  // the RPC must reject the trainer role before looking up or changing a handoff.
+  const { error } = await supabase.rpc("review_trainer_handoff", {
+    p_handoff_id: "00000000-0000-4000-8000-000000000000",
+    p_approve: false,
+    p_master_notes: "unauthorized test attempt"
+  });
+  assert.ok(error, "regular trainer must not review or change handoff records");
+  assert.match(error.message, /Master Trainer access required/i);
+});
