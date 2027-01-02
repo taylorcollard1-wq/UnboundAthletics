@@ -3,6 +3,61 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./styles.css";
 
+// Best-effort privacy cover for browser/PWA backgrounding. Browsers do not
+// expose a reliable screenshot event, so this is not screenshot prevention.
+function PrivacyShield() {
+  const [covered, setCovered] = React.useState(false);
+  React.useEffect(() => {
+    const cover = () => setCovered(true);
+    const reveal = () => {
+      if (document.visibilityState === "visible" && document.hasFocus()) setCovered(false);
+    };
+    const visibilityChange = () => {
+      if (document.visibilityState === "hidden") cover();
+      else reveal();
+    };
+    document.addEventListener("visibilitychange", visibilityChange);
+    window.addEventListener("blur", cover);
+    window.addEventListener("focus", reveal);
+    window.addEventListener("pageshow", reveal);
+    return () => {
+      document.removeEventListener("visibilitychange", visibilityChange);
+      window.removeEventListener("blur", cover);
+      window.removeEventListener("focus", reveal);
+      window.removeEventListener("pageshow", reveal);
+    };
+  }, []);
+
+  return (
+    <>
+      <style>{`
+        @media print {
+          html, body, #root { visibility: hidden !important; }
+          body::after {
+            content: "UNBOUND ATHLETICS — PRIVATE CONTENT";
+            visibility: visible !important; display: block; position: fixed;
+            inset: 40vh 0 auto; text-align: center; color: #e8e8df;
+            background: #101014; padding: 32px; font: 700 18px Arial, sans-serif;
+          }
+        }
+      `}</style>
+      {covered && (
+        <div role="status" aria-live="polite" style={{
+          position: "fixed", inset: 0, zIndex: 2147483647,
+          display: "grid", placeItems: "center", padding: 24,
+          background: "#101014", color: "#e8e8df", textAlign: "center"
+        }}>
+          <div>
+            <div style={{ color: "#d8c8ff", fontSize: 12, letterSpacing: 3, marginBottom: 12 }}>UNBOUND ATHLETICS</div>
+            <strong style={{ fontSize: 20 }}>Private content protected</strong>
+            <p style={{ color: "#a5a79c", lineHeight: 1.6, maxWidth: 320 }}>Return to the app to reveal your content.</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 class StartupErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -35,7 +90,10 @@ if (rootElement) {
   createRoot(rootElement).render(
     <React.StrictMode>
       <StartupErrorBoundary>
-        <App />
+        <>
+          <App />
+          <PrivacyShield />
+        </>
       </StartupErrorBoundary>
     </React.StrictMode>
   );
