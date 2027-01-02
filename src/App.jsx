@@ -18,6 +18,7 @@ import MemberVideoSubmissionPanel from "./components/MemberVideoSubmissionPanel.
 import PaidCoachingIntake from "./components/PaidCoachingIntake.jsx";
 import HeightPicker from "./components/HeightPicker.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
+import { TrainerProfileOnboarding, PublicTrainerDirectory } from "./components/TrainerPublicProfiles.jsx";
 import MemberRituals from "./components/MemberRituals.jsx";
 import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
 
@@ -209,6 +210,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", closeMenuOnBack);
   }, [menuOpen]);
   const [showTrainer, setShowTrainer] = useState(false);
+  const [showTrainerOnboarding, setShowTrainerOnboarding] = useState(false);
   const [canAccessTrainer, setCanAccessTrainer] = useState(false);
   const [authRouting, setAuthRouting] = useState(false);
   const [roleCheckError, setRoleCheckError] = useState("");
@@ -313,6 +315,7 @@ export default function App() {
         setWorkspaceMode("auto");
         setAuthRouting(false);
         setShowTrainer(false);
+        setShowTrainerOnboarding(false);
         setShowMember(false);
         setMembership(null);
         setHasIntake(false);
@@ -338,10 +341,19 @@ export default function App() {
         if (!alive) return;
         if (roleError) throw roleError;
         const isTrainer = (data || []).some(row => ["trainer","master_trainer"].includes(row.role));
+        const isMasterTrainer = (data || []).some(row => row.role === "master_trainer");
         setCanAccessTrainer(isTrainer);
+        let needsTrainerProfile = false;
+        if (isTrainer && !isMasterTrainer) {
+          const { data: publicProfile, error: profileError } = await supabase
+            .from("trainer_public_profiles").select("status").eq("user_id", user.id).maybeSingle();
+          if (profileError) throw profileError;
+          needsTrainerProfile = !publicProfile || publicProfile.status !== "approved";
+        }
+        setShowTrainerOnboarding(needsTrainerProfile);
         const useMemberWorkspace = workspaceMode === "member" || (workspaceMode === "auto" && !isTrainer);
-        setShowTrainer(!useMemberWorkspace && isTrainer);
-        setShowMember(useMemberWorkspace);
+        setShowTrainer(!needsTrainerProfile && !useMemberWorkspace && isTrainer);
+        setShowMember(!needsTrainerProfile && useMemberWorkspace);
         if (!isTrainer) setMemberTab(showPasskeyOnboarding ? "profile" : savedMemberTab(user));
         setShowMembership(false);
         setAuthRouting(false);
@@ -668,7 +680,7 @@ export default function App() {
         <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={togglePublicMenu}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq && !showTrainerDirectory ? <>
+      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainerOnboarding && user ? <TrainerProfileOnboarding user={user} onSignOut={signOut} onRefresh={() => setRoleRetry(value => value + 1)} /> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq && !showTrainerDirectory ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
@@ -710,13 +722,8 @@ export default function App() {
 
       {showTrainerDirectory && <section className="faq-page section meet-trainers-page" id="meet-the-trainers">
         <div className="section-tag">[ 02 — MEET THE TRAINERS ]</div>
-        <div className="faq-page-head"><p className="eyebrow">THE PEOPLE BEHIND THE PROGRAMMING</p><h1>MEET YOUR<br/><em>TRAINERS.</em></h1><p>Get to know the coaches who help make Unbound Athletics personal. Trainer profiles and biographies are being prepared.</p></div>
-        <div className="trainer-directory-grid">
-          {[1,2].map(number=><article className="trainer-directory-card" key={number}>
-            <div className="trainer-photo-placeholder" role="img" aria-label={`Trainer photo placeholder ${number}`}><Users size={38}/><span>TRAINER PHOTO {number}</span></div>
-            <div className="trainer-directory-bio"><p className="eyebrow">UNBOUND ATHLETICS / TRAINER</p><h2>TRAINER {number}</h2><p>Biography coming soon.</p></div>
-          </article>)}
-        </div>
+        <div className="faq-page-head"><p className="eyebrow">THE PEOPLE BEHIND THE PROGRAMMING</p><h1>MEET YOUR<br/><em>TRAINERS.</em></h1><p>Get to know the coaches who help make Unbound Athletics personal.</p></div>
+        <PublicTrainerDirectory />
         <button className="button-outline" onClick={()=>{setShowTrainerDirectory(false);window.location.hash="home";}}>Back to site <ArrowUpRight size={16}/></button>
       </section>}
 
