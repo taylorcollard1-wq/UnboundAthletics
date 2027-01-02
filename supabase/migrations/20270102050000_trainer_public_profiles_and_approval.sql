@@ -10,6 +10,9 @@ create table if not exists public.trainer_public_profiles (
   reviewed_at timestamptz,
   reviewed_by uuid references auth.users(id),
   review_note text not null default '',
+  confidentiality_signature text not null check (char_length(confidentiality_signature) between 100 and 200000),
+  confidentiality_signed_date date not null,
+  confidentiality_signed_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint trainer_public_profiles_path_owner check (split_part(photo_path,'/',1)=user_id::text)
