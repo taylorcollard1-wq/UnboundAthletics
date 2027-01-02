@@ -16,11 +16,9 @@ create table if not exists public.trainer_public_profiles (
 );
 alter table public.trainer_public_profiles enable row level security;
 revoke all on public.trainer_public_profiles from anon, authenticated;
-grant select on public.trainer_public_profiles to anon, authenticated;
+grant select, insert, update on public.trainer_public_profiles to authenticated;
 grant insert, update on public.trainer_public_profiles to authenticated;
 drop policy if exists trainer_public_profiles_public_approved_read on public.trainer_public_profiles;
-create policy trainer_public_profiles_public_approved_read on public.trainer_public_profiles
-  for select to anon, authenticated using (status='approved');
 drop policy if exists trainer_public_profiles_owner_read on public.trainer_public_profiles;
 create policy trainer_public_profiles_owner_read on public.trainer_public_profiles
   for select to authenticated using (
@@ -49,6 +47,20 @@ drop policy if exists trainer_public_profiles_master_update on public.trainer_pu
 create policy trainer_public_profiles_master_update on public.trainer_public_profiles
   for update to authenticated using (private.has_app_role('master_trainer'))
   with check (private.has_app_role('master_trainer'));
+
+create or replace function public.get_public_trainer_profiles()
+returns table(user_id uuid, display_name text, bio text, photo_path text)
+language sql
+security definer
+set search_path=public,pg_temp
+as $
+  select p.user_id,p.display_name,p.bio,p.photo_path
+  from public.trainer_public_profiles p
+  where p.status='approved'
+  order by p.display_name;
+$;
+revoke all on function public.get_public_trainer_profiles() from public;
+grant execute on function public.get_public_trainer_profiles() to anon,authenticated;
 
 create or replace function private.guard_trainer_public_profile()
 returns trigger language plpgsql set search_path=public,private as $$
