@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function ConfirmationWelcome({ onContinue }) {
+  const [artworkUnavailable, setArtworkUnavailable] = useState(false);
+
   useEffect(() => {
     const timeout = window.setTimeout(onContinue, 6500);
     return () => window.clearTimeout(timeout);
@@ -22,12 +24,19 @@ export default function ConfirmationWelcome({ onContinue }) {
       }}
     >
       <section style={{ width: "min(100%, 560px)" }}>
-        <img
-          src="/confirmation-welcome.jpg"
-          alt="Unbound Athletics handwritten welcome note on torn notebook paper, surrounded by purple graffiti artwork"
-          style={{ display: "block", width: "100%", height: "auto", maxHeight: "78svh", objectFit: "contain", filter: "drop-shadow(0 0 24px rgba(155,75,210,.4))" }}
-          onError={(event) => { event.currentTarget.style.display = "none"; }}
-        />
+        {!artworkUnavailable && (
+          <img
+            src="/confirmation-welcome.jpg"
+            alt="Unbound Athletics handwritten welcome note on torn notebook paper, surrounded by purple graffiti artwork"
+            style={{ display: "block", width: "100%", height: "auto", maxHeight: "78svh", objectFit: "contain", filter: "drop-shadow(0 0 24px rgba(155,75,210,.4))" }}
+            onError={() => setArtworkUnavailable(true)}
+          />
+        )}
+        {artworkUnavailable && (
+          <p role="status" style={{ padding: "28px 18px", border: "1px dashed #8e5aa8", color: "#d8c0e8", lineHeight: 1.6 }}>
+            Your email is confirmed. The approved welcome artwork still needs to be added.
+          </p>
+        )}
         <p style={{ margin: "18px 0 12px", color: "#d8c0e8", fontSize: 13, letterSpacing: "2px" }}>
           YOUR EMAIL IS CONFIRMED.
         </p>
