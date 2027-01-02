@@ -55,12 +55,12 @@ returns table(user_id uuid, display_name text, bio text, photo_path text)
 language sql
 security definer
 set search_path=public,pg_temp
-as $
+as $$
   select p.user_id,p.display_name,p.bio,p.photo_path
   from public.trainer_public_profiles p
   where p.status='approved'
   order by p.display_name;
-$;
+$$;
 revoke all on function public.get_public_trainer_profiles() from public;
 grant execute on function public.get_public_trainer_profiles() to anon,authenticated;
 
