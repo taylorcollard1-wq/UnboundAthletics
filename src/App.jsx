@@ -187,6 +187,27 @@ function MemberProfilePrompt({onClick}) {
 }
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const togglePublicMenu = () => {
+    if (menuOpen) {
+      if (window.history.state?.ubaMenuOpen) window.history.back();
+      else setMenuOpen(false);
+      return;
+    }
+    window.history.pushState({ ...(window.history.state || {}), ubaMenuOpen: true }, "", window.location.href);
+    setMenuOpen(true);
+  };
+  const dismissMenuForNavigation = () => {
+    if (menuOpen) {
+      window.history.replaceState({ ...(window.history.state || {}), ubaMenuOpen: false }, "", window.location.href);
+      setMenuOpen(false);
+    }
+  };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeMenuOnBack = () => setMenuOpen(false);
+    window.addEventListener("popstate", closeMenuOnBack);
+    return () => window.removeEventListener("popstate", closeMenuOnBack);
+  }, [menuOpen]);
   const [showTrainer, setShowTrainer] = useState(false);
   const [canAccessTrainer, setCanAccessTrainer] = useState(false);
   const [authRouting, setAuthRouting] = useState(false);
@@ -636,13 +657,13 @@ export default function App() {
           <span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span>
         </a>
         <nav id="primary-navigation" aria-label="Primary navigation" className={menuOpen ? "nav open" : "nav"}>
-          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My Profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { setMenuOpen(false); if(item==="Membership"){e.preventDefault();setShowTrainerDirectory(false);openMembership();} else if(item==="FAQ"){e.preventDefault();setShowTrainerDirectory(false);openFaq();} else if(item==="My Profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else if(item==="Meet the trainers"){e.preventDefault();setShowMembership(false);setShowFaq(false);setShowTrainerDirectory(true);} else {setShowMembership(false);setShowFaq(false);setShowTrainerDirectory(false);} }}>{item}</a>)}
+          {nav.map(item => <a key={item} href={item==="Membership"?"#membership":item==="FAQ"?"#faq":item==="My Profile"?"#my-profile":`#${item.toLowerCase().replaceAll(" ", "-")}`} onClick={e => { dismissMenuForNavigation(); if(item==="Membership"){e.preventDefault();setShowTrainerDirectory(false);openMembership();} else if(item==="FAQ"){e.preventDefault();setShowTrainerDirectory(false);openFaq();} else if(item==="My Profile"){e.preventDefault();if(user)openMemberProfile();else openLogin();} else if(item==="Meet the trainers"){e.preventDefault();setShowMembership(false);setShowFaq(false);setShowTrainerDirectory(true);} else {setShowMembership(false);setShowFaq(false);setShowTrainerDirectory(false);} }}>{item}</a>)}
           {canAccessTrainer && <button className="nav-login trainer-preview-link" onClick={() => { openMemberWorkspace(); }}>Member site preview <ArrowUpRight size={15}/></button>}
           {user
             ? <div className={canAccessTrainer ? "trainer-account-actions" : "account-nav-actions"}><button className="nav-login" onClick={() => { if (canAccessTrainer) openTrainerWorkspace(); else openMemberWorkspace(); setMenuOpen(false); }}>{canAccessTrainer ? "Trainer workspace" : "My account"} <UserRound size={15}/></button>{!canAccessTrainer && <button className="nav-login" onClick={openMemberProfile}>My profile <UserRound size={15}/></button>}{canAccessTrainer && <button className="nav-login trainer-logout-link" onClick={() => { setMenuOpen(false); signOut(); }} disabled={busy}><LogOut size={15}/> Log out</button>}</div>
-            : <div className="nav-auth-actions"><button className="nav-login" onClick={() => { openLogin(); setMenuOpen(false); }}>Member login <ArrowUpRight size={15}/></button><button className="nav-signup" onClick={() => { openJoin(); setMenuOpen(false); }}>Sign up <ArrowUpRight size={15}/></button></div>}
+            : <div className="nav-auth-actions"><button className="nav-login" onClick={() => { dismissMenuForNavigation(); openLogin(); }}>Member login <ArrowUpRight size={15}/></button><button className="nav-signup" onClick={() => { dismissMenuForNavigation(); openJoin(); }}>Sign up <ArrowUpRight size={15}/></button></div>}
         </nav>
-        <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
+        <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={togglePublicMenu}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
       {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq && !showTrainerDirectory ? <>
