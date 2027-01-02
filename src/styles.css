@@ -901,3 +901,34 @@ body{font-family:Barlow,sans-serif}
 .trainer-directory-bio h2{margin:8px 0;font-size:clamp(1.6rem,3vw,2.3rem)}
 .trainer-directory-bio p:last-child{color:var(--muted,#aaa);margin-bottom:0}
 @media(max-width:640px){.trainer-directory-grid{grid-template-columns:1fr}.trainer-photo-placeholder{min-height:220px}}
+
+/* Trainer public profile onboarding and approval */
+.trainer-profile-gate{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px)}
+.trainer-public-profile-form{display:grid;gap:18px;margin-top:26px}
+.trainer-public-profile-form label{display:grid;gap:8px;color:var(--muted,#aaa);font:10px 'DM Mono';letter-spacing:.04em}
+.trainer-public-profile-form input,.trainer-public-profile-form textarea{width:100%;box-sizing:border-box;background:#101014;border:1px solid #45483d;color:#eee;padding:13px;font:14px Barlow}
+.trainer-public-profile-form small{color:var(--muted,#aaa);font-size:11px;line-height:1.5}
+.trainer-profile-photo-preview{width:min(100%,280px);aspect-ratio:1;overflow:hidden;border:1px solid var(--line,rgba(216,200,255,.28));background:#111}
+.trainer-profile-photo-preview img{width:100%;height:100%;object-fit:cover}
+.trainer-photo-placeholder img{width:100%;height:100%;min-height:260px;object-fit:cover;display:block}
+.trainer-photo-placeholder:has(img){padding:0;display:block;overflow:hidden}
+.trainer-profile-review-card{align-items:flex-start}
+.trainer-profile-review-card>img,.trainer-resource-row>img{width:104px;height:104px;object-fit:cover;border:1px solid #55485a;flex:0 0 auto}
+.trainer-profile-review-card p{white-space:pre-wrap;line-height:1.6}
+.trainer-profile-review-card label{display:grid;gap:6px;color:#aaa;font:10px 'DM Mono'}
+.trainer-profile-review-card textarea{width:100%;box-sizing:border-box;background:#101014;border:1px solid #45483d;color:#eee;padding:10px}
+@media(max-width:640px){.trainer-profile-review-card{flex-wrap:wrap}.trainer-profile-review-card>div{min-width:100%}.trainer-profile-review-card>img,.trainer-resource-row>img{width:84px;height:84px}}
+
+.trainer-confidentiality-agreement{margin:26px 0;padding:20px;border:1px solid rgba(216,200,255,.35);background:rgba(255,255,255,.025)}
+.trainer-confidentiality-agreement h2{font-size:clamp(1.4rem,3vw,2rem)}
+.trainer-confidentiality-agreement>p{line-height:1.65;color:#bfc0c8}
+.trainer-confidentiality-agreement label{display:grid;gap:8px;color:#aaa;font:10px 'DM Mono'}
+.trainer-confidentiality-agreement canvas{display:block;width:100%;height:150px;touch-action:none;background:#fff;border:1px solid #aaa;border-radius:3px;cursor:crosshair}
+.trainer-signature-actions{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-top:12px}
+.trainer-signature-actions label{max-width:220px}
+.trainer-signature-actions input{width:100%;box-sizing:border-box;background:#101014;border:1px solid #45483d;color:#eee;padding:10px}
+.trainer-confidentiality-agreement>small{display:block;margin-top:14px;color:#aaa;line-height:1.5}
+.trainer-private-agreement-record{display:grid;gap:7px;padding:12px;margin:12px 0;border:1px solid rgba(216,200,255,.25);background:#141219}
+.trainer-private-agreement-record small{margin:0;color:#aaa}
+.trainer-private-agreement-record img{width:240px;height:80px;object-fit:contain;object-position:left center;background:#fff;padding:5px}
+@media(max-width:640px){.trainer-signature-actions{align-items:stretch;flex-direction:column}.trainer-signature-actions label{max-width:none}}
