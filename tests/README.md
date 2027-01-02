@@ -39,8 +39,8 @@ The test suite currently checks:
 5. An unassigned trainer cannot retrieve that member's history.
 6. A master trainer can read member history.
 7. Two saves against a published exercise create distinct history events and preserve their separate set values.
-8. A member cannot save performance against an exercise in an unpublished plan.
+8. A member cannot save performance against an exercise in an unpublished plan.\n9. A regular trainer cannot call the master-only handoff review function.
 
 ## Important limitations
 
-These tests do not yet prove every workout write path, draft visibility, repeated-session preservation, or set-by-set round-trip. Those require additional seeded test fixtures and will be added before release. The unassigned-trainer and master-trainer cases skip until their dedicated credentials are configured. The workout-history tests also require published and draft exercise UUIDs from the dedicated test project. The repeated-save test writes test records; use only a disposable test member and test project. A passing test run is evidence only for the cases actually executed; skipped tests are not passes.
+These tests do not yet prove every workout write path, draft visibility, repeated-session preservation, or set-by-set round-trip. Those require additional seeded test fixtures and will be added before release. The unassigned-trainer and master-trainer cases skip until their dedicated credentials are configured. The workout-history tests also require published and draft exercise UUIDs from the dedicated test project. The repeated-save test writes test records; use only a disposable test member and test project. The handoff-review denial test uses a non-existent UUID and must be rejected by the role check before any handoff lookup or write. It is safe to run against the dedicated test project, but it does not replace a full two-trainer handoff fixture test. A passing test run is evidence only for the cases actually executed; skipped tests are not passes.
