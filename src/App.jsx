@@ -84,7 +84,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   }
   const [showMemberAppearance,setShowMemberAppearance]=useState(false);
   const [pendingCheckoutPlan,setPendingCheckoutPlan]=useState("");
-  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","REQUEST A TRAINER",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   // Trainer and master-trainer previews use Unleashed-level feature visibility
