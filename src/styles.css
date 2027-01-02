@@ -796,3 +796,16 @@ body{font-family:Barlow,sans-serif}
 .height-wheel-option.selected{color:#fff;font-size:21px;font-weight:800;text-shadow:0 0 12px var(--member-glow,rgba(216,200,255,.34))}
 .height-picker-help{display:block;margin-top:9px}
 @media(max-width:520px){.height-wheel-picker{gap:9px}.height-wheel-shell,.height-wheel{height:132px}}
+
+
+/* Make the currently selected trainer workspace tab unmistakable. */
+.trainer-shell .trainer-tabs button.active {
+  background: var(--trainer-accent-soft) !important;
+  border: 2px solid var(--trainer-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 1px var(--trainer-accent), 0 0 18px var(--trainer-glow) !important;
+  text-shadow: 0 0 10px var(--trainer-glow) !important;
+}
+.trainer-shell .trainer-tabs button.active svg {
+  color: #fff !important;
+}
