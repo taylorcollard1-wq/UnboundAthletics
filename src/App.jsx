@@ -492,6 +492,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const closeAuthModal = () => { if (window.history.state?.ubaAuthModal) window.history.back(); else setModal(""); };
+
   const openLogin = () => {
     window.history.pushState({ ubaAuthModal: true, ubaAuthMode: "login" }, "", window.location.pathname + window.location.search + "#login");
     setError("");
@@ -742,8 +744,8 @@ export default function App() {
       {!showMembership && !showFaq && !showTrainerDirectory && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer></>}
 
-      {modal === "auth" && <div className="modal-backdrop" onClick={() => setModal("")}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={() => setModal("")}><X/></button>
+      {modal === "auth" && <div className="modal-backdrop" onClick={closeAuthModal}><section className="modal auth-modal" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" onClick={closeAuthModal}><X/></button>
         <p className="eyebrow">{authMode === "signup" ? "FREE MEMBER ACCESS" : "MEMBER ACCESS"}</p>
         <h2>{authMode === "signup" ? "MAKE YOUR ACCOUNT." : "WELCOME BACK."}</h2>
         <p>{authMode === "signup" ? "Create an account to access member resources and your starting profile." : "Sign in to continue your work."}</p>
