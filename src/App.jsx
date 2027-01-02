@@ -92,7 +92,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const memberTabsScrollKey="uba:member-tabs-scroll:"+user.id;
   useLayoutEffect(()=>{const menu=memberTabsRef.current;if(!menu)return;let saved=memberTabsScrollLeft.current;try{const stored=window.localStorage.getItem(memberTabsScrollKey);if(stored!==null)saved=Number(stored)||0;}catch{}menu.scrollLeft=saved;memberTabsScrollLeft.current=saved;},[memberTab,memberTabsScrollKey]);
   const saveMemberTabsScroll=e=>{const left=e.currentTarget.scrollLeft;memberTabsScrollLeft.current=left;try{window.localStorage.setItem(memberTabsScrollKey,String(left));}catch{}};
-  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","MEET / REQUEST TRAINERS",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","MY PROFILE",LockKeyhole]];
+  const tabs = [["home","HOME",Activity],["rituals","RITUALS",CalendarDays],["training","MY TRAINING",Dumbbell],["food","FOOD LOG",Utensils],["receipts","RECEIPTS",Camera],["messages","MESSAGES",UserRound],["recipes","RECIPE LOCKER",ChefHat],["resources","RESOURCES",BookOpen],["trainers","REQUEST A TRAINER",Users],["support","SUPPORT & REVIEWS",LifeBuoy],["profile","MY PROFILE",LockKeyhole]];
   const name = user.user_metadata?.display_name || user.email?.split("@")[0] || "Member";
   const firstName = name.trim().split(/\s+/)[0] || "Member";
   const isPaidMember = Boolean(membership?.is_paid && membership?.membership_status === "active");
