@@ -93,7 +93,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const planCode = previewMode ? "unleashed" : String(membership?.plan_code || "free").toLowerCase().replace(/[^a-z0-9]+/g, "_");
   const canAccessRecipeLocker = isPaidMember && ["plus","rebellion","elite","unleashed"].includes(planCode);
   const tierLabel = tierDisplay(membership);
-  const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",rituals:"RITUALS.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",receipts:"YOUR RECEIPTS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",support:"SUPPORT & FEEDBACK.",profile:"YOUR PROFILE."};
+  const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",rituals:"RITUALS.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",receipts:"YOUR RECEIPTS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"REQUEST A TRAINER.",support:"SUPPORT & FEEDBACK.",profile:"YOUR PROFILE."};
   const theme = memberThemes.find(option => option.id === themeColor) || memberThemes[0];
   return <>
     <FirstVisitTour accountId={user?.id} scope={previewMode ? "member-preview" : "member"} tab={memberTab}/>
@@ -681,7 +681,7 @@ export default function App() {
         <div className="faq-page-head"><p className="eyebrow">THE PEOPLE BEHIND THE PROGRAMMING</p><h1>MEET YOUR<br/><em>TRAINERS.</em></h1><p>Get to know the coaches who help make Unbound Athletics personal. Trainer profiles and biographies are being prepared.</p></div>
         <div className="trainer-directory-grid">
           {[1,2].map(number=><article className="trainer-directory-card" key={number}>
-            <div className="trainer-photo-placeholder" role="img" aria-label={`Trainer photo placeholder ${number}`}><Users size={38}/><span>TRAINER PHOTO ${number}</span></div>
+            <div className="trainer-photo-placeholder" role="img" aria-label={`Trainer photo placeholder ${number}`}><Users size={38}/><span>TRAINER PHOTO {number}</span></div>
             <div className="trainer-directory-bio"><p className="eyebrow">UNBOUND ATHLETICS / TRAINER</p><h2>TRAINER ${number}</h2><p>Biography coming soon.</p></div>
           </article>)}
         </div>
