@@ -535,7 +535,7 @@ export default function App() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: auth.email.trim(),
           password: auth.password,
-          options: { emailRedirectTo: `${window.location.origin}/?email_confirmed=1`, data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
+          options: { emailRedirectTo: "https://unboundathletics.it.com/?email_confirmed=1", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
         });
         if (signUpError) throw signUpError;
         if (data.user?.id) {
