@@ -108,7 +108,7 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
       <nav ref={memberTabsRef} className="member-tabs" aria-label="Member pages" onScroll={saveMemberTabsScroll} onPointerDown={saveMemberTabsScroll}>{tabs.map(([id,label,Icon])=><button key={id} type="button" className={`${memberTab===id?"active":""} ${id==="messages"&&!isPaidMember?"locked":""}`} onClick={()=>{saveMemberTabsScroll({currentTarget:memberTabsRef.current});setMemberTab(id);}}><Icon size={16}/>{label}{id==="messages"&&!isPaidMember?<LockKeyhole size={13}/>:memberTab===id?<ChevronRight size={14}/>:null}</button>)}</nav>
       <div className="member-sidebar-account"><UserRound size={17}/><span><b>{name}</b><small>{tierLabel}</small></span></div></aside>
-      <section className="member-page"><div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
+      <section className="member-page">{memberTab==="profile"&&<div className="section-tag">[ 04 — MY PROFILE ]</div>}<div className="member-page-heading"><div><p className="eyebrow">UNBOUND ATHLETICS / MEMBER SPACE</p><h2>{headings[memberTab]}</h2></div><span className="member-status">{membership?.membership_status||"MEMBER"} / {tierLabel}</span></div>
         {pendingCheckoutPlan?<PaidCoachingIntake userId={user.id} planCode={pendingCheckoutPlan} onCheckout={onCheckout} onCancel={()=>setPendingCheckoutPlan("")}/>:<>
         {memberTab==="home"&&<div className="member-home-page"><MemberDashboard name={firstName} isPaid={isPaidMember} onNavigate={setMemberTab}/><div className="member-quick-grid">{tabs.filter(([id])=>id!=="home"&&id!=="profile").map(([id,label,Icon])=><button key={id} onClick={()=>setMemberTab(id)}><Icon/><span>{label}</span><ChevronRight/></button>)}</div>{!hasIntake&&<MemberProfilePrompt onClick={()=>setMemberTab("profile")}/>}</div>}
         {memberTab==="rituals"&&<MemberRituals/>}
@@ -686,7 +686,7 @@ export default function App() {
       </> : null}
 
       {showTrainerDirectory && <section className="faq-page section meet-trainers-page" id="meet-the-trainers">
-        <div className="section-tag">[ 04 — MEET THE TRAINERS ]</div>
+        <div className="section-tag">[ 02 — MEET THE TRAINERS ]</div>
         <div className="faq-page-head"><p className="eyebrow">THE PEOPLE BEHIND THE PROGRAMMING</p><h1>MEET YOUR<br/><em>TRAINERS.</em></h1><p>Get to know the coaches who help make Unbound Athletics personal. Trainer profiles and biographies are being prepared.</p></div>
         <div className="trainer-directory-grid">
           {[1,2].map(number=><article className="trainer-directory-card" key={number}>
@@ -698,7 +698,7 @@ export default function App() {
       </section>}
 
       {showFaq && <section className="faq-page section" id="faq">
-        <div className="section-tag">[ 04 — FREQUENTLY ASKED QUESTIONS ]</div>
+        <div className="section-tag">[ 05 — FREQUENTLY ASKED QUESTIONS ]</div>
         <div className="faq-page-head"><p className="eyebrow">GOOD QUESTIONS. STRAIGHT ANSWERS.</p><h1>THE <em>FAQ.</em></h1><p>What to know about training, memberships, coaching, and getting started with Unbound Athletics.</p></div>
         <div className="faq-list">
           <article><p className="eyebrow">GETTING STARTED</p><h2>How do I get started?</h2><p>Choose the membership that fits what you need, create an account, and complete your starting profile. Your coach can use that information to understand your goals, schedule, and training experience.</p></article>
@@ -716,7 +716,7 @@ export default function App() {
         <div className="faq-page-cta"><p className="eyebrow">STILL HAVE QUESTIONS?</p><h2>LET US GET YOU<br/><em>POINTED RIGHT.</em></h2><button className="button-primary" onClick={openJoin}>Get started <ArrowUpRight size={16}/></button><button className="button-outline" onClick={openMembership}>Compare memberships <ArrowUpRight size={16}/></button></div>
       </section>}
 
-      {showMembership && <section className="membership section" id="membership"><MembershipOptions membership={user?membership:null} busy={busy} error={error} message={message} onCheckout={code=>user?startCheckout(code):openJoin()} onManageBilling={openBillingPortal} onRequestUpgrade={openJoin} onFreeSignup={openJoin}/><button className="button-outline" onClick={()=>window.history.back()}>Back to site <ArrowUpRight size={15}/></button></section>}
+      {showMembership && <section className="membership section" id="membership"><div className="section-tag">[ 03 — MEMBERSHIP ]</div><MembershipOptions membership={user?membership:null} busy={busy} error={error} message={message} onCheckout={code=>user?startCheckout(code):openJoin()} onManageBilling={openBillingPortal} onRequestUpgrade={openJoin} onFreeSignup={openJoin}/><button className="button-outline" onClick={()=>window.history.back()}>Back to site <ArrowUpRight size={15}/></button></section>}
 
       {!showMembership && !showFaq && !showTrainerDirectory && !showMember && !showTrainer && <><section className="closing"><p className="eyebrow">YOUR BODY. YOUR TERMS.</p><h2>FIND OUT<br/>WHAT YOU'RE<br/><em>CAPABLE OF.</em></h2><button className="button-primary" onClick={openJoin}>Start here <ArrowUpRight size={17}/></button></section>
       <footer><a className="wordmark" href="#home" aria-label="Unbound Athletics home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><span>BUILT AROUND CAPABILITY.</span><span>© 2026 UNBOUND ATHLETICS</span><a href="https://www.instagram.com/" aria-label="Instagram"><Camera size={18}/></a></footer></>}
