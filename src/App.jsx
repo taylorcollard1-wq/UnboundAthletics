@@ -20,6 +20,7 @@ import HeightPicker from "./components/HeightPicker.jsx";
 import CoachWorkspace from "./components/CoachWorkspace.jsx";
 import MemberRituals from "./components/MemberRituals.jsx";
 import MemberSupportFeedback from "./components/MemberSupportFeedback.jsx";
+import FirstVisitTour from "./components/FirstVisitTour.jsx";
 
 const nav = ["The approach", "Training", "Membership", "Resources", "FAQ"];
 const MEMBER_TABS = new Set(["home","rituals","training","food","membership","receipts","messages","recipes","resources","trainers","support","profile"]);
@@ -94,7 +95,9 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
   const tierLabel = tierDisplay(membership);
   const headings = { "paid-intake":"COACHING INTAKE.",home:"WELCOME BACK.",rituals:"RITUALS.",training:"YOUR TRAINING.",food:"YOUR FOOD LOG.",membership:"MEMBERSHIP OPTIONS.",receipts:"YOUR RECEIPTS.",messages:"YOUR COACH.",recipes:"YOUR RECIPE LOCKER.",resources:"FIELD NOTES.",trainers:"MEET YOUR TRAINERS.",support:"SUPPORT & FEEDBACK.",profile:"YOUR PROFILE."};
   const theme = memberThemes.find(option => option.id === themeColor) || memberThemes[0];
-  return <main className="member-shell" style={{"--member-accent":theme.accent,"--member-glow":theme.glow,"--member-accent-soft":theme.soft}}>
+  return <>
+    <FirstVisitTour accountId={user?.id} scope={previewMode ? "member-preview" : "member"} tab={memberTab}/>
+    <main className="member-shell" style={{"--member-accent":theme.accent,"--member-glow":theme.glow,"--member-accent-soft":theme.soft}}>
     {showPasskeyOnboarding&&<div className="modal-backdrop" role="presentation"><section className="auth-modal passkey-onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="passkey-onboarding-title"><button type="button" className="modal-close" aria-label="Skip passkey setup" onClick={onPasskeyOnboardingClose}><X size={18}/></button><p className="eyebrow">WELCOME TO UNBOUND / ACCOUNT SECURITY</p><h3 id="passkey-onboarding-title">MAKE YOUR NEXT SIGN-IN <em>EASIER.</em></h3><p>Set up a passkey to sign in with your fingerprint, face recognition, or device screen lock. Your biometric data stays on your device.</p>{passkeyError&&<p className="form-error">{passkeyError}</p>}<button type="button" className="button-primary" onClick={async()=>{if(await addPasskey())onPasskeyOnboardingClose();}} disabled={passkeyBusy}>{passkeyBusy?<LoaderCircle className="spin" size={16}/>:<Fingerprint size={16}/>} Set up passkey <ArrowUpRight size={15}/></button><button type="button" className="button-outline" onClick={onPasskeyOnboardingClose} disabled={passkeyBusy}>Skip for later</button></section></div>}
     <header className="member-topbar"><a className="wordmark" href="#member-home" onClick={e=>{e.preventDefault();setMemberTab("home");}} aria-label="Unbound Athletics member home"><span className="brand-logo">Unbound</span><span className="brand-athletics">ATHLETICS</span></a><div className="member-topbar-actions"><button className="member-back" onClick={previewMode ? onBack : onSignOut} disabled={busy}>{previewMode ? <><Users size={15}/> BACK TO TRAINER PORTAL</> : <><LogOut size={15}/> SIGN OUT</>}</button></div></header>{previewMode&&<div role="status" className="member-preview-banner"><strong>TRAINER PREVIEW</strong><span>You are viewing the member-side interface using your own trainer account. Member records remain private; this preview does not open another client’s information.</span></div>}
     <div className="member-layout"><aside className="member-sidebar"><p className="eyebrow">YOUR SPACE / UNBOUND</p><h1>YOUR WORK.<br/><em>YOUR TERMS.</em></h1>
@@ -138,6 +141,8 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
       </nav>
     </footer>
     </main>;
+    </>
+
 }
 
 function MembershipOptions({membership,busy,error,message,onCheckout,onManageBilling,onRequestUpgrade,onFreeSignup}) {
