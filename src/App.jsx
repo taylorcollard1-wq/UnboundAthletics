@@ -4,6 +4,7 @@ import {
   Camera, ChevronRight, ChevronDown, LockKeyhole, LogOut, UserRound, LoaderCircle, BookOpen, Users, ChefHat, Music2, Fingerprint, CalendarDays, LifeBuoy
 } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
+import ConfirmationWelcome from "./components/ConfirmationWelcome.jsx";
 import MemberWorkoutPanel from "./components/MemberWorkoutPanel.jsx";
 import MemberFoodLog from "./components/MemberFoodLog.jsx";
 import MemberDashboard from "./components/MemberDashboard.jsx";
@@ -188,6 +189,9 @@ export default function App() {
   const [roleCheckError, setRoleCheckError] = useState("");
   const [roleRetry, setRoleRetry] = useState(0);
   const [showMember, setShowMember] = useState(false);
+  const [showConfirmationWelcome, setShowConfirmationWelcome] = useState(false);
+  const emailConfirmationCallbackRef = useRef(new URLSearchParams(window.location.search).get("email_confirmed") === "1");
+  const emailConfirmationHandledRef = useRef(false);
   // Preserve an explicit workspace choice across Supabase auth metadata refreshes.
   const [workspaceMode, setWorkspaceMode] = useState("auto");
   const [showMembership, setShowMembership] = useState(() => window.location.hash.toLowerCase() === "#membership");
@@ -250,13 +254,38 @@ export default function App() {
     };
   }, []);
 
+  const handleEmailConfirmationReturn = (confirmedUser) => {
+    if (!emailConfirmationCallbackRef.current || emailConfirmationHandledRef.current || !confirmedUser?.id || !confirmedUser?.email_confirmed_at) return;
+    emailConfirmationHandledRef.current = true;
+    emailConfirmationCallbackRef.current = false;
+    const welcomeKey = "uba:email-confirmation-welcome:" + confirmedUser.id;
+    let alreadyWelcomed = false;
+    try {
+      alreadyWelcomed = window.localStorage.getItem(welcomeKey) === "1";
+      if (!alreadyWelcomed) window.localStorage.setItem(welcomeKey, "1");
+      window.localStorage.removeItem("uba:pending-passkey-onboarding:" + confirmedUser.id);
+    } catch {}
+    window.history.replaceState(window.history.state || {}, "", window.location.pathname + window.location.hash);
+    if (alreadyWelcomed) return;
+    setWorkspaceMode("member");
+    setMemberTab("home");
+    setShowPasskeyOnboarding(false);
+    setShowConfirmationWelcome(true);
+    setShowTrainer(false);
+    setShowMember(false);
+    setShowMembership(false);
+    setShowFaq(false);
+    setShowTrainerDirectory(false);
+    setModal("");
+  };
+
   useEffect(() => {
     let alive = true;
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (!alive) return;
       if (sessionError) setError(sessionError.message);
       const signedInUser = data.session?.user ?? null;
-      if (signedInUser) setAuthRouting(true);
+      if (signedInUser) { handleEmailConfirmationReturn(signedInUser); setAuthRouting(true); }
       setUser(signedInUser);
       setThemeColor(memberThemes.some(option=>option.id===signedInUser?.user_metadata?.theme_color)?signedInUser.user_metadata.theme_color:"lavender");
       if (!signedInUser) setAuthRouting(false);
@@ -267,9 +296,10 @@ export default function App() {
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session?.user?.id) {
+        handleEmailConfirmationReturn(session.user);
         try {
           const key = "uba:pending-passkey-onboarding:" + session.user.id;
-          if (window.localStorage.getItem(key) === "1") {
+          if (!emailConfirmationHandledRef.current && window.localStorage.getItem(key) === "1") {
             window.localStorage.removeItem(key);
             setShowPasskeyOnboarding(true);
           }
@@ -505,7 +535,7 @@ export default function App() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: auth.email.trim(),
           password: auth.password,
-          options: { emailRedirectTo: "https://unboundathletics.it.com/", data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
+          options: { emailRedirectTo: `${window.location.origin}/?email_confirmed=1`, data: { display_name: auth.display_name.trim(), phone_number: auth.phone.trim() || null, trainer_contact_consent: Boolean(auth.trainer_contact_consent), terms_accepted: true, terms_version: "2026-12-30-v1", terms_accepted_at: new Date().toISOString() } }
         });
         if (signUpError) throw signUpError;
         if (data.user?.id) {
@@ -636,7 +666,7 @@ export default function App() {
         <button className="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
 
-      {authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq && !showTrainerDirectory ? <>
+      {showConfirmationWelcome ? <ConfirmationWelcome onContinue={() => setShowConfirmationWelcome(false)} /> : authRouting && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>OPENING YOUR WORKSPACE.</h2></div></section> : roleCheckError && user ? <section className="member-shell" aria-live="polite"><div className="member-page"><p className="eyebrow">UNBOUND ATHLETICS / SECURE ACCESS</p><h2>WE COULDN'T VERIFY YOUR ACCESS.</h2><p>Your account is still signed in, but we couldn't safely determine which workspace it should open. No workspace access has been granted. Check your connection and try again.</p><p className="form-error">{roleCheckError}</p><button className="button-primary" onClick={() => setRoleRetry(value => value + 1)}>Retry access check <ArrowUpRight size={15}/></button></div></section> : showTrainer && user ? <CoachWorkspace onBack={() => setShowTrainer(false)} /> : showMember && user ? <MemberPortal user={user} membership={membership} intake={intake} setIntake={setIntake} hasIntake={hasIntake} hasPaidIntake={hasPaidIntake} onPaidIntakeComplete={() => { setHasPaidIntake(true); changeMemberTab("profile"); }} busy={busy} error={error} message={message} memberTab={memberTab} setMemberTab={changeMemberTab} onSaveIntake={saveIntake} onSignOut={signOut} messagingConsent={messagingConsent} onMessagingConsent={updateMessagingConsent} onCheckout={startCheckout} onManageBilling={openBillingPortal} installPrompt={installPrompt} onInstall={installApp} onBack={openTrainerWorkspace} themeColor={themeColor} onThemeChange={updateThemeColor} showPasskeyOnboarding={showPasskeyOnboarding && !(canAccessTrainer && workspaceMode === "member")} onPasskeyOnboardingClose={()=>setShowPasskeyOnboarding(false)} previewMode={canAccessTrainer && workspaceMode === "member"} /> : !showMembership && !showFaq && !showTrainerDirectory ? <>
       <section className="hero" id="home">
         <div className="hero-noise"/>
         <div className="hero-copy">
