@@ -140,8 +140,8 @@ function MemberPortal({ user, membership, intake, setIntake, hasIntake, hasPaidI
         <a href="#" aria-label="TikTok link coming soon" title="TikTok link coming soon" onClick={e=>e.preventDefault()}><Music2 size={19}/></a>
       </nav>
     </footer>
-    </main>;
-    </>
+    </main>
+    </>;
 
 }
 
